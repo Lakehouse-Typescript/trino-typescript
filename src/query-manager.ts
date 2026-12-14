@@ -1,0 +1,460 @@
+import { randomUUID } from 'node:crypto';
+import type { QueryEngine } from './execution/engine.js';
+import type { QueryState, SessionContext, TrinoValue } from './types.js';
+import { isCharValue, isDecimalValue, isIntervalValue, isJsonValue, isNumberValue, isTemporalValue } from './types.js';
+import type { QueryColumn } from './types.js';
+import type { ExecutionProgress } from './execution/task.js';
+import { decimalToString } from './sql/decimal.js';
+import { numberToString } from './sql/number.js';
+import { isArrayValue, isMapValue, isRowValue } from './types.js';
+import { intervalToString } from './sql/interval.js';
+import { jsonFormat } from './sql/json.js';
+import { formatTemporalValue } from './sql/temporal.js';
+
+export type QueryResultValue = string | number | boolean | null | readonly QueryResultValue[] | QueryResultObject;
+
+export interface QueryResultObject {
+  readonly [key: string]: QueryResultValue;
+}
+
+export interface QueryPage {
+  readonly queryId: string;
+  readonly pageNumber: number;
+  readonly columns: readonly QueryColumn[];
+  readonly data: readonly (readonly QueryResultValue[])[];
+  readonly state: QueryState;
+  readonly updateType?: string;
+  readonly updateCount?: number;
+  readonly addedPrepare?: string;
+  readonly deallocatedPrepare?: string;
+  readonly setCatalog?: string;
+  readonly setSchema?: string;
+  readonly setSession?: string;
+  readonly setAuthorizationUser?: string;
+  readonly resetAuthorizationUser?: boolean;
+  readonly clearSession?: string;
+  readonly setPath?: string;
+  readonly setRole?: string;
+  readonly startedTransactionId?: string;
+  readonly clearTransactionId?: boolean;
+  readonly nextPage?: number;
+  readonly error?: QueryError;
+  readonly stats: QueryStats;
+}
+
+export interface QueryStats {
+  readonly state: QueryState;
+  readonly queued: boolean;
+  readonly scheduled: boolean;
+  readonly nodes: readonly string[];
+  readonly totalSplits: number;
+  readonly completedSplits: number;
+  readonly runningSplits: number;
+  readonly cpuTimeMillis: number;
+  readonly wallTimeMillis: number;
+  readonly queuedTimeMillis: number;
+  readonly elapsedTimeMillis: number;
+  readonly processedRows: number;
+  readonly processedBytes: number;
+  readonly peakMemoryBytes: number;
+  readonly spilledBytes: number;
+}
+
+export interface QueryError {
+  readonly message: string;
+  readonly errorName: string;
+  readonly errorType: 'USER_ERROR' | 'INTERNAL_ERROR';
+  readonly errorCode: number;
+  readonly errorLocation: null;
+  readonly failureInfo: {
+    readonly type: string;
+    readonly message: string;
+    readonly suppressed: readonly unknown[];
+    readonly stack: readonly string[];
+  };
+}
+
+const MAX_CACHED_PAGES_PER_QUERY = 4;
+
+export class QueryCapacityError extends Error {
+  constructor(maximumQueries: number) {
+    super(`Query manager reached its limit of ${maximumQueries} retained queries`);
+    this.name = 'QueryCapacityError';
+  }
+}
+
+interface QueryExecution {
+  readonly id: string;
+  readonly controller: AbortController;
+  readonly createdAt: number;
+  readonly pages: Map<number, QueryPage>;
+  readonly inFlight: Map<number, Promise<QueryPage>>;
+  state: QueryState;
+  columns: readonly QueryColumn[];
+  iterator?: AsyncIterator<readonly TrinoValue[]>;
+  error?: QueryError;
+  nextPage: number;
+  processedRows: number;
+  processedBytes: number;
+  finishedAt?: number;
+  progress?: ExecutionProgress;
+  updateType?: string;
+  updateCount?: number;
+  addedPrepare?: string;
+  deallocatedPrepare?: string;
+  setCatalog?: string;
+  setSchema?: string;
+  setSession?: string;
+  setAuthorizationUser?: string;
+  resetAuthorizationUser?: boolean;
+  clearSession?: string;
+  setPath?: string;
+  setRole?: string;
+  startedTransactionId?: string;
+  clearTransactionId?: boolean;
+  leaseOpen: boolean;
+  clientTimeout?: ReturnType<typeof setTimeout>;
+}
+
+export class QueryManager {
+  readonly #queries = new Map<string, QueryExecution>();
+
+  constructor(
+    private readonly engine: QueryEngine,
+    readonly pageSize = 1_000,
+    readonly clientTimeoutMillis = 300_000,
+    readonly maxRetainedQueries = 256,
+    readonly queryRetentionMillis = 900_000,
+  ) {
+    if (!Number.isSafeInteger(pageSize) || pageSize < 1) throw new RangeError('pageSize must be a positive safe integer');
+    if (!Number.isSafeInteger(clientTimeoutMillis) || clientTimeoutMillis < 1) {
+      throw new RangeError('clientTimeoutMillis must be a positive safe integer');
+    }
+    if (!Number.isSafeInteger(maxRetainedQueries) || maxRetainedQueries < 1) {
+      throw new RangeError('maxRetainedQueries must be a positive safe integer');
+    }
+    if (!Number.isSafeInteger(queryRetentionMillis) || queryRetentionMillis < 1) {
+      throw new RangeError('queryRetentionMillis must be a positive safe integer');
+    }
+  }
+
+  async submit(sql: string, session: SessionContext): Promise<QueryPage> {
+    this.pruneQueries(Date.now());
+    if (this.#queries.size >= this.maxRetainedQueries) throw new QueryCapacityError(this.maxRetainedQueries);
+    const id = randomUUID();
+    const query: QueryExecution = {
+      id,
+      controller: new AbortController(),
+      createdAt: Date.now(),
+      pages: new Map(),
+      inFlight: new Map(),
+      state: 'QUEUED',
+      columns: [],
+      nextPage: 0,
+      processedRows: 0,
+      processedBytes: 0,
+      leaseOpen: true,
+    };
+    this.engine.queryStarted();
+    this.#queries.set(id, query);
+    try {
+      const prepared = await this.engine.prepare(sql, session, query.controller.signal, id, query.createdAt);
+      if (query.controller.signal.aborted) {
+        query.state = 'CANCELED';
+        query.finishedAt = Date.now();
+        this.releaseQueryLease(query);
+        return this.page(query, 0, [], undefined);
+      }
+      query.columns = prepared.columns;
+      query.iterator = prepared.rows[Symbol.asyncIterator]();
+      query.progress = prepared.progress;
+      if (prepared.updateType !== undefined) query.updateType = prepared.updateType;
+      if (prepared.updateCount !== undefined) query.updateCount = prepared.updateCount;
+      if (prepared.addedPrepare !== undefined) query.addedPrepare = prepared.addedPrepare;
+      if (prepared.deallocatedPrepare !== undefined) query.deallocatedPrepare = prepared.deallocatedPrepare;
+      if (prepared.setCatalog !== undefined) query.setCatalog = prepared.setCatalog;
+      if (prepared.setSchema !== undefined) query.setSchema = prepared.setSchema;
+      if (prepared.setSession !== undefined) query.setSession = prepared.setSession;
+      if (prepared.setAuthorizationUser !== undefined) query.setAuthorizationUser = prepared.setAuthorizationUser;
+      if (prepared.resetAuthorizationUser !== undefined) query.resetAuthorizationUser = prepared.resetAuthorizationUser;
+      if (prepared.clearSession !== undefined) query.clearSession = prepared.clearSession;
+      if (prepared.setPath !== undefined) query.setPath = prepared.setPath;
+      if (prepared.setRole !== undefined) query.setRole = prepared.setRole;
+      if (prepared.startedTransactionId !== undefined) query.startedTransactionId = prepared.startedTransactionId;
+      if (prepared.clearTransactionId !== undefined) query.clearTransactionId = prepared.clearTransactionId;
+      query.state = 'RUNNING';
+    } catch (error) {
+      query.state = 'FAILED';
+      query.error = toQueryError(error);
+      query.finishedAt = Date.now();
+      this.releaseQueryLease(query);
+      return this.page(query, 0, [], undefined);
+    }
+    return this.fetchPage(id, 0);
+  }
+
+  async fetchPage(id: string, pageNumber: number): Promise<QueryPage> {
+    const query = this.#queries.get(id);
+    if (query === undefined) throw new Error(`Query ${id} does not exist`);
+    this.clearClientTimeout(query);
+    const cached = query.pages.get(pageNumber);
+    if (cached !== undefined) {
+      this.scheduleClientTimeout(query);
+      return cached;
+    }
+    const inFlight = query.inFlight.get(pageNumber);
+    if (inFlight !== undefined) {
+      try {
+        return await inFlight;
+      } finally {
+        this.scheduleClientTimeout(query);
+      }
+    }
+    if (pageNumber !== query.nextPage) {
+      this.scheduleClientTimeout(query);
+      throw new Error(`Query ${id} has no page ${pageNumber}`);
+    }
+    const promise = this.createPage(query, pageNumber);
+    query.inFlight.set(pageNumber, promise);
+    try {
+      return await promise;
+    } finally {
+      query.inFlight.delete(pageNumber);
+      this.scheduleClientTimeout(query);
+    }
+  }
+
+  cancel(id: string): boolean {
+    const query = this.#queries.get(id);
+    if (query === undefined || isTerminal(query.state)) return false;
+    this.clearClientTimeout(query);
+    query.controller.abort();
+    query.state = 'CANCELED';
+    query.finishedAt = Date.now();
+    this.releaseQueryLease(query);
+    const closing = query.iterator?.return?.();
+    delete query.iterator;
+    if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
+    return true;
+  }
+
+  getState(id: string): QueryState | undefined {
+    return this.#queries.get(id)?.state;
+  }
+
+  private async createPage(query: QueryExecution, pageNumber: number): Promise<QueryPage> {
+    const rows: (readonly QueryResultValue[])[] = [];
+    if (query.state === 'RUNNING' && query.iterator !== undefined) {
+      try {
+        while (rows.length < this.pageSize) {
+          const result = await query.iterator.next();
+          if (query.controller.signal.aborted) break;
+          if (result.done) {
+            query.state = 'FINISHED';
+            query.finishedAt = Date.now();
+            this.releaseQueryLease(query);
+            delete query.iterator;
+            break;
+          }
+          rows.push(result.value.map(protocolValue));
+          query.processedRows++;
+          query.processedBytes += Buffer.byteLength(JSON.stringify(result.value, bigintJsonReplacer));
+        }
+      } catch (error) {
+        query.state = query.controller.signal.aborted ? 'CANCELED' : 'FAILED';
+        if (query.state === 'FAILED') query.error = toQueryError(error);
+        else delete query.error;
+        query.finishedAt = Date.now();
+        this.releaseQueryLease(query);
+        delete query.iterator;
+      }
+    }
+    const nextPage = query.state === 'RUNNING' ? pageNumber + 1 : undefined;
+    const page = this.page(query, pageNumber, rows, nextPage);
+    query.pages.set(pageNumber, page);
+    while (query.pages.size > MAX_CACHED_PAGES_PER_QUERY) {
+      const oldestPage = Math.min(...query.pages.keys());
+      query.pages.delete(oldestPage);
+    }
+    query.nextPage = pageNumber + 1;
+    return page;
+  }
+
+  private pruneQueries(now: number): void {
+    const terminal = [...this.#queries.values()]
+      .filter((query) => isTerminal(query.state) && query.finishedAt !== undefined)
+      .sort((left, right) => (left.finishedAt ?? 0) - (right.finishedAt ?? 0));
+    for (const query of terminal) {
+      if (now - (query.finishedAt ?? now) >= this.queryRetentionMillis) this.#queries.delete(query.id);
+    }
+    for (const query of terminal) {
+      if (this.#queries.size < this.maxRetainedQueries) break;
+      this.#queries.delete(query.id);
+    }
+  }
+
+  private page(
+    query: QueryExecution,
+    pageNumber: number,
+    data: readonly (readonly QueryResultValue[])[],
+    nextPage: number | undefined,
+  ): QueryPage {
+    return {
+      queryId: query.id,
+      pageNumber,
+      columns: query.columns,
+      data,
+      state: query.state,
+      ...(query.updateType === undefined ? {} : { updateType: query.updateType }),
+      ...(query.updateCount === undefined ? {} : { updateCount: query.updateCount }),
+      ...(query.addedPrepare === undefined ? {} : { addedPrepare: query.addedPrepare }),
+      ...(query.deallocatedPrepare === undefined ? {} : { deallocatedPrepare: query.deallocatedPrepare }),
+      ...(query.setCatalog === undefined ? {} : { setCatalog: query.setCatalog }),
+      ...(query.setSchema === undefined ? {} : { setSchema: query.setSchema }),
+      ...(query.setSession === undefined ? {} : { setSession: query.setSession }),
+      ...(query.setAuthorizationUser === undefined ? {} : { setAuthorizationUser: query.setAuthorizationUser }),
+      ...(query.resetAuthorizationUser === undefined ? {} : { resetAuthorizationUser: query.resetAuthorizationUser }),
+      ...(query.clearSession === undefined ? {} : { clearSession: query.clearSession }),
+      ...(query.setPath === undefined ? {} : { setPath: query.setPath }),
+      ...(query.setRole === undefined ? {} : { setRole: query.setRole }),
+      ...(query.startedTransactionId === undefined ? {} : { startedTransactionId: query.startedTransactionId }),
+      ...(query.clearTransactionId === undefined ? {} : { clearTransactionId: query.clearTransactionId }),
+      ...(nextPage === undefined ? {} : { nextPage }),
+      ...(query.error === undefined ? {} : { error: query.error }),
+      stats: this.stats(query),
+    };
+  }
+
+  private stats(query: QueryExecution): QueryStats {
+    const now = query.finishedAt ?? Date.now();
+    const elapsed = Math.max(0, now - query.createdAt);
+    const progress = query.progress;
+    return {
+      state: query.state,
+      queued: query.state === 'QUEUED',
+      scheduled: query.state === 'RUNNING' || query.state === 'FINISHED',
+      nodes: progress === undefined ? [] : [...progress.workerIds].sort(),
+      totalSplits: progress?.totalSplits ?? 0,
+      completedSplits: progress?.completedSplits ?? 0,
+      runningSplits: progress?.runningSplits ?? 0,
+      cpuTimeMillis: elapsed,
+      wallTimeMillis: elapsed,
+      queuedTimeMillis: 0,
+      elapsedTimeMillis: elapsed,
+      processedRows: query.processedRows,
+      processedBytes: query.processedBytes,
+      peakMemoryBytes: 0,
+      spilledBytes: progress?.spilledBytes ?? 0,
+    };
+  }
+
+  private releaseQueryLease(query: QueryExecution): void {
+    this.clearClientTimeout(query);
+    if (!query.leaseOpen) return;
+    query.leaseOpen = false;
+    this.engine.queryFinished();
+  }
+
+  private scheduleClientTimeout(query: QueryExecution): void {
+    if (query.state !== 'RUNNING') return;
+    this.clearClientTimeout(query);
+    query.clientTimeout = setTimeout(() => {
+      delete query.clientTimeout;
+      if (query.state !== 'RUNNING') return;
+      query.controller.abort();
+      query.state = 'FAILED';
+      query.error = clientTimeoutError(this.clientTimeoutMillis);
+      query.finishedAt = Date.now();
+      this.releaseQueryLease(query);
+      const closing = query.iterator?.return?.();
+      delete query.iterator;
+      if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
+    }, this.clientTimeoutMillis);
+    query.clientTimeout.unref?.();
+  }
+
+  private clearClientTimeout(query: QueryExecution): void {
+    if (query.clientTimeout === undefined) return;
+    clearTimeout(query.clientTimeout);
+    delete query.clientTimeout;
+  }
+}
+
+function protocolValue(value: TrinoValue): QueryResultValue {
+  if (isArrayValue(value)) return value.values.map(protocolValue);
+  if (isRowValue(value)) return value.values.map(protocolValue);
+  if (isMapValue(value)) {
+    const entries = Object.create(null) as Record<string, QueryResultValue>;
+    for (const [key, item] of value.entries) {
+      const keyValue = protocolValue(key);
+      const keyText = keyValue !== null && typeof keyValue === 'object'
+        ? JSON.stringify(keyValue)
+        : String(keyValue);
+      if (Object.hasOwn(entries, keyText)) throw new Error(`MAP keys have the same client protocol representation: ${keyText}`);
+      entries[keyText] = protocolValue(item);
+    }
+    return entries;
+  }
+  if (isNumberValue(value)) return numberToString(value);
+  if (isDecimalValue(value)) return decimalToString(value);
+  if (isCharValue(value)) return value.value;
+  if (isIntervalValue(value)) return intervalToString(value);
+  if (isJsonValue(value)) return jsonFormat(value);
+  if (isTemporalValue(value)) return formatTemporalValue(value);
+  if (value instanceof Uint8Array) return Buffer.from(value).toString('base64');
+  if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
+  return typeof value === 'bigint' ? value.toString() : value;
+}
+
+function bigintJsonReplacer(_key: string, value: unknown): unknown {
+  return typeof value === 'bigint' ? value.toString() : value;
+}
+
+function toQueryError(error: unknown): QueryError {
+  const message = error instanceof Error ? error.message : String(error);
+  const type = error instanceof Error ? error.name : 'Error';
+  const isUserError = type === 'SqlParseError'
+    || message.includes('does not exist')
+    || message.includes('cannot be resolved')
+    || message.includes('is ambiguous')
+    || message.includes('is not registered')
+    || message.includes('requires ')
+    || message.includes('must be grouped')
+    || message.includes('outside the SELECT list')
+    || message.includes('queries must return')
+    || message.includes('column types')
+    || message.includes('ORDER BY')
+    || message.toLowerCase().includes('subquery')
+    || message.includes('WITH query')
+    || message.toLowerCase().includes('set operation')
+    || message.includes('aliases were provided')
+    || message.includes('LIKE')
+    || message.toLowerCase().includes('transaction')
+    || message.toLowerCase().includes('catalog')
+    || message.toLowerCase().includes('out of range')
+    || message.includes('Unsupported operator');
+  return {
+    message,
+    errorName: isUserError ? 'SYNTAX_ERROR' : 'GENERIC_INTERNAL_ERROR',
+    errorType: isUserError ? 'USER_ERROR' : 'INTERNAL_ERROR',
+    errorCode: isUserError ? 1 : 65536,
+    errorLocation: null,
+    failureInfo: { type, message, suppressed: [], stack: [] },
+  };
+}
+
+function clientTimeoutError(timeoutMillis: number): QueryError {
+  const message = `Query canceled after no client activity for ${timeoutMillis} ms`;
+  return {
+    message,
+    errorName: 'USER_CANCELED',
+    errorType: 'USER_ERROR',
+    errorCode: 3,
+    errorLocation: null,
+    failureInfo: { type: 'TrinoException', message, suppressed: [], stack: [] },
+  };
+}
+
+function isTerminal(state: QueryState): boolean {
+  return state === 'FINISHED' || state === 'FAILED' || state === 'CANCELED';
+}

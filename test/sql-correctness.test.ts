@@ -1,0 +1,246 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { CatalogManager } from '../src/connectors/connector.js';
+import { MemoryConnector } from '../src/connectors/memory.js';
+import { QueryEngine } from '../src/execution/engine.js';
+import { isTemporalValue, type SessionContext, type TrinoValue } from '../src/types.js';
+import { formatTemporalValue } from '../src/sql/temporal.js';
+
+const queryStartTime = Date.parse('2024-01-02T03:04:05.678Z');
+let nextQueryId = 0;
+
+function createEngine(): QueryEngine {
+  return new QueryEngine(new CatalogManager().register('memory', new MemoryConnector()));
+}
+
+async function execute(
+  engine: QueryEngine,
+  sql: string,
+  session: SessionContext = { user: 'test-user', properties: {} },
+): Promise<{ readonly columns: readonly { readonly name: string; readonly type: string }[]; readonly rows: readonly (readonly TrinoValue[])[] }> {
+  const prepared = await engine.prepare(
+    sql,
+    session,
+    new AbortController().signal,
+    `test-${nextQueryId++}`,
+    queryStartTime,
+  );
+  const rows: (readonly TrinoValue[])[] = [];
+  for await (const row of prepared.rows) rows.push(row);
+  return { columns: prepared.columns, rows };
+}
+
+test('integer and scientific-notation literals keep distinct SQL types', async () => {
+  const result = await execute(createEngine(), 'SELECT 7 / 2, 7 / 2 * 2, 5e0');
+  assert.deepEqual(result.rows, [[3n, 6n, 5]]);
+  assert.deepEqual(result.columns.map(({ type }) => type), ['bigint', 'bigint', 'double']);
+});
+
+test('higher-order array functions evaluate lambda parameters', async () => {
+  const result = await execute(createEngine(), 'SELECT transform(ARRAY[1, 2], x -> x + 1)');
+  const array = result.rows[0]?.[0];
+  assert.equal(typeof array, 'object');
+  assert.deepEqual((array as { readonly values: readonly TrinoValue[] }).values, [2n, 3n]);
+});
+
+test('current-time functions and timestamp-to-date casts return temporal values', async () => {
+  const result = await execute(
+    createEngine(),
+    "SELECT current_date, now(), current_timestamp, CAST(TIMESTAMP '2024-06-08 12:30:00' AS DATE)",
+  );
+  assert.deepEqual(result.columns.map(({ type }) => type), [
+    'date', 'timestamp(3) with time zone', 'timestamp(3) with time zone', 'date',
+  ]);
+  assert.equal(result.rows[0]?.[0] && typeof result.rows[0][0], 'object');
+  assert.equal(result.rows[0]?.[3] && typeof result.rows[0][3], 'object');
+});
+
+test('casts to integers round decimal inputs', async () => {
+  const result = await execute(createEngine(), 'SELECT CAST(2.5 AS INTEGER), CAST(-2.5 AS INTEGER), CAST(2.5e0 AS INTEGER), CAST(-2.5e0 AS INTEGER)');
+  assert.deepEqual(result.rows, [[3n, -3n, 3n, -3n]]);
+});
+
+test('timestamp with time zone casts to date in the session time zone', async () => {
+  const result = await execute(
+    createEngine(),
+    "SELECT CAST(from_iso8601_timestamp('2024-06-08T23:30:00Z') AS DATE)",
+    { user: 'test-user', properties: { time_zone: 'Europe/Berlin' } },
+  );
+  const value = result.rows[0]?.[0];
+  assert.ok(isTemporalValue(value));
+  assert.equal(formatTemporalValue(value), '2024-06-09');
+});
+
+test('deeply nested expressions fail with a parser error', async () => {
+  const nested = `${'('.repeat(33)}1${')'.repeat(33)}`;
+  await assert.rejects(execute(createEngine(), `SELECT ${nested}`), /nesting limit of 32/);
+});
+
+test('regular expressions with nested ambiguous quantifiers are rejected', async () => {
+  await assert.rejects(
+    execute(createEngine(), "SELECT regexp_like(repeat('a', 10000) || '!', '^(a+)+$')"),
+    /nested or repeated ambiguous quantifiers/,
+  );
+  await assert.rejects(
+    execute(createEngine(), "SELECT regexp_like(repeat('a', 10000) || '!', '^a*a*a*a*a*a*a*b$')"),
+    /adjacent ambiguous quantifiers/,
+  );
+});
+
+test('DOUBLE NaN does not compare equal to finite values', async () => {
+  const result = await execute(createEngine(), "SELECT CAST('NaN' AS DOUBLE) = 3e0, CAST('NaN' AS DOUBLE) = CAST('NaN' AS DOUBLE), CAST('NaN' AS DOUBLE) > 3e0");
+  assert.deepEqual(result.rows, [[false, true, true]]);
+});
+
+test('prepared statement recursion returns an error', async () => {
+  const engine = createEngine();
+  await assert.rejects(
+    engine.prepare('EXECUTE loop', {
+      user: 'test-user',
+      properties: {},
+      preparedStatements: { loop: 'EXECUTE loop' },
+    }, new AbortController().signal, `test-${nextQueryId++}`, queryStartTime),
+    /recursively executes itself/,
+  );
+});
+
+test('prepared parameter expressions cannot escape their placeholder', async () => {
+  const engine = createEngine();
+  await assert.rejects(
+    execute(engine, 'EXECUTE lookup USING 1 OR true', {
+      user: 'test-user',
+      properties: {},
+      preparedStatements: { lookup: 'SELECT 1 WHERE 1 = ?' },
+    }),
+  );
+});
+
+test('correlated subqueries can read an outer plain-table row', async () => {
+  const connector = new MemoryConnector();
+  connector.registerTable('default', 'items', [{ id: 1n }, { id: 2n }], [
+    { name: 'id', type: 'bigint', nullable: false },
+  ]);
+  const engine = new QueryEngine(new CatalogManager().register('memory', connector));
+  const result = await execute(
+    engine,
+    'SELECT outer_item.id FROM items outer_item WHERE EXISTS (SELECT 1 FROM items inner_item WHERE inner_item.id = outer_item.id)',
+    { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} },
+  );
+  assert.deepEqual(result.rows, [[1n], [2n]]);
+});
+
+test('coordinator joins retain matching and unmatched rows without allocating candidate lists', async () => {
+  const connector = new MemoryConnector();
+  connector.registerTable('default', 'left_items', [{ id: 1n }, { id: 2n }], [
+    { name: 'id', type: 'bigint', nullable: false },
+  ]);
+  connector.registerTable('default', 'right_items', [{ id: 2n }, { id: 3n }], [
+    { name: 'id', type: 'bigint', nullable: false },
+  ]);
+  const engine = new QueryEngine(new CatalogManager().register('memory', connector));
+  const session = { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} };
+
+  const inner = await execute(engine,
+    'SELECT l.id, r.id FROM left_items l JOIN right_items r ON l.id = r.id ORDER BY l.id', session);
+  assert.deepEqual(inner.rows, [[2n, 2n]]);
+  const left = await execute(engine,
+    'SELECT l.id, r.id FROM left_items l LEFT JOIN right_items r ON l.id = r.id ORDER BY l.id', session);
+  assert.deepEqual(left.rows, [[1n, null], [2n, 2n]]);
+  const nonEqui = await execute(engine,
+    'SELECT l.id, r.id FROM left_items l JOIN right_items r ON l.id < r.id ORDER BY l.id, r.id', session);
+  assert.deepEqual(nonEqui.rows, [[1n, 2n], [1n, 3n], [2n, 3n]]);
+});
+
+test('ROLLUP and CUBE bind columns from plain table scans', async () => {
+  const connector = new MemoryConnector();
+  connector.registerTable('default', 'items', [{ id: 1n }, { id: 2n }], [
+    { name: 'id', type: 'bigint', nullable: false },
+  ]);
+  const engine = new QueryEngine(new CatalogManager().register('memory', connector));
+  const session = { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} };
+  const rollup = await execute(engine, 'SELECT id, count(*) FROM items GROUP BY ROLLUP (id)', session);
+  const normalized = (rows: readonly (readonly TrinoValue[])[]) => rows.map((row) => row.map(String).join(',')).sort();
+  assert.deepEqual(normalized(rollup.rows), ['1,1', '2,1', 'null,2']);
+  const cube = await execute(engine, 'SELECT id, count(*) FROM items GROUP BY CUBE (id)', session);
+  assert.deepEqual(normalized(cube.rows), ['1,1', '2,1', 'null,2']);
+
+  connector.registerTable('default', 'repeated', [
+    { group_id: 1n, value: 10n },
+    { group_id: 1n, value: 20n },
+    { group_id: 1n, value: 30n },
+  ], [
+    { name: 'group_id', type: 'bigint', nullable: false },
+    { name: 'value', type: 'bigint', nullable: false },
+  ]);
+  const groupedRows = await execute(engine,
+    'SELECT group_id, count(*), sum(value) FROM repeated GROUP BY ROLLUP (group_id)', session);
+  assert.deepEqual(groupedRows.rows, [[1n, 3n, 60n], [null, 3n, 60n]]);
+});
+
+test('oversized CUBE expressions are rejected before grouping-set expansion', async () => {
+  const expressions = Array.from({ length: 9 }, (_unused, index) => `c${index}`).join(', ');
+  await assert.rejects(
+    execute(createEngine(), `SELECT 1 GROUP BY CUBE (${expressions})`),
+    /CUBE exceeds the parser limit/,
+  );
+});
+
+test('window cumulative aggregates and offset RANGE frames return ordered results', async () => {
+  const connector = new MemoryConnector();
+  connector.registerTable('default', 'items', [{ value: 1n }, { value: 2n }, { value: 3n }, { value: 4n }], [
+    { name: 'value', type: 'bigint', nullable: false },
+  ]);
+  const engine = new QueryEngine(new CatalogManager().register('memory', connector));
+  const session = { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} };
+  const cumulative = await execute(engine,
+    'SELECT value, sum(value) OVER (ORDER BY value) FROM items', session);
+  assert.deepEqual(cumulative.rows, [[1n, 1n], [2n, 3n], [3n, 6n], [4n, 10n]]);
+  const wholePartition = await execute(engine,
+    'SELECT value, sum(value) OVER (ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) FROM items', session);
+  assert.deepEqual(wholePartition.rows, [[1n, 10n], [2n, 10n], [3n, 10n], [4n, 10n]]);
+  const range = await execute(engine,
+    'SELECT value, sum(value) OVER (ORDER BY value RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM items', session);
+  assert.deepEqual(range.rows, [[1n, 1n], [2n, 3n], [3n, 5n], [4n, 7n]]);
+  const sliding = await execute(engine,
+    'SELECT value, sum(value) OVER (ORDER BY value ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING), count(value) OVER (ORDER BY value ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING), avg(value) OVER (ORDER BY value ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING), count_if(value > 2) OVER (ORDER BY value ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING) FROM items', session);
+  assert.deepEqual(sliding.rows, [
+    [1n, 3n, 2n, 1.5, 0n],
+    [2n, 6n, 3n, 2, 1n],
+    [3n, 10n, 4n, 2.5, 2n],
+    [4n, 9n, 3n, 3, 2n],
+  ]);
+  const subquerySliding = await execute(engine,
+    'WITH input AS (SELECT value FROM items) SELECT sum(value) OVER (ORDER BY value ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) FROM input', session);
+  assert.deepEqual(subquerySliding.rows, [[1n], [3n], [6n], [9n]]);
+  const navigation = await execute(engine,
+    'SELECT value, first_value(value) OVER (ORDER BY value), last_value(value) OVER (ORDER BY value), nth_value(value, 2) OVER (ORDER BY value) FROM items', session);
+  assert.deepEqual(navigation.rows, [
+    [1n, 1n, 1n, null],
+    [2n, 1n, 2n, 2n],
+    [3n, 1n, 3n, 2n],
+    [4n, 1n, 4n, 2n],
+  ]);
+});
+
+test('MATCH_RECOGNIZE finds greedy matches and bounds ambiguous backtracking', async () => {
+  const connector = new MemoryConnector();
+  connector.registerTable('default', 'items', [{ value: 1n }, { value: 2n }, { value: 3n }], [
+    { name: 'value', type: 'bigint', nullable: false },
+  ]);
+  const engine = new QueryEngine(new CatalogManager().register('memory', connector));
+  const session = { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} };
+  const result = await execute(engine,
+    'SELECT match_id FROM items MATCH_RECOGNIZE (ORDER BY value MEASURES MATCH_NUMBER() AS match_id ONE ROW PER MATCH PATTERN (A+ B) DEFINE A AS value < 3, B AS value = 3)',
+    session);
+  assert.deepEqual(result.rows, [[1n]]);
+
+  connector.registerTable('default', 'ambiguous', Array.from({ length: 20 }, () => ({ value: 1n })), [
+    { name: 'value', type: 'bigint', nullable: false },
+  ]);
+  await assert.rejects(
+    execute(engine,
+      'SELECT match_id FROM ambiguous MATCH_RECOGNIZE (ORDER BY value MEASURES MATCH_NUMBER() AS match_id ONE ROW PER MATCH PATTERN ((A | A)* B) DEFINE A AS value = 1, B AS value = 2)',
+      session),
+    /MATCH_RECOGNIZE pattern exceeded the work limit/,
+  );
+});
