@@ -1,0 +1,415 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,b,c,grouping(a,b,c) AS g,count(*) AS n FROM t GROUP BY CUBE ((a,b),c) ORDER BY g,a,b,c",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        },
+        {
+          "name": "c",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          3,
+          0,
+          1
+        ],
+        [
+          1,
+          4,
+          3,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          null,
+          1,
+          1
+        ],
+        [
+          1,
+          4,
+          null,
+          1,
+          1
+        ],
+        [
+          null,
+          null,
+          3,
+          6,
+          2
+        ],
+        [
+          null,
+          null,
+          null,
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,b,c,grouping(a,b,c) AS g,count(*) AS n FROM t GROUP BY ROLLUP ((a,b),c) ORDER BY g,a,b,c",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        },
+        {
+          "name": "c",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          3,
+          0,
+          1
+        ],
+        [
+          1,
+          4,
+          3,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          null,
+          1,
+          1
+        ],
+        [
+          1,
+          4,
+          null,
+          1,
+          1
+        ],
+        [
+          null,
+          null,
+          null,
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,b,c,grouping(a,b,c) AS g,count(*) AS n FROM t GROUP BY GROUPING SETS (a,(a,b),c,()) ORDER BY g,a,b,c",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        },
+        {
+          "name": "c",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          null,
+          1,
+          1
+        ],
+        [
+          1,
+          4,
+          null,
+          1,
+          1
+        ],
+        [
+          1,
+          null,
+          null,
+          3,
+          2
+        ],
+        [
+          null,
+          null,
+          3,
+          6,
+          2
+        ],
+        [
+          null,
+          null,
+          null,
+          7,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,b,grouping(a,b) AS g,count(*) AS n FROM t GROUP BY 1, CUBE(b) ORDER BY g,a,b",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          0,
+          1
+        ],
+        [
+          1,
+          4,
+          0,
+          1
+        ],
+        [
+          1,
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a + 1 AS x,b,count(*) AS n FROM t GROUP BY (a + 1), CUBE(b) ORDER BY x,b",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          2,
+          4,
+          1
+        ],
+        [
+          2,
+          null,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a + 1 AS x,count(*) AS n FROM t GROUP BY (a + 1) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,grouping(a) AS g,count(*) AS n FROM t GROUP BY ALL CUBE(a,a) ORDER BY g,a",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,grouping(a) AS g,count(*) AS n FROM t GROUP BY DISTINCT CUBE(a,a) ORDER BY g,a",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_grouping_sets=2 WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a, count(*) FROM t GROUP BY DISTINCT CUBE(a,a)",
+      "error": "TOO_MANY_GROUPING_SETS",
+      "errorCode": 70,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH SESSION max_grouping_sets=4 WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT a,grouping(a) AS g,count(*) AS n FROM t GROUP BY DISTINCT CUBE(a,a) ORDER BY g,a",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT count(*) FROM t GROUP BY CUBE(1)",
+      "error": "INVALID_COLUMN_REFERENCE",
+      "errorCode": 63,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT count(*) FROM t GROUP BY ROLLUP(a + 1)",
+      "error": "INVALID_COLUMN_REFERENCE",
+      "errorCode": 63,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(a,b,c) AS (VALUES (1,2,3),(1,4,3)) SELECT count(*) FROM t GROUP BY GROUPING SETS ((a + 1),())",
+      "error": "INVALID_COLUMN_REFERENCE",
+      "errorCode": 63,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 GROUP BY CUBE (c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11)",
+      "error": "TOO_MANY_GROUPING_SETS",
+      "errorCode": 70,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 GROUP BY CUBE (c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24,c25,c26,c27,c28,c29,c30)",
+      "error": "TOO_MANY_GROUPING_SETS",
+      "errorCode": 70,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

@@ -1,0 +1,1890 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST(1 AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1 AS bigint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-128 AS tinyint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          -128
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(32767 AS smallint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          32767
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '1.20' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1.2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1.2345678901234567e+19
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1.25 AS real) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1.25
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1e0 AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS double) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('Infinity' AS real) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          ""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('é漢🙂' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "é漢🙂"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00FF10' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "AP8Q"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DATE '1969-12-31' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIME '12:34:56.123456789' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.999999"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789012' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 12:34:56.123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456 +02:00' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 10:34:56.123456 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789 UTC' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 12:34:56.123456789 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[1,2,NULL] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[DECIMAL '1.20',DECIMAL '2.30'] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.2,
+            2.3
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[ARRAY[1,NULL],ARRAY[2,3]] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          [
+            [
+              1,
+              null
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY['b','a'],ARRAY[2,1]) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": 1,
+            "b": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(1,'x',NULL) AS ROW(a integer,b varchar,c bigint)) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": 1,
+            "b": "x",
+            "c": null
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(ARRAY[1,2],MAP(ARRAY['x'],ARRAY[true])) AS ROW(a array(integer),b map(varchar,boolean))) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": [
+              1,
+              2
+            ],
+            "b": {
+              "x": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"b\":2,\"a\":[1,null,true]}' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": [
+              1,
+              null,
+              true
+            ],
+            "b": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"é\":1,\"漢\":2,\"🙂\":3}' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "é": 1,
+            "漢": 2,
+            "🙂": 3
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[null,1.2,1e3,9223372036854775808,{\"z\":\"hello\",\"a\":[false]}]' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          [
+            null,
+            1.2,
+            1000.0,
+            9223372036854775808,
+            {
+              "a": [
+                false
+              ],
+              "z": "hello"
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(sequence(1,256) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144,
+            145,
+            146,
+            147,
+            148,
+            149,
+            150,
+            151,
+            152,
+            153,
+            154,
+            155,
+            156,
+            157,
+            158,
+            159,
+            160,
+            161,
+            162,
+            163,
+            164,
+            165,
+            166,
+            167,
+            168,
+            169,
+            170,
+            171,
+            172,
+            173,
+            174,
+            175,
+            176,
+            177,
+            178,
+            179,
+            180,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186,
+            187,
+            188,
+            189,
+            190,
+            191,
+            192,
+            193,
+            194,
+            195,
+            196,
+            197,
+            198,
+            199,
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219,
+            220,
+            221,
+            222,
+            223,
+            224,
+            225,
+            226,
+            227,
+            228,
+            229,
+            230,
+            231,
+            232,
+            233,
+            234,
+            235,
+            236,
+            237,
+            238,
+            239,
+            240,
+            241,
+            242,
+            243,
+            244,
+            245,
+            246,
+            247,
+            248,
+            249,
+            250,
+            251,
+            252,
+            253,
+            254,
+            255,
+            256
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(NULL AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(1 AS variant),CAST(JSON 'null' AS variant),CAST(NULL AS variant)] AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(variant)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            null,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ROW(CAST(1 AS variant),ARRAY[CAST('x' AS variant)]) AS ROW(v variant,a array(variant))) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(v variant, a array(variant))"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            [
+              "x"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT MAP(ARRAY['x','y'],ARRAY[CAST(1 AS variant),CAST(JSON '{\"a\":1}' AS variant)]) AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar(1), variant)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": {
+              "a": 1
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'1401000000') AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":[1,null]}' AS variant)['a'][2] AS v",
+      "clientCapabilities": [
+        "VARIANT"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "FAEAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1 AS bigint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "GAEAAAAAAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-128 AS tinyint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "DIA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(32767 AS smallint) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "EP9/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '1.20' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "IAJ4AAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "KBJO8zjeUJBJxBMzAvD2sEkJ"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1.25 AS real) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "OAAAoD8="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1e0 AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAPA/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS double) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAPh/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('Infinity' AS real) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "OAAAgH8="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AQ=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('é漢🙂' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "JcOp5ryi8J+Zgg=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "/Xh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "QEAAAAB4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00FF10' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "PAMAAAAA/xA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "UBI+RWfomxLTpFZCZhQXQAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DATE '1969-12-31' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "LP////8="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIME '12:34:56.123456789' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "RED+24sKAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "NP//////////"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789012' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "TBUt4wxow+UV"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456 +02:00' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "MED2rqARmwUA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789 UTC' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "SBUt4wxow+UV"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[1,2,NULL] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AwMABQoLFAEAAAAUAgAAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[DECIMAL '1.20',DECIMAL '2.30'] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AwIAChQkAngAAAAAAAAAJALmAAAAAAAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[ARRAY[1,NULL],ARRAY[2,3]] AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AwIACxoDAgAFBhQBAAAAAAMCAAUKFAIAAAAUAwAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY['b','a'],ARRAY[2,1]) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQIAAQJhYg==",
+            "value": "AgIAAQAFChQBAAAAFAIAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(1,'x',NULL) AS ROW(a integer,b varchar,c bigint)) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQMAAQIDYWJj",
+            "value": "AgMAAQIABQcIFAEAAAAFeAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(ARRAY[1,2],MAP(ARRAY['x'],ARRAY[true])) AS ROW(a array(integer),b map(varchar,boolean))) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQMAAQIDYWJ4",
+            "value": "AgIAAQAPFQMCAAUKFAEAAAAUAgAAAAIBAgABBA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"b\":2,\"a\":[1,null,true]}' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQIAAQJhYg==",
+            "value": "AgIAAQANEgMDAAUGBxQBAAAAAAQUAgAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"é\":1,\"漢\":2,\"🙂\":3}' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQMAAgUJw6nmvKLwn5mC",
+            "value": "AgMAAQIABQoPFAEAAAAUAgAAABQDAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[null,1.2,1e3,9223372036854775808,{\"z\":\"hello\",\"a\":[false]}]' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQIAAQJheg==",
+            "value": "AwUAAQoTJTcAHDMzMzMzM/M/HAAAAAAAQI9AKAAAAAAAAAAAgAAAAAAAAAAAAgIAAQAFCwMBAAEIFWhlbGxv"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(sequence(1,256) AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "FwABAAAAAAkAEgAbACQALQA2AD8ASABRAFoAYwBsAHUAfgCHAJAAmQCiAKsAtAC9AMYAzwDYAOEA6gDzAPwABQEOARcBIAEpATIBOwFEAU0BVgFfAWgBcQF6AYMBjAGVAZ4BpwGwAbkBwgHLAdQB3QHmAe8B+AEBAgoCEwIcAiUCLgI3AkACSQJSAlsCZAJtAnYCfwKIApECmgKjAqwCtQK+AscC0ALZAuIC6wL0Av0CBgMPAxgDIQMqAzMDPANFA04DVwNgA2kDcgN7A4QDjQOWA58DqAOxA7oDwwPMA9UD3gPnA/AD+QMCBAsEFAQdBCYELwQ4BEEESgRTBFwEZQRuBHcEgASJBJIEmwSkBK0EtgS/BMgE0QTaBOME7AT1BP4EBwUQBRkFIgUrBTQFPQVGBU8FWAVhBWoFcwV8BYUFjgWXBaAFqQWyBbsFxAXNBdYF3wXoBfEF+gUDBgwGFQYeBicGMAY5BkIGSwZUBl0GZgZvBngGgQaKBpMGnAalBq4GtwbABskG0gbbBuQG7Qb2Bv8GCAcRBxoHIwcsBzUHPgdHB1AHWQdiB2sHdAd9B4YHjweYB6EHqgezB7wHxQfOB9cH4AfpB/IH+wcECA0IFggfCCgIMQg6CEMITAhVCF4IZwhwCHkIggiLCJQInQimCK8IuAjBCMoI0wjcCOUI7gj3CAAJGAEAAAAAAAAAGAIAAAAAAAAAGAMAAAAAAAAAGAQAAAAAAAAAGAUAAAAAAAAAGAYAAAAAAAAAGAcAAAAAAAAAGAgAAAAAAAAAGAkAAAAAAAAAGAoAAAAAAAAAGAsAAAAAAAAAGAwAAAAAAAAAGA0AAAAAAAAAGA4AAAAAAAAAGA8AAAAAAAAAGBAAAAAAAAAAGBEAAAAAAAAAGBIAAAAAAAAAGBMAAAAAAAAAGBQAAAAAAAAAGBUAAAAAAAAAGBYAAAAAAAAAGBcAAAAAAAAAGBgAAAAAAAAAGBkAAAAAAAAAGBoAAAAAAAAAGBsAAAAAAAAAGBwAAAAAAAAAGB0AAAAAAAAAGB4AAAAAAAAAGB8AAAAAAAAAGCAAAAAAAAAAGCEAAAAAAAAAGCIAAAAAAAAAGCMAAAAAAAAAGCQAAAAAAAAAGCUAAAAAAAAAGCYAAAAAAAAAGCcAAAAAAAAAGCgAAAAAAAAAGCkAAAAAAAAAGCoAAAAAAAAAGCsAAAAAAAAAGCwAAAAAAAAAGC0AAAAAAAAAGC4AAAAAAAAAGC8AAAAAAAAAGDAAAAAAAAAAGDEAAAAAAAAAGDIAAAAAAAAAGDMAAAAAAAAAGDQAAAAAAAAAGDUAAAAAAAAAGDYAAAAAAAAAGDcAAAAAAAAAGDgAAAAAAAAAGDkAAAAAAAAAGDoAAAAAAAAAGDsAAAAAAAAAGDwAAAAAAAAAGD0AAAAAAAAAGD4AAAAAAAAAGD8AAAAAAAAAGEAAAAAAAAAAGEEAAAAAAAAAGEIAAAAAAAAAGEMAAAAAAAAAGEQAAAAAAAAAGEUAAAAAAAAAGEYAAAAAAAAAGEcAAAAAAAAAGEgAAAAAAAAAGEkAAAAAAAAAGEoAAAAAAAAAGEsAAAAAAAAAGEwAAAAAAAAAGE0AAAAAAAAAGE4AAAAAAAAAGE8AAAAAAAAAGFAAAAAAAAAAGFEAAAAAAAAAGFIAAAAAAAAAGFMAAAAAAAAAGFQAAAAAAAAAGFUAAAAAAAAAGFYAAAAAAAAAGFcAAAAAAAAAGFgAAAAAAAAAGFkAAAAAAAAAGFoAAAAAAAAAGFsAAAAAAAAAGFwAAAAAAAAAGF0AAAAAAAAAGF4AAAAAAAAAGF8AAAAAAAAAGGAAAAAAAAAAGGEAAAAAAAAAGGIAAAAAAAAAGGMAAAAAAAAAGGQAAAAAAAAAGGUAAAAAAAAAGGYAAAAAAAAAGGcAAAAAAAAAGGgAAAAAAAAAGGkAAAAAAAAAGGoAAAAAAAAAGGsAAAAAAAAAGGwAAAAAAAAAGG0AAAAAAAAAGG4AAAAAAAAAGG8AAAAAAAAAGHAAAAAAAAAAGHEAAAAAAAAAGHIAAAAAAAAAGHMAAAAAAAAAGHQAAAAAAAAAGHUAAAAAAAAAGHYAAAAAAAAAGHcAAAAAAAAAGHgAAAAAAAAAGHkAAAAAAAAAGHoAAAAAAAAAGHsAAAAAAAAAGHwAAAAAAAAAGH0AAAAAAAAAGH4AAAAAAAAAGH8AAAAAAAAAGIAAAAAAAAAAGIEAAAAAAAAAGIIAAAAAAAAAGIMAAAAAAAAAGIQAAAAAAAAAGIUAAAAAAAAAGIYAAAAAAAAAGIcAAAAAAAAAGIgAAAAAAAAAGIkAAAAAAAAAGIoAAAAAAAAAGIsAAAAAAAAAGIwAAAAAAAAAGI0AAAAAAAAAGI4AAAAAAAAAGI8AAAAAAAAAGJAAAAAAAAAAGJEAAAAAAAAAGJIAAAAAAAAAGJMAAAAAAAAAGJQAAAAAAAAAGJUAAAAAAAAAGJYAAAAAAAAAGJcAAAAAAAAAGJgAAAAAAAAAGJkAAAAAAAAAGJoAAAAAAAAAGJsAAAAAAAAAGJwAAAAAAAAAGJ0AAAAAAAAAGJ4AAAAAAAAAGJ8AAAAAAAAAGKAAAAAAAAAAGKEAAAAAAAAAGKIAAAAAAAAAGKMAAAAAAAAAGKQAAAAAAAAAGKUAAAAAAAAAGKYAAAAAAAAAGKcAAAAAAAAAGKgAAAAAAAAAGKkAAAAAAAAAGKoAAAAAAAAAGKsAAAAAAAAAGKwAAAAAAAAAGK0AAAAAAAAAGK4AAAAAAAAAGK8AAAAAAAAAGLAAAAAAAAAAGLEAAAAAAAAAGLIAAAAAAAAAGLMAAAAAAAAAGLQAAAAAAAAAGLUAAAAAAAAAGLYAAAAAAAAAGLcAAAAAAAAAGLgAAAAAAAAAGLkAAAAAAAAAGLoAAAAAAAAAGLsAAAAAAAAAGLwAAAAAAAAAGL0AAAAAAAAAGL4AAAAAAAAAGL8AAAAAAAAAGMAAAAAAAAAAGMEAAAAAAAAAGMIAAAAAAAAAGMMAAAAAAAAAGMQAAAAAAAAAGMUAAAAAAAAAGMYAAAAAAAAAGMcAAAAAAAAAGMgAAAAAAAAAGMkAAAAAAAAAGMoAAAAAAAAAGMsAAAAAAAAAGMwAAAAAAAAAGM0AAAAAAAAAGM4AAAAAAAAAGM8AAAAAAAAAGNAAAAAAAAAAGNEAAAAAAAAAGNIAAAAAAAAAGNMAAAAAAAAAGNQAAAAAAAAAGNUAAAAAAAAAGNYAAAAAAAAAGNcAAAAAAAAAGNgAAAAAAAAAGNkAAAAAAAAAGNoAAAAAAAAAGNsAAAAAAAAAGNwAAAAAAAAAGN0AAAAAAAAAGN4AAAAAAAAAGN8AAAAAAAAAGOAAAAAAAAAAGOEAAAAAAAAAGOIAAAAAAAAAGOMAAAAAAAAAGOQAAAAAAAAAGOUAAAAAAAAAGOYAAAAAAAAAGOcAAAAAAAAAGOgAAAAAAAAAGOkAAAAAAAAAGOoAAAAAAAAAGOsAAAAAAAAAGOwAAAAAAAAAGO0AAAAAAAAAGO4AAAAAAAAAGO8AAAAAAAAAGPAAAAAAAAAAGPEAAAAAAAAAGPIAAAAAAAAAGPMAAAAAAAAAGPQAAAAAAAAAGPUAAAAAAAAAGPYAAAAAAAAAGPcAAAAAAAAAGPgAAAAAAAAAGPkAAAAAAAAAGPoAAAAAAAAAGPsAAAAAAAAAGPwAAAAAAAAAGP0AAAAAAAAAGP4AAAAAAAAAGP8AAAAAAAAAGAABAAAAAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(NULL AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(1 AS variant),CAST(JSON 'null' AS variant),CAST(NULL AS variant)] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(variant)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "metadata": "AQAA",
+              "value": "FAEAAAA="
+            },
+            {
+              "metadata": "AQAA",
+              "value": "AA=="
+            },
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ROW(CAST(1 AS variant),ARRAY[CAST('x' AS variant)]) AS ROW(v variant,a array(variant))) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(v variant, a array(variant))"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "metadata": "AQAA",
+              "value": "FAEAAAA="
+            },
+            [
+              {
+                "metadata": "AQAA",
+                "value": "BXg="
+              }
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT MAP(ARRAY['x','y'],ARRAY[CAST(1 AS variant),CAST(JSON '{\"a\":1}' AS variant)]) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar(1), variant)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": {
+              "metadata": "AQAA",
+              "value": "FAEAAAA="
+            },
+            "y": {
+              "metadata": "EQEAAWE=",
+              "value": "AgEAAAUUAQAAAA=="
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'1401000000') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "FAEAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":[1,null]}' AS variant)['a'][2] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":{\"x\":1},\"b\":{\"y\":2}}' AS variant)['a'] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQQAAQIDBGFieHk=",
+            "value": "AgECAAUUAQAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":{\"x\":1},\"b\":{\"y\":2}}' AS variant)['b'] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQQAAQIDBGFieHk=",
+            "value": "AgEDAAUUAgAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[{\"a\":1},{\"b\":2}]' AS variant)[1] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQIAAQJhYg==",
+            "value": "AgEAAAUUAQAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[{\"a\":1},{\"b\":2}]' AS variant)[2] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQIAAQJhYg==",
+            "value": "AgEBAAUUAgAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":[{\"x\":1}],\"b\":2}' AS variant)['a'][1] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "EQMAAQIDYWJ4",
+            "value": "AgECAAUUAQAAAA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":{\"x\":1},\"b\":{\"y\":2}}' AS variant)['a']['x'] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "FAEAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":{\"x\":1},\"b\":{\"y\":2}}' AS variant)['missing'] AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,837 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),4326),3857)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (111319.49079327357 111325.14286638597)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1,-1),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-111319.49079327357 -111325.14286638486)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(180,0),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20037508.342789244 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-180,0),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-20037508.342789244 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(181,0),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20148827.833582517 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-181,0),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-20148827.833582517 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1491681.1766298658 6891041.723891586)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,85),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 19971868.88040857)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-85),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -19971868.880408563)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,1e-09),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 0.0001113207063605)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-1e-09),4326),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0.0001113199982431)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),4326),3395)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (111319.49079327357 110579.9652218976)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1,-1),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-111319.49079327357 -110579.96522189587)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(180,0),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20037508.342789244 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-180,0),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-20037508.342789244 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(181,0),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20148827.833582517 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-181,0),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-20148827.833582517 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1491681.1766298658 6857119.685399091)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,85),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 19929239.11337915)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-85),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -19929239.113379143)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,1e-09),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 0.0001105757689017)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-1e-09),4326),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0.0001105750607843)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),4326),3994)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8413518.511407182 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8329383.32629311 83576.25225872846)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1,-1),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8497653.696521254 -83576.25225872977)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(180,0),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (6730814.809125746 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-180,0),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (6730814.809125747 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(181,0),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (6814949.994239818 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-181,0),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (6646679.624011671 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-7286107.03087862 5182605.759055975)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,85),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8413518.511407182 15062503.520615023)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-85),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8413518.511407182 -15062503.52061503)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,1e-09),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8413518.511407182 0.0000835725454886)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,-1e-09),4326),3994)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8413518.511407182 -0.0000835730806832)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),3857),4326)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),3857),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0.0000089831528412 0.000008983152841)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1000000,6000000),3857),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8.983152841195214 47.353704702433106)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(20037508.342789244,0),3857),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (180 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),3395),4326)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),3395),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0.0000089831528412 0.0000090436947702)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1000000,6000000),3395),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-8.983152841195214 47.54530963639284)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(20037508.342789244,0),3395),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (180 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),3857),3395)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),3857),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0.9999999999999999 0.9933056196659463)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1000000,6000000),3857),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-999999.9999999999 5968555.730691083)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(20037508.342789244,0),3857),3395)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20037508.342789244 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),3395),3857)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),3395),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0.9999999999999999 1.006739497463543)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1000000,6000000),3395),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-999999.9999999999 6031541.1794882845)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(20037508.342789244,0),3395),3857)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (20037508.342789244 -0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(0,0),3994),4326)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (100 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(1,1),3994),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (100.0000118856338 0.0000119657369923)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(-1000000,6000000),3994),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (88.11436619953727 58.03606973194429)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Transform(ST_SetSRID(ST_Point(20037508.342789244,0),3994),4326)) AS v",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-21.841513563890373 0)"
+        ]
+      ]
+    }
+  ]
+}

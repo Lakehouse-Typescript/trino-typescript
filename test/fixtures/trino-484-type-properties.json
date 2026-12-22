@@ -1,0 +1,1466 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) = CAST('null' AS KdbTree) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) IS DISTINCT FROM CAST('null' AS KdbTree) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST('null' AS KdbTree)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT CAST('null' AS KdbTree) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) UNION SELECT CAST('null' AS KdbTree)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) INTERSECT ALL SELECT CAST('null' AS KdbTree)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) EXCEPT ALL SELECT CAST('null' AS KdbTree)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[CAST('null' AS KdbTree)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[CAST('null' AS KdbTree)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST('null' AS KdbTree)],CAST('null' AS KdbTree)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(CAST('null' AS KdbTree)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(CAST('null' AS KdbTree),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[CAST('null' AS KdbTree)],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) = CAST(NULL AS tdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) IS DISTINCT FROM CAST(NULL AS tdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST(NULL AS tdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT CAST(NULL AS tdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(NULL AS tdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST(NULL AS tdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST(NULL AS tdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) UNION SELECT CAST(NULL AS tdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) INTERSECT ALL SELECT CAST(NULL AS tdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) EXCEPT ALL SELECT CAST(NULL AS tdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST(NULL AS tdigest)],CAST(NULL AS tdigest)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(CAST(NULL AS tdigest)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(CAST(NULL AS tdigest),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[CAST(NULL AS tdigest)],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS qdigest(bigint)) = CAST(NULL AS qdigest(bigint)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS qdigest(bigint)) IS DISTINCT FROM CAST(NULL AS qdigest(bigint)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST(NULL AS qdigest(bigint))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT CAST(NULL AS qdigest(bigint)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(NULL AS qdigest(bigint))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST(NULL AS qdigest(bigint))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST(NULL AS qdigest(bigint))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS qdigest(bigint)) UNION SELECT CAST(NULL AS qdigest(bigint))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS qdigest(bigint)) INTERSECT ALL SELECT CAST(NULL AS qdigest(bigint))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS qdigest(bigint)) EXCEPT ALL SELECT CAST(NULL AS qdigest(bigint))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[CAST(NULL AS qdigest(bigint))]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[CAST(NULL AS qdigest(bigint))]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST(NULL AS qdigest(bigint))],CAST(NULL AS qdigest(bigint))) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(CAST(NULL AS qdigest(bigint))) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(CAST(NULL AS qdigest(bigint)),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[CAST(NULL AS qdigest(bigint))],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS setdigest) = CAST(NULL AS setdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS setdigest) IS DISTINCT FROM CAST(NULL AS setdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST(NULL AS setdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT CAST(NULL AS setdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(NULL AS setdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST(NULL AS setdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST(NULL AS setdigest)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS setdigest) UNION SELECT CAST(NULL AS setdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS setdigest) INTERSECT ALL SELECT CAST(NULL AS setdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(NULL AS setdigest) EXCEPT ALL SELECT CAST(NULL AS setdigest)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[CAST(NULL AS setdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[CAST(NULL AS setdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST(NULL AS setdigest)],CAST(NULL AS setdigest)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(CAST(NULL AS setdigest)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(CAST(NULL AS setdigest),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[CAST(NULL AS setdigest)],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT empty_approx_set() = empty_approx_set() AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT empty_approx_set() IS DISTINCT FROM empty_approx_set() AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY empty_approx_set()",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT empty_approx_set() AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT empty_approx_set()) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY empty_approx_set()) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY empty_approx_set()) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT empty_approx_set() UNION SELECT empty_approx_set()",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT empty_approx_set() INTERSECT ALL SELECT empty_approx_set()",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT empty_approx_set() EXCEPT ALL SELECT empty_approx_set()",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[empty_approx_set()]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[empty_approx_set()]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[empty_approx_set()],empty_approx_set()) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(empty_approx_set()) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(empty_approx_set(),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[empty_approx_set()],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS P4HyperLogLog) = CAST(empty_approx_set() AS P4HyperLogLog) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS P4HyperLogLog) IS DISTINCT FROM CAST(empty_approx_set() AS P4HyperLogLog) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST(empty_approx_set() AS P4HyperLogLog)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT CAST(empty_approx_set() AS P4HyperLogLog) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(empty_approx_set() AS P4HyperLogLog)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST(empty_approx_set() AS P4HyperLogLog)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST(empty_approx_set() AS P4HyperLogLog)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS P4HyperLogLog) UNION SELECT CAST(empty_approx_set() AS P4HyperLogLog)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS P4HyperLogLog) INTERSECT ALL SELECT CAST(empty_approx_set() AS P4HyperLogLog)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS P4HyperLogLog) EXCEPT ALL SELECT CAST(empty_approx_set() AS P4HyperLogLog)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[CAST(empty_approx_set() AS P4HyperLogLog)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[CAST(empty_approx_set() AS P4HyperLogLog)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST(empty_approx_set() AS P4HyperLogLog)],CAST(empty_approx_set() AS P4HyperLogLog)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(CAST(empty_approx_set() AS P4HyperLogLog)) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(CAST(empty_approx_set() AS P4HyperLogLog),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[CAST(empty_approx_set() AS P4HyperLogLog)],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(NULL AS tdigest)] = ARRAY[CAST(NULL AS tdigest)] AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(NULL AS tdigest)] IS DISTINCT FROM ARRAY[CAST(NULL AS tdigest)] AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY ARRAY[CAST(NULL AS tdigest)]",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT ARRAY[CAST(NULL AS tdigest)] AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(NULL AS tdigest)] UNION SELECT ARRAY[CAST(NULL AS tdigest)]",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(NULL AS tdigest)] INTERSECT ALL SELECT ARRAY[CAST(NULL AS tdigest)]",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[CAST(NULL AS tdigest)] EXCEPT ALL SELECT ARRAY[CAST(NULL AS tdigest)]",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[ARRAY[CAST(NULL AS tdigest)]]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[ARRAY[CAST(NULL AS tdigest)]]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[ARRAY[CAST(NULL AS tdigest)]],ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(ARRAY[CAST(NULL AS tdigest)]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(ARRAY[CAST(NULL AS tdigest)],1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[ARRAY[CAST(NULL AS tdigest)]],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ROW(CAST('null' AS KdbTree)) = ROW(CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ROW(CAST('null' AS KdbTree)) IS DISTINCT FROM ROW(CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY ROW(CAST('null' AS KdbTree))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT DISTINCT ROW(CAST('null' AS KdbTree)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT ROW(CAST('null' AS KdbTree))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY ROW(CAST('null' AS KdbTree))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY ROW(CAST('null' AS KdbTree))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ROW(CAST('null' AS KdbTree)) UNION SELECT ROW(CAST('null' AS KdbTree))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ROW(CAST('null' AS KdbTree)) INTERSECT ALL SELECT ROW(CAST('null' AS KdbTree))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ROW(CAST('null' AS KdbTree)) EXCEPT ALL SELECT ROW(CAST('null' AS KdbTree))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_distinct(ARRAY[ROW(CAST('null' AS KdbTree))]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_histogram(ARRAY[ROW(CAST('null' AS KdbTree))]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT contains(ARRAY[ROW(CAST('null' AS KdbTree))],ROW(CAST('null' AS KdbTree))) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT histogram(ROW(CAST('null' AS KdbTree))) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map_agg(ROW(CAST('null' AS KdbTree)),1) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY[ROW(CAST('null' AS KdbTree))],ARRAY[1]) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) = CAST(1 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) IS DISTINCT FROM CAST(1 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY CAST(1 AS variant)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(1 AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY CAST(1 AS variant)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY CAST(1 AS variant)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color('red') = color('red') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('red') IS DISTINCT FROM color('red') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY color('red')",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT color('red')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY color('red')) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY color('red')) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_Point(1,2) = ST_Point(1,2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Point(1,2) IS DISTINCT FROM ST_Point(1,2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY ST_Point(1,2)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT ST_Point(1,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY ST_Point(1,2)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY ST_Point(1,2)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT to_spherical_geography(ST_Point(1,2)) = to_spherical_geography(ST_Point(1,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_spherical_geography(ST_Point(1,2)) IS DISTINCT FROM to_spherical_geography(ST_Point(1,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY to_spherical_geography(ST_Point(1,2))",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT to_spherical_geography(ST_Point(1,2))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY to_spherical_geography(ST_Point(1,2))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY to_spherical_geography(ST_Point(1,2))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,1) = bing_tile(0,0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,1) IS DISTINCT FROM bing_tile(0,0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY bing_tile(0,0,1)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT bing_tile(0,0,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY bing_tile(0,0,1)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY bing_tile(0,0,1)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT JSON '{\"a\":1}' = JSON '{\"a\":1}' AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT JSON '{\"a\":1}' IS DISTINCT FROM JSON '{\"a\":1}' AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY JSON '{\"a\":1}'",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT JSON '{\"a\":1}') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY JSON '{\"a\":1}') AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY JSON '{\"a\":1}') AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT map(ARRAY['a'],ARRAY[1]) = map(ARRAY['a'],ARRAY[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map(ARRAY['a'],ARRAY[1]) IS DISTINCT FROM map(ARRAY['a'],ARRAY[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY map(ARRAY['a'],ARRAY[1])",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT map(ARRAY['a'],ARRAY[1])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY map(ARRAY['a'],ARRAY[1])) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY map(ARRAY['a'],ARRAY[1])) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ARRAY[1] = ARRAY[1] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ARRAY[1] IS DISTINCT FROM ARRAY[1] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY ARRAY[1]",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT ARRAY[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY ARRAY[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY ARRAY[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ROW(1) = ROW(1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ROW(1) IS DISTINCT FROM ROW(1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS v FROM (VALUES (1),(2)) t(x) GROUP BY ROW(1)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT ROW(1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(PARTITION BY ROW(1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) OVER(ORDER BY ROW(1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(NULL AS tdigest) UNION ALL SELECT CAST(NULL AS tdigest)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT filter(ARRAY[CAST(NULL AS tdigest)], x -> x IS NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(tdigest)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT transform(ARRAY[CAST(NULL AS tdigest)], x -> x IS NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(boolean)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            true
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { codePointLength } from './characters.js';
+import { TrinoSqlError } from './errors.js';
 import {
   UNICODE_BLOCK_RANGES,
   UNICODE_GENERAL_CATEGORY_ALIASES,
@@ -53,9 +54,9 @@ export function regexpLike(source: string, pattern: string): boolean {
 }
 
 export function regexpPosition(source: string, pattern: string, start = 1, occurrence = 1): number {
-  if (!Number.isSafeInteger(start) || start < 1) throw new Error('regexp_position start must be a positive integer');
+  if (!Number.isSafeInteger(start) || start < 1) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'regexp_position start must be a positive integer');
   if (!Number.isSafeInteger(occurrence) || occurrence < 1) {
-    throw new Error('regexp_position occurrence must be a positive integer');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'regexp_position occurrence must be a positive integer');
   }
   const sourceLength = codePointLength(source);
   if (start > sourceLength + 1) return -1;
@@ -109,7 +110,7 @@ function forEachMatch(
   startOffset = 0,
 ): void {
   if (source.length > MAX_REGEXP_INPUT_LENGTH) {
-    throw new Error(`Regular expression input exceeds ${MAX_REGEXP_INPUT_LENGTH} characters`);
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression input exceeds ${MAX_REGEXP_INPUT_LENGTH} characters`);
   }
   regex.lastIndex = startOffset;
   while (true) {
@@ -141,7 +142,7 @@ function advanceCodePoint(source: string, offset: number): number {
 
 function validateGroup(match: RegularExpressionMatch, group: number): void {
   if (!Number.isSafeInteger(group) || group < 0 || group > match.groups.length) {
-    throw new Error(`Regular expression group ${group} does not exist`);
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression group ${group} does not exist`);
   }
 }
 
@@ -152,7 +153,7 @@ function expandReplacement(replacement: string, match: RegularExpressionMatch): 
     if (character === '\\') {
       index++;
       const escaped = replacement[index];
-      if (escaped === undefined) throw new Error('Trailing escape in regexp_replace replacement');
+      if (escaped === undefined) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Trailing escape in regexp_replace replacement');
       output += escaped;
       continue;
     }
@@ -164,20 +165,20 @@ function expandReplacement(replacement: string, match: RegularExpressionMatch): 
     const next = replacement[index + 1];
     if (next === '{') {
       const end = replacement.indexOf('}', index + 2);
-      if (end < 0) throw new Error('Unclosed named group in regexp_replace replacement');
+      if (end < 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Unclosed named group in regexp_replace replacement');
       const name = replacement.slice(index + 2, end);
       const value = match.namedGroups?.[name];
-      if (value === undefined) throw new Error(`Regular expression group ${name} does not exist`);
+      if (value === undefined) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression group ${name} does not exist`);
       output += value;
       index = end;
       continue;
     }
     if (next === undefined || !/[0-9]/.test(next)) {
-      throw new Error('Invalid group reference in regexp_replace replacement');
+      throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Invalid group reference in regexp_replace replacement');
     }
 
     let group = Number(next);
-    if (group > match.groups.length) throw new Error(`Regular expression group ${group} does not exist`);
+    if (group > match.groups.length) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression group ${group} does not exist`);
     index++;
     while (index + 1 < replacement.length && /[0-9]/.test(replacement[index + 1]!)) {
       const candidate = group * 10 + Number(replacement[index + 1]);
@@ -192,7 +193,7 @@ function expandReplacement(replacement: string, match: RegularExpressionMatch): 
 
 function compilePattern(pattern: string): RegExp {
   if (pattern.length > MAX_REGEXP_PATTERN_LENGTH) {
-    throw new Error(`Regular expression pattern exceeds ${MAX_REGEXP_PATTERN_LENGTH} characters`);
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression pattern exceeds ${MAX_REGEXP_PATTERN_LENGTH} characters`);
   }
   const options = { insensitive: false, multiline: false, dotAll: false, extended: false, unicodeClasses: false };
   let source = pattern;
@@ -205,7 +206,7 @@ function compilePattern(pattern: string): RegExp {
     source = source.slice(prefix.length);
   }
   if (/\(\?[idmsuxU-]+\)/.test(source) || /\(\?[idmsuxU-]+:/.test(source)) {
-    throw new Error('Regular expression flags must be declared at the start of the pattern');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Regular expression flags must be declared at the start of the pattern');
   }
 
   if (options.extended) source = removeExtendedWhitespace(source);
@@ -213,13 +214,18 @@ function compilePattern(pattern: string): RegExp {
   source = translateJavaEscapes(source, options.unicodeClasses);
   if (options.multiline) source = useNewlineOnlyMultilineAnchors(source);
   const flags = `g${options.insensitive ? 'i' : ''}${options.dotAll ? 's' : ''}u`;
-  return new RegExp(source, flags);
+  try {
+    return new RegExp(source, flags);
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', error.message);
+    throw error;
+  }
 }
 
 function validatePatternComplexity(source: string): void {
   const repeatedAtom = /((?:\\[dDwWsS]|\\.|[A-Za-z0-9]|[.]))(?:[*+?]|\{\d+(?:,\d*)?\})\1(?:[*+?]|\{\d+(?:,\d*)?\})/;
   if (repeatedAtom.test(source)) {
-    throw new Error('Regular expression contains adjacent ambiguous quantifiers');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Regular expression contains adjacent ambiguous quantifiers');
   }
   const groups: { repeated: boolean; alternative: boolean }[] = [{ repeated: false, alternative: false }];
   let inCharacterClass = false;
@@ -252,7 +258,7 @@ function validatePatternComplexity(source: string): void {
       const next = source[index + 1];
       const repeated = next === '*' || next === '+' || next === '?' || next === '{';
       if (repeated && (group.repeated || group.alternative)) {
-        throw new Error('Regular expression contains nested or repeated ambiguous quantifiers');
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Regular expression contains nested or repeated ambiguous quantifiers');
       }
       const parent = groups.at(-1)!;
       parent.repeated ||= group.repeated || repeated;
@@ -276,8 +282,8 @@ function applyInlineFlags(
       enabled = false;
       continue;
     }
-    if (flag === 'd' || flag === 'u') throw new Error(`Regular expression flag (?${flag}) is not supported`);
-    if (!'imsxU'.includes(flag)) throw new Error(`Unsupported regular expression flag ${flag}`);
+    if (flag === 'd' || flag === 'u') throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Regular expression flag (?${flag}) is not supported`);
+    if (!'imsxU'.includes(flag)) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Unsupported regular expression flag ${flag}`);
     if (flag === 'i') options.insensitive = enabled;
     if (flag === 'm') options.multiline = enabled;
     if (flag === 's') options.dotAll = enabled;
@@ -347,17 +353,17 @@ function translateJavaEscapes(
     }
     if (next === 'x' && source[index + 2] === '{') {
       const end = source.indexOf('}', index + 3);
-      if (end < 0) throw new Error('Unclosed Unicode code point escape in regular expression');
+      if (end < 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Unclosed Unicode code point escape in regular expression');
       const codePoint = Number.parseInt(source.slice(index + 3, end), 16);
       if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10FFFF) {
-        throw new Error('Invalid Unicode code point escape in regular expression');
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Invalid Unicode code point escape in regular expression');
       }
       result += `\\u{${codePoint.toString(16)}}`;
       index = end;
       continue;
     }
     if (next === 'R') {
-      if (inCharacterClass) throw new Error('\\R cannot be used inside a character class');
+      if (inCharacterClass) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', '\\R cannot be used inside a character class');
       result += '(?:\\r\\n|[\\n\\x0B\\f\\r\\x85\\u2028\\u2029])';
       index++;
       continue;
@@ -365,7 +371,7 @@ function translateJavaEscapes(
     if (next === 'h' || next === 'H') {
       const horizontalWhitespace = '\\t\\p{Zs}\\u180e';
       result += next === 'h' ? (inCharacterClass ? horizontalWhitespace : `[${horizontalWhitespace}]`)
-        : inCharacterClass ? (() => { throw new Error('\\H cannot be used inside a character class'); })()
+        : inCharacterClass ? (() => { throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', '\\H cannot be used inside a character class'); })()
           : `[^${horizontalWhitespace}]`;
       index++;
       continue;
@@ -373,7 +379,7 @@ function translateJavaEscapes(
     if (next === 'v' || next === 'V') {
       const verticalWhitespace = '\\n\\x0B\\f\\r\\x85\\u2028\\u2029';
       result += next === 'v' ? (inCharacterClass ? verticalWhitespace : `[${verticalWhitespace}]`)
-        : inCharacterClass ? (() => { throw new Error('\\V cannot be used inside a character class'); })()
+        : inCharacterClass ? (() => { throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', '\\V cannot be used inside a character class'); })()
           : `[^${verticalWhitespace}]`;
       index++;
       continue;
@@ -386,7 +392,7 @@ function translateJavaEscapes(
     }
     if ((next === 'p' || next === 'P') && source[index + 2] === '{') {
       const end = source.indexOf('}', index + 3);
-      if (end < 0) throw new Error('Unclosed Unicode property in regular expression');
+      if (end < 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Unclosed Unicode property in regular expression');
       result += translateUnicodeProperty(source.slice(index + 3, end), next === 'P', inCharacterClass);
       index = end;
       continue;
@@ -407,7 +413,7 @@ function translateJavaEscapes(
       const contents = classes[className]!;
       const negated = next !== className;
       if (inCharacterClass && negated) {
-        throw new Error(`\\${next} cannot be used inside a character class`);
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `\\${next} cannot be used inside a character class`);
       }
       result += inCharacterClass ? contents : `[${negated ? '^' : ''}${contents}]`;
       index++;
@@ -430,7 +436,7 @@ function translateUnicodeProperty(property: string, negated: boolean, inCharacte
   const block = UNICODE_BLOCK_RANGES.get(blockName);
   if (block !== undefined) {
     if (negated && inCharacterClass) {
-      throw new Error('Negated Unicode block properties cannot be used inside a character class');
+      throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Negated Unicode block properties cannot be used inside a character class');
     }
     const range = `\\u{${block[0].toString(16)}}-\\u{${block[1].toString(16)}}`;
     return inCharacterClass ? range : `[${negated ? '^' : ''}${range}]`;
@@ -463,7 +469,7 @@ function translateUnicodeProperty(property: string, negated: boolean, inCharacte
   }
 
   const supported = candidates.find(isJavaScriptUnicodeProperty);
-  if (supported === undefined) throw new Error(`Unsupported Unicode property ${property}`);
+  if (supported === undefined) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Unsupported Unicode property ${property}`);
   return `\\${negated ? 'P' : 'p'}{${supported}}`;
 }
 

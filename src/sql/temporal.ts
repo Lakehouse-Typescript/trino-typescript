@@ -1,5 +1,6 @@
 import type { TemporalTrinoType, TemporalValue, TrinoType } from '../types.js';
 import { isTemporalValue } from '../types.js';
+import { trinoZoneKeys } from './trino-zone-keys.js';
 
 export type TemporalKind = 'date' | 'time' | 'timestamp';
 
@@ -55,8 +56,17 @@ export function temporalLiteral(
   withTimeZone = false,
 ): TemporalValue {
   if (kind === 'date') return temporalValue(value, 'date');
+  if (kind === 'time') {
+    const time = /^(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?\s*([+-]\d{2}:\d{2})?$/u.exec(value);
+    if (time === null) throw new Error('Invalid TIME literal');
+    const normalized = String(Number(time[1])).padStart(2, '0') + ':'
+      + String(Number(time[2])).padStart(2, '0') + ':' + String(Number(time[3] ?? 0)).padStart(2, '0')
+      + (time[4] === undefined ? '' : '.' + time[4]) + (time[5] === undefined ? '' : ' ' + time[5]);
+    const precision = time[4]?.length ?? 0;
+    return temporalValue(normalized, temporalType('time', precision, withTimeZone || time[5] !== undefined));
+  }
   const match = /:\d{2}(?:\.(\d+))?(?:(?:\s*(?:Z|[+-]\d{2}:\d{2}|(?:UTC|GMT|UT)(?:[+-]\d{1,2}(?::?\d{2})?)?))|(?:\s+[A-Za-z][A-Za-z0-9._+-]*(?:\/[A-Za-z0-9._+-]+)*))?$/i.exec(value.trim());
-  const precision = match?.[1]?.length ?? 3;
+  const precision = match?.[1]?.length ?? 0;
   if (precision > maximumPrecision) {
     throw new Error(`Temporal literal precision cannot exceed ${maximumPrecision}`);
   }
@@ -247,7 +257,7 @@ function canonicalDate(value: string): string {
 }
 
 function canonicalTime(value: string, parameters: TemporalTypeParameters): CanonicalTemporalValue {
-  const match = /^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2}|UTC|GMT|UT)?$/i.exec(value);
+  const match = /^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:\s*(Z|[+-]\d{2}:\d{2}|UTC|GMT|UT))?$/i.exec(value);
   if (match === null) throw new Error(`Invalid ${parameters.withTimeZone ? 'TIME WITH TIME ZONE' : 'TIME'} value '${value}'`);
   if (parameters.withTimeZone !== (match[5] !== undefined)) {
     throw new Error(`Invalid ${parameters.withTimeZone ? 'TIME WITH TIME ZONE' : 'TIME'} value '${value}'`);
@@ -362,6 +372,7 @@ function normalizeTimeZone(value: string): string {
   const aliasOffset = /^(?:UTC|GMT|UT)([+-]\d{1,2}(?::?\d{2})?)$/i.exec(zone);
   const candidate = aliasOffset === null ? zone : aliasOffset[1]!;
   if (/^[+-]/.test(candidate)) return normalizeFixedOffset(candidate);
+  if (Object.hasOwn(trinoZoneKeys, candidate)) return candidate;
   try {
     const formatter = new Intl.DateTimeFormat('en-US', { timeZone: candidate });
     return formatter.resolvedOptions().timeZone;

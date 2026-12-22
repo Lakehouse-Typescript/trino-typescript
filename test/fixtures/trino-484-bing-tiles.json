@@ -1,0 +1,5223 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT bing_tile('0') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('1') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 0,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('1')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('1')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('1')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('2') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 1,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('2')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('2')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('2')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('3') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('3')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('3')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('3')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 0,
+            "zoom": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('01') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 0,
+            "zoom": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('01')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "01"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('01')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('01')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('02') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 1,
+            "zoom": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('02')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('02')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('02')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('03') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "zoom": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('03')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('03')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('03')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('0123') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 5,
+            "y": 3,
+            "zoom": 4
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('0123')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('0123')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5,
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('0123')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('33333333333333333333333') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 8388607,
+            "y": 8388607,
+            "zoom": 23
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('33333333333333333333333')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "33333333333333333333333"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('33333333333333333333333')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            8388607,
+            8388607
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('33333333333333333333333')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          23
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile('4') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('4')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('4')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('4')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile('012x') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('012x')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('012x')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('012x')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile('000000000000000000000000') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile('000000000000000000000000')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile('000000000000000000000000')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile('000000000000000000000000')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(0,0,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(0,0,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(0,0,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(1,1,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(1,1,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(1,1,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(1,1,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(3,5,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 3,
+            "y": 5,
+            "zoom": 3
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(3,5,3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "213"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(3,5,3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            3,
+            5
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(3,5,3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 0,
+            "zoom": 23
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(0,0,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(0,0,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(0,0,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          23
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(8388607,8388607,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 8388607,
+            "y": 8388607,
+            "zoom": 23
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(8388607,8388607,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "33333333333333333333333"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(8388607,8388607,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            8388607,
+            8388607
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(8388607,8388607,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          23
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile(-1,0,2) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(-1,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(-1,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(-1,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(4,0,2) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(4,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(4,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(4,0,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(0,4,2) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(0,4,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(0,4,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(0,4,2)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(0,0,0)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(0,0,0)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(0,0,0)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile(0,0,24) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile(0,0,24)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_coordinates(bing_tile(0,0,24)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_zoom_level(bing_tile(0,0,24)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_at(0e0,0e0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "zoom": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 0,
+              "y": 0,
+              "zoom": 1
+            },
+            {
+              "x": 0,
+              "y": 1,
+              "zoom": 1
+            },
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(0e0,0e0,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(0e0,0e0,10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 512,
+            "y": 512,
+            "zoom": 10
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 511,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 511,
+              "y": 512,
+              "zoom": 10
+            },
+            {
+              "x": 511,
+              "y": 513,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 512,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 513,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 512,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 513,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(0e0,0e0,10)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(52.52e0,13.405e0,12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 2200,
+            "y": 1343,
+            "zoom": 12
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(52.52e0,13.405e0,12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2199,
+              "y": 1342,
+              "zoom": 12
+            },
+            {
+              "x": 2199,
+              "y": 1343,
+              "zoom": 12
+            },
+            {
+              "x": 2199,
+              "y": 1344,
+              "zoom": 12
+            },
+            {
+              "x": 2200,
+              "y": 1342,
+              "zoom": 12
+            },
+            {
+              "x": 2200,
+              "y": 1343,
+              "zoom": 12
+            },
+            {
+              "x": 2200,
+              "y": 1344,
+              "zoom": 12
+            },
+            {
+              "x": 2201,
+              "y": 1342,
+              "zoom": 12
+            },
+            {
+              "x": 2201,
+              "y": 1343,
+              "zoom": 12
+            },
+            {
+              "x": 2201,
+              "y": 1344,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(52.52e0,13.405e0,12)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "120210233222"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(40.7128e0,-74.006e0,18) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 77182,
+            "y": 98561,
+            "zoom": 18
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(40.7128e0,-74.006e0,18) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 77181,
+              "y": 98560,
+              "zoom": 18
+            },
+            {
+              "x": 77181,
+              "y": 98561,
+              "zoom": 18
+            },
+            {
+              "x": 77181,
+              "y": 98562,
+              "zoom": 18
+            },
+            {
+              "x": 77182,
+              "y": 98560,
+              "zoom": 18
+            },
+            {
+              "x": 77182,
+              "y": 98561,
+              "zoom": 18
+            },
+            {
+              "x": 77182,
+              "y": 98562,
+              "zoom": 18
+            },
+            {
+              "x": 77183,
+              "y": 98560,
+              "zoom": 18
+            },
+            {
+              "x": 77183,
+              "y": 98561,
+              "zoom": 18
+            },
+            {
+              "x": 77183,
+              "y": 98562,
+              "zoom": 18
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(40.7128e0,-74.006e0,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "032010110301111112"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(-85.05112878e0,-180e0,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 0,
+            "y": 8388607,
+            "zoom": 23
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(-85.05112878e0,-180e0,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 0,
+              "y": 8388606,
+              "zoom": 23
+            },
+            {
+              "x": 0,
+              "y": 8388607,
+              "zoom": 23
+            },
+            {
+              "x": 1,
+              "y": 8388606,
+              "zoom": 23
+            },
+            {
+              "x": 1,
+              "y": 8388607,
+              "zoom": 23
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(-85.05112878e0,-180e0,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "22222222222222222222222"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(85.05112878e0,180e0,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 8388607,
+            "y": 0,
+            "zoom": 23
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(85.05112878e0,180e0,23) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8388606,
+              "y": 0,
+              "zoom": 23
+            },
+            {
+              "x": 8388606,
+              "y": 1,
+              "zoom": 23
+            },
+            {
+              "x": 8388607,
+              "y": 0,
+              "zoom": 23
+            },
+            {
+              "x": 8388607,
+              "y": 1,
+              "zoom": 23
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(85.05112878e0,180e0,23)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "11111111111111111111111"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_at(90e0,0e0,1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(90e0,0e0,1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(90e0,0e0,1)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_at(0e0,181e0,1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,181e0,1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(0e0,181e0,1)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_at(0e0,0e0,0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(0e0,0e0,0)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_at(0e0,0e0,24) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,24) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(0e0,0e0,24)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tile_at(-33.86e0,151.2e0,15) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "BingTile"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "x": 30146,
+            "y": 19662,
+            "zoom": 15
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(-33.86e0,151.2e0,15) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 30145,
+              "y": 19661,
+              "zoom": 15
+            },
+            {
+              "x": 30145,
+              "y": 19662,
+              "zoom": 15
+            },
+            {
+              "x": 30145,
+              "y": 19663,
+              "zoom": 15
+            },
+            {
+              "x": 30146,
+              "y": 19661,
+              "zoom": 15
+            },
+            {
+              "x": 30146,
+              "y": 19662,
+              "zoom": 15
+            },
+            {
+              "x": 30146,
+              "y": 19663,
+              "zoom": 15
+            },
+            {
+              "x": 30147,
+              "y": 19661,
+              "zoom": 15
+            },
+            {
+              "x": 30147,
+              "y": 19662,
+              "zoom": 15
+            },
+            {
+              "x": 30147,
+              "y": 19663,
+              "zoom": 15
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile_quadkey(bing_tile_at(-33.86e0,151.2e0,15)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "311230133002230"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,1,0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 1,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,10,10e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 511,
+              "y": 512,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 512,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 511,
+              "y": 511,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(52.52e0,13.405e0,14,2e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8800,
+              "y": 5373,
+              "zoom": 14
+            },
+            {
+              "x": 8801,
+              "y": 5373,
+              "zoom": 14
+            },
+            {
+              "x": 8802,
+              "y": 5373,
+              "zoom": 14
+            },
+            {
+              "x": 8803,
+              "y": 5373,
+              "zoom": 14
+            },
+            {
+              "x": 8802,
+              "y": 5371,
+              "zoom": 14
+            },
+            {
+              "x": 8802,
+              "y": 5372,
+              "zoom": 14
+            },
+            {
+              "x": 8802,
+              "y": 5374,
+              "zoom": 14
+            },
+            {
+              "x": 8803,
+              "y": 5372,
+              "zoom": 14
+            },
+            {
+              "x": 8803,
+              "y": 5374,
+              "zoom": 14
+            },
+            {
+              "x": 8800,
+              "y": 5372,
+              "zoom": 14
+            },
+            {
+              "x": 8800,
+              "y": 5374,
+              "zoom": 14
+            },
+            {
+              "x": 8801,
+              "y": 5371,
+              "zoom": 14
+            },
+            {
+              "x": 8801,
+              "y": 5372,
+              "zoom": 14
+            },
+            {
+              "x": 8801,
+              "y": 5374,
+              "zoom": 14
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(40.7e0,-74e0,12,20e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1203,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1208,
+              "y": 1540,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1537,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1541,
+              "zoom": 12
+            },
+            {
+              "x": 1206,
+              "y": 1542,
+              "zoom": 12
+            },
+            {
+              "x": 1208,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1208,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1208,
+              "y": 1542,
+              "zoom": 12
+            },
+            {
+              "x": 1208,
+              "y": 1541,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1537,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1542,
+              "zoom": 12
+            },
+            {
+              "x": 1207,
+              "y": 1541,
+              "zoom": 12
+            },
+            {
+              "x": 1203,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1203,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1203,
+              "y": 1541,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1537,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1542,
+              "zoom": 12
+            },
+            {
+              "x": 1204,
+              "y": 1541,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1537,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1538,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1539,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1542,
+              "zoom": 12
+            },
+            {
+              "x": 1205,
+              "y": 1541,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(-0.1e0,179.99e0,12,50e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 4090,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 5,
+              "y": 2049,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 4095,
+              "y": 2054,
+              "zoom": 12
+            },
+            {
+              "x": 5,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 3,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 2,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2054,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 1,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2054,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 0,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4090,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4090,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4090,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4091,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4092,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4093,
+              "y": 2050,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2048,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2054,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2053,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2052,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2051,
+              "zoom": 12
+            },
+            {
+              "x": 4094,
+              "y": 2050,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(80e0,0e0,9,30e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 253,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 254,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 255,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 256,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 257,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 258,
+              "y": 57,
+              "zoom": 9
+            },
+            {
+              "x": 256,
+              "y": 55,
+              "zoom": 9
+            },
+            {
+              "x": 256,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 256,
+              "y": 58,
+              "zoom": 9
+            },
+            {
+              "x": 256,
+              "y": 59,
+              "zoom": 9
+            },
+            {
+              "x": 258,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 258,
+              "y": 58,
+              "zoom": 9
+            },
+            {
+              "x": 257,
+              "y": 55,
+              "zoom": 9
+            },
+            {
+              "x": 257,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 257,
+              "y": 59,
+              "zoom": 9
+            },
+            {
+              "x": 257,
+              "y": 58,
+              "zoom": 9
+            },
+            {
+              "x": 253,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 253,
+              "y": 58,
+              "zoom": 9
+            },
+            {
+              "x": 254,
+              "y": 55,
+              "zoom": 9
+            },
+            {
+              "x": 254,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 254,
+              "y": 59,
+              "zoom": 9
+            },
+            {
+              "x": 254,
+              "y": 58,
+              "zoom": 9
+            },
+            {
+              "x": 255,
+              "y": 55,
+              "zoom": 9
+            },
+            {
+              "x": 255,
+              "y": 56,
+              "zoom": 9
+            },
+            {
+              "x": 255,
+              "y": 59,
+              "zoom": 9
+            },
+            {
+              "x": 255,
+              "y": 58,
+              "zoom": 9
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,23,1000e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,10,-1e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bing_tiles_around(0e0,0e0,10,1001e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsText(bing_tile_polygon(bing_tile('0'))) AS v",
+      "wktTolerance": 1e-12,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((-180 0, -180 85.05112877980659, 0 85.05112877980659, 0 0, -180 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(bing_tile_polygon(bing_tile('3'))) AS v",
+      "wktTolerance": 1e-12,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((0 -85.05112877980659, 0 0, 180 0, 180 -85.05112877980659, 0 -85.05112877980659))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(bing_tile_polygon(bing_tile('0123'))) AS v",
+      "wktTolerance": 1e-12,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((-67.5 66.51326044311186, -67.5 74.01954331150228, -45 74.01954331150228, -45 66.51326044311186, -67.5 66.51326044311186))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(bing_tile_polygon(bing_tile('1230123'))) AS v",
+      "wktTolerance": 1e-12,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((59.0625 31.952162238024954, 59.0625 34.30714385628803, 61.875 34.30714385628803, 61.875 31.952162238024954, 59.0625 31.952162238024954))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(bing_tile_polygon(bing_tile('33333333333333333333333'))) AS v",
+      "wktTolerance": 1e-12,
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((179.99995708465576 -85.05112877980659, 179.99995708465576 -85.05112507763846, 180 -85.05112507763846, 180 -85.05112877980659, 179.99995708465576 -85.05112877980659))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 0)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 0)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 0)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 0)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (13.405 52.52)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (13.405 52.52)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 5,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (13.405 52.52)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 550,
+              "y": 335,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (13.405 52.52)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2200,
+              "y": 1343,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (-180 0)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (-180 0)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (-180 0)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (-180 0)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (180 0)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (180 0)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (180 0)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (180 0)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 85.1)'),1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 85.1)'),4) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 85.1)'),10) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (0 85.1)'),12) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (181 0)'),1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (181 0)'),4) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (181 0)'),10) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT (181 0)'),12) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT EMPTY'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT EMPTY'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT EMPTY'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POINT EMPTY'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (0 0, 1 1)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (0 0, 1 1)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 7,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (0 0, 1 1)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 512,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 509,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (0 0, 1 1)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2051,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2036,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (13.40 52.51, 13.42 52.53)'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (13.40 52.51, 13.42 52.53)'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 5,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (13.40 52.51, 13.42 52.53)'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 550,
+              "y": 335,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('LINESTRING (13.40 52.51, 13.42 52.53)'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2200,
+              "y": 1343,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 1 1, 0 1, 0 0))'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 1 1, 0 1, 0 0))'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 7,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 1 1, 0 1, 0 0))'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 512,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 511,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 1 1, 0 1, 0 0))'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2048,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2047,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 0 1, 0 0))'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 0 1, 0 0))'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 7,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 0 1, 0 0))'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 512,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 511,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('POLYGON ((0 0, 1 0, 0 1, 0 0))'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2048,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2047,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('MULTIPOINT ((0 0), (1 1))'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('MULTIPOINT ((0 0), (1 1))'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 7,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('MULTIPOINT ((0 0), (1 1))'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 509,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('MULTIPOINT ((0 0), (1 1))'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2048,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2036,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (0 0), LINESTRING (0 0, 1 1))'),1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 1,
+              "y": 0,
+              "zoom": 1
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (0 0), LINESTRING (0 0, 1 1))'),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 8,
+              "y": 7,
+              "zoom": 4
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (0 0), LINESTRING (0 0, 1 1))'),10) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 512,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 512,
+              "y": 511,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 509,
+              "zoom": 10
+            },
+            {
+              "x": 513,
+              "y": 510,
+              "zoom": 10
+            },
+            {
+              "x": 514,
+              "y": 509,
+              "zoom": 10
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT geometry_to_bing_tiles(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (0 0), LINESTRING (0 0, 1 1))'),12) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(BingTile)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            {
+              "x": 2051,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2048,
+              "y": 2047,
+              "zoom": 12
+            },
+            {
+              "x": 2049,
+              "y": 2046,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2050,
+              "y": 2045,
+              "zoom": 12
+            },
+            {
+              "x": 2051,
+              "y": 2044,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2052,
+              "y": 2043,
+              "zoom": 12
+            },
+            {
+              "x": 2053,
+              "y": 2042,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2054,
+              "y": 2041,
+              "zoom": 12
+            },
+            {
+              "x": 2055,
+              "y": 2040,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2056,
+              "y": 2039,
+              "zoom": 12
+            },
+            {
+              "x": 2057,
+              "y": 2038,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2036,
+              "zoom": 12
+            },
+            {
+              "x": 2058,
+              "y": 2037,
+              "zoom": 12
+            },
+            {
+              "x": 2059,
+              "y": 2036,
+              "zoom": 12
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(bing_tile('012')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "BingTile"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bing_tile('012') = bing_tile(2,1,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT t) AS v FROM (VALUES (bing_tile('012')), (bing_tile('012')), (bing_tile('013'))) a(t)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(t)) AS v FROM (VALUES (bing_tile('012')), (bing_tile('013'))) a(t)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "594A378603F68D13"
+        ]
+      ]
+    }
+  ]
+}

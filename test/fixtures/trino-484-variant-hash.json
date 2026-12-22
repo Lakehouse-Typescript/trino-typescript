@@ -1,0 +1,577 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT to_hex(checksum(CAST(true AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "09F7E86FC4859ADE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(false AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B47C6D740DAD94A7"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(-128 AS tinyint) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "FC5D970EAAECB8E3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(32767 AS smallint) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03E84A5CEC94486E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(1 AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9F454ED26A46CA97"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(1 AS bigint) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9F454ED26A46CA97"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(-9223372036854775808 AS bigint) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "25E091B050AD9A7D"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(9223372036854775807 AS bigint) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9C2846CFCC153A2A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(DECIMAL '1.00' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9F454ED26A46CA97"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(DECIMAL '-0.00000001' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "CB2BCE89BEAF2F34"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E519CA3AEBB05671"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST(0.1 AS real) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F891F993AF6BAD60"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(0.1e0 AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0E0EFDEC8AA4E78D"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(0.5e0 AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "86A3CF4FD18204C3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(-0e0 AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3659F70B62C10FD0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST('NaN' AS double) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "ADBCDFD3D66698E0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST('Infinity' AS double) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "01429647DFA79325"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(CAST('-Infinity' AS real) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F620914AFAEE0792"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST('a' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "5990AEB64173D59C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST('é漢🙂' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "121B236822BAF6E6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2ABBD2A7473B125D"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(X'00FF10' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6E331E5840254144"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B0F3271A4BB530A2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(DATE '1969-12-31' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8ED2728D91D582FA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(TIME '12:34:56.123456' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A6E5F3F7BECA4CCF"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B2782A9A17898CAE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(TIMESTAMP '1969-12-31 23:59:59.999999999' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0F5C09A36CD00F4B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(TIMESTAMP '2020-01-02 03:04:05.123456 UTC' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "802A56AC37B101C8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "470E023E080DD119"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(ARRAY[1,2,NULL] AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E75B3A4EE10351BF"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(MAP(ARRAY['b','a'],ARRAY[2,1]) AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1DE470B6E25E5ADC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(JSON 'null' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "06A664348974D9AD"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(JSON '[]' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "4F9105B7F30C8A9C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(JSON '{}' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9D5BB7A21001B915"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(JSON '{\"z\":[1,true,null],\"a\":{\"b\":\"x\"}}' AS variant))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "83C93646B9FA91B6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(1 AS variant)),(CAST(DECIMAL '1.00' AS variant)),(CAST(1e0 AS variant)),(CAST(JSON 'null' AS variant)),(CAST(NULL AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6A413B317BC16F13"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_distinct(CAST(x AS variant)) AS v FROM UNNEST(sequence(1,1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          982
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_distinct(CAST(mod(x,25) AS variant)) AS v FROM UNNEST(sequence(1,1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          25
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(CAST(x AS variant)) AS varbinary)) AS v FROM UNNEST(sequence(1,20)) t(x)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (VALUES (CAST(1 AS variant)),(CAST(DECIMAL '1.00' AS variant)),(CAST(1e0 AS variant)),(CAST(0.5e0 AS variant)),(CAST(DECIMAL '0.5' AS variant)),(CAST(JSON '{\"a\":1,\"b\":2}' AS variant)),(CAST(JSON '{\"b\":2,\"a\":1}' AS variant))) t(x) GROUP BY x ORDER BY 1",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(CAST(JSON '{\"a\":[1,2],\"b\":{\"c\":3}}' AS variant)['a'])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8762972088F168BE"
+        ]
+      ]
+    }
+  ]
+}

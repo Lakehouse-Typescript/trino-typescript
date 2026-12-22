@@ -1,0 +1,801 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT a = b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS double) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a <> b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS double) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS double) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS NOT DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS double) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a = b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a <> b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS NOT DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a = b AS v FROM (VALUES (CAST(ARRAY[CAST(CAST('NaN' AS double) AS variant)] AS variant),CAST(ARRAY[CAST(CAST('NaN' AS real) AS variant)] AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a <> b AS v FROM (VALUES (CAST(ARRAY[CAST(CAST('NaN' AS double) AS variant)] AS variant),CAST(ARRAY[CAST(CAST('NaN' AS real) AS variant)] AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS DISTINCT FROM b AS v FROM (VALUES (CAST(ARRAY[CAST(CAST('NaN' AS double) AS variant)] AS variant),CAST(ARRAY[CAST(CAST('NaN' AS real) AS variant)] AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS NOT DISTINCT FROM b AS v FROM (VALUES (CAST(ARRAY[CAST(CAST('NaN' AS double) AS variant)] AS variant),CAST(ARRAY[CAST(CAST('NaN' AS real) AS variant)] AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a = b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a <> b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS NOT DISTINCT FROM b AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a = b AS v FROM (VALUES (CAST(0 AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a <> b AS v FROM (VALUES (CAST(0 AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS DISTINCT FROM b AS v FROM (VALUES (CAST(0 AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a IS NOT DISTINCT FROM b AS v FROM (VALUES (CAST(0 AS variant),CAST(0 AS variant))) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a = a, a IS NOT DISTINCT FROM a FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(a)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        },
+        {
+          "name": "_col1",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT a) AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(a)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(c ORDER BY c) AS v FROM (SELECT count(*) c FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(a) GROUP BY a)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (SELECT DISTINCT a FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(a))",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant))) a(x) JOIN (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant))) b(y) ON x=y",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (VALUES (CAST(ARRAY[CAST(CAST('NaN' AS double) AS variant)] AS variant)),(CAST(ARRAY[CAST(CAST('NaN' AS real) AS variant)] AS variant))) t(a) GROUP BY a",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant)],ARRAY[1,2])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_distinct(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant),CAST(0 AS variant),CAST(0 AS variant)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_union(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant),CAST(0 AS variant)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_intersect(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant),CAST(0 AS variant)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_except(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(0 AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant),CAST(0 AS variant)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_histogram(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant),CAST(0 AS variant),CAST(0 AS variant)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT contains(ARRAY[CAST(CAST('NaN' AS double) AS variant)],CAST(CAST('NaN' AS real) AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT arrays_overlap(ARRAY[CAST(CAST('NaN' AS double) AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant)]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_position(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant)],CAST(CAST('NaN' AS double) AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(filter(ARRAY[CAST(CAST('NaN' AS double) AS variant),CAST(CAST('NaN' AS real) AS variant)], x -> x IS NOT NULL)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map_from_entries(ARRAY[ROW(CAST(CAST('NaN' AS double) AS variant),1),ROW(CAST(CAST('NaN' AS real) AS variant),2)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(multimap_from_entries(ARRAY[ROW(CAST(CAST('NaN' AS double) AS variant),1),ROW(CAST(CAST('NaN' AS real) AS variant),2)])) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(histogram(a)) AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(a)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map_agg(a,b)) AS v FROM (VALUES (CAST(CAST('NaN' AS double) AS variant),1),(CAST(CAST('NaN' AS real) AS variant),2)) t(a,b)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (SELECT CAST(CAST('NaN' AS double) AS variant) a FROM UNNEST(sequence(1,3)) t(x) OFFSET 0) t GROUP BY a",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT CAST(CAST('NaN' AS double) AS variant)) AS v FROM UNNEST(sequence(1,3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS v FROM (SELECT DISTINCT CAST(CAST('NaN' AS double) AS variant) a FROM UNNEST(sequence(1,3)) t(x))",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT contains(ARRAY[v],v), array_position(ARRAY[v],v), cardinality(array_distinct(ARRAY[v,v])) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        },
+        {
+          "name": "_col1",
+          "type": "bigint"
+        },
+        {
+          "name": "_col2",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          false,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT element_at(map(ARRAY[v],ARRAY[1]),v) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map_concat(map(ARRAY[v],ARRAY[1]),map(ARRAY[v],ARRAY[2]))) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map_zip_with(map(ARRAY[v],ARRAY[1]),map(ARRAY[v],ARRAY[2]),(k,a,b)->coalesce(a,0)+coalesce(b,0))) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(map_agg(v,x)) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v) CROSS JOIN UNNEST(sequence(1,3)) u(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(multimap_agg(v,x)) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant))) t(v) CROSS JOIN UNNEST(sequence(1,3)) u(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(c ORDER BY c) FROM (SELECT count(*) OVER (PARTITION BY v) c FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(v))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_agg(c ORDER BY c) FROM (SELECT count(*) OVER (PARTITION BY ARRAY[v]) c FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(v))",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) FROM (SELECT DISTINCT ARRAY[v] FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(v))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_distinct(ARRAY[ARRAY[CAST(CAST('NaN' AS double) AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant)],ARRAY[CAST(0 AS variant)],ARRAY[CAST(0 AS variant)]]))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT ARRAY[v]) FROM (VALUES (CAST(CAST('NaN' AS double) AS variant)),(CAST(CAST('NaN' AS real) AS variant)),(CAST(0 AS variant)),(CAST(0 AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(array_histogram(ARRAY[ARRAY[CAST(CAST('NaN' AS double) AS variant)],ARRAY[CAST(CAST('NaN' AS real) AS variant)],ARRAY[CAST(0 AS variant)],ARRAY[CAST(0 AS variant)]]))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) FROM (VALUES (ARRAY[CAST(CAST('NaN' AS double) AS variant)]),(ARRAY[CAST(CAST('NaN' AS real) AS variant)]),(ARRAY[CAST(0 AS variant)])) a(x) JOIN (VALUES (ARRAY[CAST(CAST('NaN' AS double) AS variant)]),(ARRAY[CAST(CAST('NaN' AS real) AS variant)]),(ARRAY[CAST(0 AS variant)])) b(y) ON x=y",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { TrinoSqlError } from './errors.js';
 import type { DecimalTrinoType, DecimalTypeParameters, DecimalValue } from '../types.js';
 import { decimalType } from '../types.js';
 
@@ -5,7 +6,7 @@ export const MAX_DECIMAL_PRECISION = 38;
 
 export function createDecimalValue(unscaled: bigint, precision: number, scale: number): DecimalValue {
   validateDecimalType(precision, scale);
-  if (decimalDigits(unscaled) > precision) throw new Error('Decimal value is out of range');
+  if (decimalDigits(unscaled) > precision) throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Decimal value is out of range');
   return { kind: 'decimal', unscaled, precision, scale };
 }
 
@@ -27,7 +28,7 @@ export function decimalFromString(
   const fractionPart = match[3] ?? '';
   const exponent = Number(match[4] ?? 0);
   if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > MAX_DECIMAL_PRECISION) {
-    throw new Error('Decimal value is out of range');
+    throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Decimal value is out of range');
   }
   const digits = `${integerPart}${fractionPart}`;
   let unscaled = BigInt(digits);
@@ -188,13 +189,13 @@ export function decimalArithmetic(
     return createDecimalValue(unscaled, precision, scale);
   }
   if (operator === '%') {
-    if (right.unscaled === 0n) throw new Error('Division by zero');
+    if (right.unscaled === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
     const commonScale = Math.max(left.scale, right.scale);
     const dividend = left.unscaled * powerOfTen(commonScale - left.scale);
     const divisor = right.unscaled * powerOfTen(commonScale - right.scale);
     return createDecimalValue(dividend % divisor, precision, scale);
   }
-  if (right.unscaled === 0n) throw new Error('Division by zero');
+  if (right.unscaled === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
   const shift = right.scale + scale - left.scale;
   const numerator = shift >= 0 ? left.unscaled * powerOfTen(shift) : left.unscaled;
   const denominator = shift >= 0 ? right.unscaled : right.unscaled * powerOfTen(-shift);
@@ -273,7 +274,7 @@ function rescaleUnscaled(
   const divisor = powerOfTen(sourceScale - targetScale);
   const quotient = unscaled / divisor;
   const remainder = unscaled % divisor;
-  if (mode === 'exact' && remainder !== 0n) throw new Error('Decimal value is out of range');
+  if (mode === 'exact' && remainder !== 0n) throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Decimal value is out of range');
   const absoluteRemainder = remainder < 0n ? -remainder : remainder;
   if (mode === 'round' && absoluteRemainder * 2n >= divisor) {
     return quotient + (unscaled < 0n ? -1n : 1n);

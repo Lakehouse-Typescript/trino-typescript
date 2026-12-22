@@ -13,6 +13,7 @@ import type {
 import { parseProtocolJson, stringifyProtocolJson } from './protocol/json.js';
 import type { ConnectorSession, Row } from './types.js';
 import { hasValidBearerToken, isLoopbackHost } from './http-security.js';
+import { TrinoSqlError } from './sql/errors.js';
 
 export interface TrinoWorkerServerOptions {
   readonly catalogs: CatalogManager;
@@ -286,7 +287,9 @@ async function handleWorkerRequest(
     } catch (error) {
       if (response.destroyed) return;
       const message = error instanceof Error ? error.message : String(error);
-      await writeLine(response, stringifyProtocolJson({ kind: 'error', message }));
+      await writeLine(response, stringifyProtocolJson({
+        kind: 'error', message, ...(error instanceof TrinoSqlError ? { errorName: error.errorName } : {}),
+      }));
       response.end();
     } finally {
       if (task.exchangeId !== undefined) {
@@ -331,7 +334,9 @@ async function handleWorkerRequest(
   } catch (error) {
     if (response.destroyed) return;
     const message = error instanceof Error ? error.message : String(error);
-    await writeLine(response, stringifyProtocolJson({ kind: 'error', message }));
+    await writeLine(response, stringifyProtocolJson({
+      kind: 'error', message, ...(error instanceof TrinoSqlError ? { errorName: error.errorName } : {}),
+    }));
     response.end();
   }
 }

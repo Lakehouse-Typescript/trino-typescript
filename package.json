@@ -7,6 +7,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -22,23 +26,30 @@
   "files": [
     "dist/",
     "README.md",
+    "NOTICE",
     "LICENSE"
   ],
   "engines": {
     "node": ">=22.15"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "lint": "npm run lint:errors",
+    "lint:errors": "node scripts/check-error-contracts.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "test": "tsx --test test/*.test.ts",
     "start": "node dist/main.js",
     "dev": "tsx src/main.ts"
   },
   "devDependencies": {
+    "@babel/parser": ">=7.29.21",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "iceberg-typescript": "^0.8.0"
+    "iceberg-typescript": ">=0.9.0",
+    "jsts": "2.12.1",
+    "proj4": "2.23.0",
+    "saxes": "6.0.0"
   }
 }

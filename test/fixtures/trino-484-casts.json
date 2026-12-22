@@ -1,0 +1,1765 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST(true AS tinyint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS tinyint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS smallint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS smallint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS bigint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS bigint)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS real)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS real)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS number)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS number)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(0 AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(-2 AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '0.01' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(0e0 AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1e0 AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(nan() AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(infinity() AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(NUMBER '2' AS boolean)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('t' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('f' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('T' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('F' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('true' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('false' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('TRUE' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('False' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('true ' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('1' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('0' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('yes' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('no' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('on' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('off' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "Ej5FZ+ibEtOkVkJmFBdAAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS uuid)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "uuid"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS varchar) AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "YWJj"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS varchar) AS uuid)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS varchar) AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "abc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS char(5)) AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "YWJjICA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS char(5)) AS uuid)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('abc' AS char(5)) AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "abc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00112233445566778899aabbccddeeff' AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "ABEiM0RVZneImaq7zN3u/w=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00112233445566778899aabbccddeeff' AS uuid)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "uuid"
+        }
+      ],
+      "rows": [
+        [
+          "00112233-4455-6677-8899-aabbccddeeff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00112233445566778899aabbccddeeff' AS varchar)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS date)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.50"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.5' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS integer)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS double)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          12.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS decimal(8,2))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "12.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12\"' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS boolean)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS integer)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS double)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS decimal(8,2))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"true\"' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "abc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS integer)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS double)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS decimal(8,2))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS varchar)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS integer)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS double)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS decimal(8,2))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS varchar)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS boolean)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS integer)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS double)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS decimal(8,2))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS date)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[1,2,NULL] AS array(varchar))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(varchar)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "1",
+            "2",
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY['12','-2',NULL] AS array(integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            12,
+            -2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY['12','bad'] AS array(integer))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[true,false,NULL] AS array(integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            0,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY[1,2],ARRAY[true,false]) AS map(varchar,integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(varchar, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": 1,
+            "2": 0
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY['1','2'],ARRAY['12','bad']) AS map(integer,integer))",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(ROW(1,'12') AS row(varchar,integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "row(varchar, integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "1",
+            12
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ROW(true,2) AS row(integer,varchar))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "row(integer, varchar)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            "2"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[1,2] AS json)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1,2]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[DATE '2024-01-02'] AS json)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[\"2024-01-02\"]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[TIMESTAMP '2024-01-02 03:04:05'] AS json)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[\"2024-01-02 03:04:05\"]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY[1,2],ARRAY[true,false]) AS json)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"1\":true,\"2\":false}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY[DATE '2024-01-02'],ARRAY[1]) AS json)",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[1,2,null]' AS array(integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"12\",\"-2\",null]' AS array(integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            12,
+            -2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"1\":true,\"2\":false}' AS map(integer,boolean))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(integer, boolean)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": true,
+            "2": false
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[1,\"12\"]' AS row(integer,integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "row(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            12
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"x\":1,\"y\":\"12\"}' AS row(x integer,y integer))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "row(x integer, y integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            12
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DATE '2024-01-02' AS timestamp(3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2024-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DATE '2024-01-02' AS timestamp(3) with time zone)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2024-01-02 00:00:00.000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-02 03:04:05.123' AS date)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2024-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-02 03:04:05.123' AS time(3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-02 03:04:05.123 UTC' AS date)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2024-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-02 03:04:05.123 UTC' AS time(3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(TIME '03:04:05.123' AS timestamp(3)) AS time(3)) AS varchar)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(TIME '03:04:05.123 UTC' AS timestamp(3) with time zone) AS time(3) with time zone) AS varchar)",
+      "error": "INVALID_LITERAL",
+      "errorCode": 59,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"12:34:56\"' AS time(3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS varchar(3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(3)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}

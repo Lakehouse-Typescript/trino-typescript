@@ -1,0 +1,1639 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT word_stem('cantant', 'ca')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "cant"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('cases', 'ca')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "case"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('rapidament', 'ca')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "rapid"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('llengües', 'ca')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "llengu"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('activitats', 'ca')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "act"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('hestene', 'da')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "hest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('løbende', 'da')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "løb"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('hederne', 'da')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "hed"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('arbejder', 'da')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "arbejd"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('HUSE', 'da')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "HUSE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('laufen', 'de')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "lauf"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('Häusern', 'de')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "Haus"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('freundlichkeit', 'de')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(14)"
+        }
+      ],
+      "rows": [
+        [
+          "freundlich"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('größeren', 'de')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "gross"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('RUNNING', 'de')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "RuNNING"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('running', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "run"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('relational', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "relat"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('skies', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "sky"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('generously', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "generous"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('hopping', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "hop"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('children''s', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "children"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('RUNNING', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "RUNNING"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('naïvely', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "naïv"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('conflated', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "conflat"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('ties', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "tie"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('dying', 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "die"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('hablando', 'es')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "habl"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('naciones', 'es')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "nacion"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('corriendo', 'es')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "corr"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('rápidamente', 'es')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "rapid"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('niños', 'es')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "niñ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('etxeak', 'eu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "etxe"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('gizonak', 'eu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "gizon"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('mendietan', 'eu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "mendi"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('etxeko', 'eu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "etxeko"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('hizkuntzak', 'eu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "hizkun"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('talossa', 'fi')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "talo"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('juokseminen', 'fi')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "juoksemin"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('kissojen', 'fi')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "kiso"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('kirjoitettiin', 'fi')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(13)"
+        }
+      ],
+      "rows": [
+        [
+          "kirjoitet"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('SUOMEN', 'fi')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "SUOMEN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('mangeaient', 'fr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "mang"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('chevaux', 'fr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "cheval"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('rapidement', 'fr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "rapid"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('nationalités', 'fr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(12)"
+        }
+      ],
+      "rows": [
+        [
+          "national"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('finissions', 'fr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "fin"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('házakban', 'hu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "ház"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('futottunk', 'hu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "futott"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('embereknek', 'hu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "ember"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('könyvekkel', 'hu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "könyv"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('MAGYAR', 'hu')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "MAGYAR"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('տներ', 'hy')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "տներ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('գրքեր', 'hy')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "գրքեր"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('հայերեն', 'hy')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "հայերե"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('աշխատել', 'hy')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "աշխ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('գեղեցիկ', 'hy')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "գեղեց"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('cheannaigh', 'ir')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "ceannaigh"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('múinteoirí', 'ir')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "múinteoirí"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('d’fhág', 'ir')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "d’fhág"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('arna', 'ir')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "arna"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('focail', 'ir')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "focail"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('mangiando', 'it')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "mang"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('velocemente', 'it')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "veloc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('nazionali', 'it')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "nazional"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('correndo', 'it')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "corr"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('ragazzi', 'it')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "ragazz"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('namuose', 'lt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "nam"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('bėgimas', 'lt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "bėgim"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('žmonėmis', 'lt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "žmon"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('lietuviškai', 'lt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "lietuv"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('knygomis', 'lt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "knyg"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('huizen', 'nl')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "huiz"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('lopende', 'nl')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "lopend"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('vriendelijkheid', 'nl')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(15)"
+        }
+      ],
+      "rows": [
+        [
+          "vriendelijk"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('kinderen', 'nl')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "kinder"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('LOPEN', 'nl')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "LOPEN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('husene', 'no')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "hus"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('løpende', 'no')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "løp"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('arbeiderne', 'no')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "arbeidern"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('muligheter', 'no')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "mul"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('NORSK', 'no')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "NORSK"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('correndo', 'pt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "corr"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('nações', 'pt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "naçõ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('rapidamente', 'pt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "rapid"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('ações', 'pt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "açõ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('meninos', 'pt')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "menin"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('cântând', 'ro')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "cânt"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('națiuni', 'ro')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "națiun"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('repede', 'ro')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "reped"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('copiilor', 'ro')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "cop"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('frumoase', 'ro')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "frumoas"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('машины', 'ru')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(6)"
+        }
+      ],
+      "rows": [
+        [
+          "машин"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('бегущий', 'ru')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "бегущ"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('национальный', 'ru')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(12)"
+        }
+      ],
+      "rows": [
+        [
+          "национальн"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('русского', 'ru')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "русск"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('ДОМА', 'ru')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "ДОМА"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('husen', 'sv')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(5)"
+        }
+      ],
+      "rows": [
+        [
+          "hus"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('springande', 'sv')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(10)"
+        }
+      ],
+      "rows": [
+        [
+          "spring"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('arbetarna', 'sv')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "arbet"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('möjligheter', 'sv')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(11)"
+        }
+      ],
+      "rows": [
+        [
+          "möj"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('SVENSKA', 'sv')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "SVENSKA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('evlerden', 'tr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "ev"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('koşuyor', 'tr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "koşuyor"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('kitaplarımız', 'tr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(12)"
+        }
+      ],
+      "rows": [
+        [
+          "kitap"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('İSTANBUL', 'tr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "İSTANBUL"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('çocuklar', 'tr')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(8)"
+        }
+      ],
+      "rows": [
+        [
+          "çocuklar"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('running')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "run"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem(char 'cats')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(4)"
+        }
+      ],
+      "rows": [
+        [
+          "cat"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem(CAST('cats' AS char(9)))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          "cat"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem(CAST(NULL AS varchar(9)))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(9)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(0)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('running','EN')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT word_stem('running','eng')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT word_stem('running','')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT word_stem('running',NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('RUNNING')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "RUNNING"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('running',char 'en')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar(7)"
+        }
+      ],
+      "rows": [
+        [
+          "run"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT word_stem('running','en ')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT current_groups()",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "array(varchar)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    }
+  ]
+}

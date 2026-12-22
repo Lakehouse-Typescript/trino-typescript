@@ -1,0 +1,1737 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT empty_approx_set()",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "HyperLogLog"
+        }
+      ],
+      "rows": [
+        [
+          "AgwAAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(empty_approx_set())",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(CAST(empty_approx_set() AS p4hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "P4HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(empty_approx_set())",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(empty_approx_set() AS p4hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(empty_approx_set() AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(CAST(CAST(empty_approx_set() AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(CAST(CAST(empty_approx_set() AS p4hyperloglog) AS hyperloglog) AS varbinary)))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "017EDCB494725894"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00' AS hyperloglog) AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "AA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'00' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'020C0000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'020B0000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00' AS p4hyperloglog)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS varbinary)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "AgwAAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(empty_approx_set() AS p4hyperloglog) AS varbinary)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(empty_approx_set() AS varchar)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(1)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(X'020C0000')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT merge(NULL)",
+      "error": "AMBIGUOUS_FUNCTION_CALL",
+      "errorCode": 32,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT approx_set(true)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT approx_set(NUMBER '1')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(approx_set(NULL))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(REAL '1'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(DECIMAL '1.1'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(1)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "HyperLogLog"
+        }
+      ],
+      "rows": [
+        [
+          "AgwBAIADRAA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set('hello')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "HyperLogLog"
+        }
+      ],
+      "rows": [
+        [
+          "AgwBAICn2Ms="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(1e0)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "HyperLogLog"
+        }
+      ],
+      "rows": [
+        [
+          "AgwBAAHwyTs="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (1),(2),(3),(1),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (1),(2),(3),(1),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C03008003440000583D5B802008DE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (1),(2),(3),(1),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (1),(2),(3),(1),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C03008003440000583D5B802008DE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (1),(2),(3),(1),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES ('a'),('b'),('a'),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES ('a'),('b'),('a'),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C020041A9987A40555585"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES ('a'),('b'),('a'),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES ('a'),('b'),('a'),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C020041A9987A40555585"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES ('a'),('b'),('a'),(NULL)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (CHAR 'a'),(CHAR 'b'),(CHAR 'a')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (CHAR 'a'),(CHAR 'b'),(CHAR 'a')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C020041A9987A40555585"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (CHAR 'a'),(CHAR 'b'),(CHAR 'a')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (CHAR 'a'),(CHAR 'b'),(CHAR 'a')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C020041A9987A40555585"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (CHAR 'a'),(CHAR 'b'),(CHAR 'a')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (REAL '0'),(REAL '-0'),(REAL 'NaN')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (REAL '0'),(REAL '-0'),(REAL 'NaN')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C0300C09D15018063DF28410CEE36"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (REAL '0'),(REAL '-0'),(REAL 'NaN')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (REAL '0'),(REAL '-0'),(REAL 'NaN')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C02008063DF28410CEE36"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (REAL '0'),(REAL '-0'),(REAL 'NaN')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (DECIMAL '1.1'),(DECIMAL '2.2')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (DECIMAL '1.1'),(DECIMAL '2.2')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C02008097B1E1017CC3ED"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (DECIMAL '1.1'),(DECIMAL '2.2')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (DECIMAL '1.1'),(DECIMAL '2.2')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C02008097B1E1017CC3ED"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (DECIMAL '1.1'),(DECIMAL '2.2')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (1e0),(-0e0),(0e0),(nan()),(infinity())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (1e0),(-0e0),(0e0),(nan()),(infinity())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C0500C09D15018063DF28410CEE3601F0C93B8035EC87"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (1e0),(-0e0),(0e0),(nan()),(infinity())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (1e0),(-0e0),(0e0),(nan()),(infinity())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C0400C09D1501410CEE3601F0C93B8035EC87"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (1e0),(-0e0),(0e0),(nan()),(infinity())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES ('\ud83d\ude00'),('caf\u00e9'),('hello'),('')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES ('\ud83d\ude00'),('caf\u00e9'),('hello'),('')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C04002600000041B16D1500C2E7A280A7D8CB"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES ('\ud83d\ude00'),('caf\u00e9'),('hello'),('')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES ('\ud83d\ude00'),('caf\u00e9'),('hello'),('')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C04002600000041B16D1500C2E7A280A7D8CB"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES ('\ud83d\ude00'),('caf\u00e9'),('hello'),('')) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(approx_set(x)) FROM (VALUES (CAST(NULL AS bigint))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(x) AS varbinary)) FROM (VALUES (CAST(NULL AS bigint))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM (VALUES (CAST(NULL AS bigint))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(approx_set(DISTINCT x) AS varbinary)) FROM (VALUES (CAST(NULL AS bigint))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT approx_set(x) IS NULL FROM (VALUES (CAST(NULL AS bigint))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0EB3B3B0BEE3057A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          44
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "BC5ECD1226C552A0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          100
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          404
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8B7A5A855E2E6FE5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 511)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          511
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 511)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2048
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 511)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E90E17F4E96FA263"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 512)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          501
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 512)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 512)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3D1561148E03C0F4"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 513)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          501
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 513)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 513)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "7FA92E8C21A6B98C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1005
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A09E57B3DDF0E08E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          4886
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "CC1D63B8A356A023"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(approx_set(x)) FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9905
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT length(CAST(approx_set(x) AS varbinary)) FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2053
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(approx_set(x) AS varbinary))) FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D596932719CB6C04"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(merge(x) AS varbinary)) FROM (VALUES (empty_approx_set()),(CAST(NULL AS hyperloglog))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020C0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(merge(x) AS varbinary)) FROM (VALUES (CAST(X'020B0000' AS hyperloglog)),(CAST(X'020C0000' AS hyperloglog))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "020B0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT merge(x) IS NULL FROM (VALUES (CAST(NULL AS hyperloglog))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge(x)) FROM (SELECT approx_set(x) AS x FROM UNNEST(sequence(1, 5000)) t(x) GROUP BY x % 4) t",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          4886
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(merge(x) AS varbinary))) FROM (SELECT approx_set(x) AS x FROM UNNEST(sequence(1, 5000)) t(x) GROUP BY x % 4) t",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "CC1D63B8A356A023"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(CAST(approx_set(x) AS p4hyperloglog) AS hyperloglog)) FROM (VALUES (1),(2),(3)) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02010000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02010000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "030100000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02020000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02020000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03020000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02030000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02030000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "030300000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02040000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02040000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03040000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02100000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02100000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "03100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02110000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02110000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'021A0000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'021A0000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(x), cardinality(x) FROM (VALUES (empty_approx_set()),(CAST(empty_approx_set() AS p4hyperloglog))) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        },
+        {
+          "name": "_col1",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog",
+          0
+        ],
+        [
+          "HyperLogLog",
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(x), cardinality(x) FROM (VALUES (CAST(empty_approx_set() AS p4hyperloglog)),(empty_approx_set())) t(x)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        },
+        {
+          "name": "_col1",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog",
+          0
+        ],
+        [
+          "HyperLogLog",
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge(x)) FROM (VALUES (CAST(X'020B0000' AS hyperloglog)),(CAST(X'030C00' AS hyperloglog))) t(x)",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'020C010000000000' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'03040000000000000000' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(ARRAY[empty_approx_set(), CAST(empty_approx_set() AS p4hyperloglog)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "array(HyperLogLog)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(ARRAY[CAST(empty_approx_set() AS p4hyperloglog)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "array(P4HyperLogLog)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'030400f0000000000000000100000005' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'030400f0000000000000000100000005' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "030400F0000000000000000100000005"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'010400f000000000000000000005' AS hyperloglog))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'010400f000000000000000000005' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "030400F0000000000000000100000005"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'02000100' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'02000100' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'030400000000000000000000' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'030400000000000000000000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'ff' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'ff' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'0000' AS hyperloglog))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(CAST(CAST(X'0000' AS hyperloglog) AS p4hyperloglog) AS hyperloglog) AS varbinary))",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    }
+  ]
+}

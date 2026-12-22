@@ -1,9 +1,10 @@
 import { isNumberValue, type TrinoValue } from '../types.js';
-import { trinoValueKey } from '../sql/complex.js';
+import { containsVariantNaN, trinoValueKey } from '../sql/complex.js';
 
 export function hashJoinKey(values: readonly TrinoValue[]): string | undefined {
   if (values.some((value) => value === null)) return undefined;
   if (values.some((value) => isNumberValue(value) && 'special' in value && value.special === 'NaN')) return undefined;
+  if (values.some(containsVariantNaN)) return undefined;
   return JSON.stringify(values.map(trinoValueKey));
 }
 

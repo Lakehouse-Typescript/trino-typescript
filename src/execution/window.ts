@@ -1,6 +1,7 @@
 import type { Expression, SortItem, WindowFrameBound, WindowFunctionExpression, WindowSpecification } from '../sql/ast.js';
 import { mapAggregateCallChildren } from '../sql/ast.js';
 import {
+  compareSortValues,
   compareValues,
   evaluate,
   evaluateGrouped,
@@ -11,10 +12,11 @@ import type { Column, QueryEvaluationContext, Row, TrinoType, TrinoValue } from 
 import { addInput, createAccumulator, finalizeAccumulator } from './aggregation.js';
 import type { SelectPlan } from './plan.js';
 import type { AggregateSpec } from './task.js';
-import { trinoValueKey } from '../sql/complex.js';
-import { bitwiseAggregateValues, isBitwiseAggregate } from '../sql/bitwise.js';
+import { trinoGroupingValueKey } from '../sql/complex.js';
+import { isAggregateFunction } from '../sql/aggregates.js';
 import { EXECUTION_CHECKPOINT_INTERVAL, yieldForEvents } from './checkpoint.js';
-import { isIntegerType } from '../types.js';
+import { commonIntegerType, isDecimalValue, isIntegerType, isIntervalValue } from '../types.js';
+import { TrinoSqlError } from '../sql/errors.js';
 
 async function checkpoint(index: number, signal: AbortSignal): Promise<boolean> {
   if (signal.aborted) return false;
@@ -120,7 +122,7 @@ async function aggregateWindowInput(
       const keys = plan.groupBy.map((expression) =>
         included.has(expressionKey(expression)) ? evaluate(expression, row, evaluationContext) : null);
       const setValues = groupingSet.map((expression) => evaluate(expression, row, evaluationContext));
-      const key = JSON.stringify([setIndex, setValues.map(valueKey)]);
+      const key = JSON.stringify([setIndex, setValues.map((value) => trinoGroupingValueKey(value, work))]);
       let group = groups.get(key);
       if (group === undefined) {
         group = { keys, groupingSet, representative: row, accumulators: plan.aggregateSpecs.map(createAccumulator) };
@@ -177,7 +179,7 @@ async function evaluateWindowFunction(
   for (const [sourceIndex, input] of inputs.entries()) {
     if (!(await checkpoint(work++, signal))) return;
     const partitionValues = specification.partitionBy.map((part) => evaluateAtStage(plan, part, input));
-    const key = JSON.stringify(partitionValues.map(valueKey));
+    const key = JSON.stringify(partitionValues.map((value) => trinoGroupingValueKey(value, sourceIndex)));
     const entries = partitions.get(key) ?? [];
     entries.push({
       input,
@@ -228,10 +230,12 @@ async function evaluateWindowFunction(
       if (signal.aborted) return;
       continue;
     }
+    const rangeFrame = createRangeFrameCursor(plan, specification, entries, peerAtPosition);
     for (let position = 0; position < entries.length; position++) {
       if (!(await checkpoint(position, signal))) return;
+      const bounds = rangeFrame?.(position);
       const value = await evaluateWindowAtPosition(
-        plan, expression, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, signal,
+        plan, expression, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, signal, bounds,
       );
       entries[position]!.input.windowValues.set(expressionKey(expression), value);
     }
@@ -333,9 +337,7 @@ async function evaluateCumulativeWindow(
   signal: AbortSignal,
 ): Promise<boolean> {
   const name = expression.name.toLowerCase();
-  if (!['count', 'count_if', 'sum', 'avg', 'min', 'max', 'arbitrary', 'any_value',
-    'bool_and', 'bool_or', 'every', 'bitwise_and_agg', 'bitwise_or_agg', 'bitwise_xor_agg'].includes(name)
-    || expression.aggregateOrderBy !== undefined) return false;
+  if (!isAggregateFunction(name) || expression.aggregateOrderBy !== undefined) return false;
 
   const frame = specification.frame;
   const fullPartition = frame === undefined && specification.orderBy.length === 0
@@ -353,12 +355,15 @@ async function evaluateCumulativeWindow(
   const { over: _over, ...aggregateCall } = expression;
   const spec: AggregateSpec = {
     expression: aggregateCall,
-    resultType: expressionType(expression, plan.inputColumns),
+    resultType: expression.resolvedResultType ?? expressionType(expression, plan.inputColumns),
   };
   const accumulator = createAccumulator(spec);
   const addEntry = (index: number): void => {
     const input = entries[index]!.input;
+    if (aggregateCall.aggregateFilter !== undefined
+      && evaluateAtStage(plan, aggregateCall.aggregateFilter, input) !== true) return;
     const literalize = (child: Expression): Expression => child.kind === 'star'
+      || child.kind === 'call' && child.lambdaParameters !== undefined
       ? child
       : { kind: 'literal', value: evaluateAtStage(plan, child, input) };
     const rowCall = mapAggregateCallChildren(aggregateCall, literalize);
@@ -475,7 +480,6 @@ async function evaluateSlidingRowsAggregate(
     const end = frameBoundIndex(
       plan, frame.end, false, 'ROWS', specification, entries, peers, peerAtPosition, peerIndexAtPosition, position,
     );
-    if (start > end) throw new Error('A window frame start cannot follow its end');
     const first = Math.max(0, start);
     const last = Math.min(entries.length - 1, end);
     const count = first > last ? 0 : countPrefix[last + 1]! - countPrefix[first]!;
@@ -527,6 +531,7 @@ async function evaluateWindowAtPosition(
   peerIndexAtPosition: readonly number[],
   position: number,
   signal: AbortSignal,
+  rangeBounds?: RangeBounds,
 ): Promise<TrinoValue> {
   const name = expression.name.toLowerCase();
   const peer = peerAtPosition[position]!;
@@ -550,7 +555,9 @@ async function evaluateWindowAtPosition(
     return evaluateLeadLag(plan, expression, entries, position, name === 'lead' ? 1 : -1, signal);
   }
 
-  const frame = await frameRows(plan, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, signal);
+  const frame = await frameRows(
+    plan, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, signal, rangeBounds,
+  );
   if (signal.aborted) return null;
   const argument = expression.arguments[0];
   if (name === 'first_value' || name === 'last_value' || name === 'nth_value') {
@@ -626,126 +633,23 @@ async function evaluateAggregateWindow(
   entries: readonly WindowEntry[],
   signal: AbortSignal,
 ): Promise<TrinoValue> {
-  const name = expression.name.toLowerCase();
-  const argument = expression.arguments[0];
-  const selected: number[] = [];
-  for (let offset = 0; offset < frame.length; offset++) {
+  const { over: _over, aggregateFilter, ...aggregateCall } = expression;
+  const spec: AggregateSpec = {
+    expression: aggregateCall,
+    resultType: expression.resolvedResultType ?? expressionType(expression, plan.inputColumns),
+  };
+  const accumulator = createAccumulator(spec);
+  for (const [offset, index] of frame.entries()) {
     if (!(await checkpoint(offset, signal))) return null;
-    const index = frame[offset]!;
-    if (expression.aggregateFilter === undefined
-      || evaluateAtStage(plan, expression.aggregateFilter, entries[index]!.input) === true) selected.push(index);
+    const input = entries[index]!.input;
+    if (aggregateFilter !== undefined && evaluateAtStage(plan, aggregateFilter, input) !== true) continue;
+    const rowCall = mapAggregateCallChildren(aggregateCall, (child) => child.kind === 'star'
+      || child.kind === 'call' && child.lambdaParameters !== undefined
+      ? child
+      : { kind: 'literal', value: evaluateAtStage(plan, child, input) });
+    addInput(accumulator, { ...spec, expression: rowCall }, {}, input.evaluationContext);
   }
-  if (name === 'count') {
-    if (argument === undefined || argument.kind === 'star') return BigInt(selected.length);
-    if (expression.distinct === true) {
-      const values = new Set<string>();
-      for (const [offset, index] of selected.entries()) {
-        if (!(await checkpoint(offset, signal))) return null;
-        const value = evaluateAtStage(plan, argument, entries[index]!.input);
-        if (value !== null) values.add(trinoValueKey(value));
-      }
-      return BigInt(values.size);
-    }
-    let count = 0;
-    for (const [offset, index] of selected.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      if (evaluateAtStage(plan, argument, entries[index]!.input) !== null) count++;
-    }
-    return BigInt(count);
-  }
-  if (name === 'count_if') {
-    if (argument === undefined) throw new Error('count_if requires one argument');
-    if (expression.distinct === true) {
-      for (const [offset, index] of selected.entries()) {
-        if (!(await checkpoint(offset, signal))) return null;
-        if (evaluateAtStage(plan, argument, entries[index]!.input) === true) return 1n;
-      }
-      return 0n;
-    }
-    let count = 0;
-    for (const [offset, index] of selected.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      const value = evaluateAtStage(plan, argument, entries[index]!.input);
-      if (value !== null && typeof value !== 'boolean') throw new Error('count_if requires BOOLEAN values');
-      if (value === true) count++;
-    }
-    return BigInt(count);
-  }
-  if (argument === undefined) throw new Error(`${name} requires an argument`);
-  if (name === 'array_agg') {
-    const seen = new Set<string>();
-    const entriesWithOrder: { readonly value: TrinoValue; readonly orderValues: readonly TrinoValue[] }[] = [];
-    for (const [offset, index] of selected.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      const value = evaluateAtStage(plan, argument, entries[index]!.input);
-      if (expression.distinct === true) {
-        const key = trinoValueKey(value);
-        if (seen.has(key)) continue;
-        seen.add(key);
-      }
-      entriesWithOrder.push({
-        value,
-        orderValues: (expression.aggregateOrderBy ?? []).map((item) =>
-          evaluateAtStage(plan, item.expression, entries[index]!.input)),
-      });
-    }
-    if (entriesWithOrder.length === 0) return null;
-    if (expression.aggregateOrderBy !== undefined) {
-      entriesWithOrder.sort((left, right) =>
-        compareWindowOrder(left.orderValues, right.orderValues, expression.aggregateOrderBy ?? []));
-    }
-    const resultType = expressionType(expression, plan.inputColumns);
-    if (!resultType.startsWith('array(')) throw new Error('array_agg result type must be ARRAY');
-    return { kind: 'array', type: resultType as `array(${string})`, values: entriesWithOrder.map((entry) => entry.value) };
-  }
-  const evaluatedValues: TrinoValue[] = [];
-  for (const [offset, index] of selected.entries()) {
-    if (!(await checkpoint(offset, signal))) return null;
-    evaluatedValues.push(evaluateAtStage(plan, argument, entries[index]!.input));
-  }
-  let distinctValues = evaluatedValues;
-  if (expression.distinct === true) {
-    const uniqueValues = new Map<string, TrinoValue>();
-    for (const [offset, value] of evaluatedValues.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      uniqueValues.set(trinoValueKey(value), value);
-    }
-    distinctValues = [...uniqueValues.values()];
-  }
-  const values: TrinoValue[] = [];
-  for (const [offset, value] of distinctValues.entries()) {
-    if (!(await checkpoint(offset, signal))) return null;
-    if (value !== null) values.push(value);
-  }
-  if (isBitwiseAggregate(name)) return bitwiseAggregateValues(name, values);
-  if (name === 'bool_and' || name === 'bool_or' || name === 'every') {
-    let result = name !== 'bool_or';
-    for (const [offset, value] of values.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      if (typeof value !== 'boolean') throw new Error(`${name} requires BOOLEAN values`);
-      result = name === 'bool_or' ? result || value : result && value;
-    }
-    if (values.length === 0) return null;
-    return result;
-  }
-  if (name === 'arbitrary' || name === 'any_value') return values[0] ?? null;
-  if (values.length === 0) return null;
-  if (name === 'sum' || name === 'avg') {
-    let total: number | bigint | null = null;
-    for (const [offset, value] of values.entries()) {
-      if (!(await checkpoint(offset, signal))) return null;
-      if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error(`${name} requires numeric values`);
-      total = total === null ? value : addNumeric(total, value);
-    }
-    return name === 'avg' ? Number(total) / values.length : total;
-  }
-  let result: TrinoValue = values[0]!;
-  for (const [offset, value] of values.slice(1).entries()) {
-    if (!(await checkpoint(offset, signal))) return null;
-    const order = compareValues(value, result);
-    if ((name === 'min' && order < 0) || (name === 'max' && order > 0)) result = value;
-  }
-  return result;
+  return finalizeAccumulator(accumulator);
 }
 
 async function frameRows(
@@ -757,11 +661,14 @@ async function frameRows(
   peerIndexAtPosition: readonly number[],
   position: number,
   signal: AbortSignal,
+  rangeBounds?: RangeBounds,
 ): Promise<readonly number[]> {
   const frame = specification.frame;
   let start: number;
   let end: number;
-  if (frame === undefined) {
+  if (rangeBounds !== undefined) {
+    ({ start, end } = rangeBounds);
+  } else if (frame === undefined) {
     start = 0;
     end = specification.orderBy.length === 0
       ? entries.length - 1
@@ -770,7 +677,7 @@ async function frameRows(
     start = frameBoundIndex(plan, frame.start, true, frame.unit, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position);
     end = frameBoundIndex(plan, frame.end, false, frame.unit, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position);
   }
-  if (start > end) throw new Error('A window frame start cannot follow its end');
+  if (start > end) return [];
   const peer = peerAtPosition[position]!;
   const result: number[] = [];
   let scanned = 0;
@@ -815,54 +722,136 @@ function frameBoundIndex(
     if (isStart) return peers[targetGroup]?.start ?? (targetGroup < 0 ? 0 : entries.length);
     return peers[targetGroup]?.end ?? (targetGroup < 0 ? -1 : entries.length - 1);
   }
-  nonNegativeNumber(offsetValue, 'RANGE frame');
-  return rangeBoundIndex(bound.kind, offsetValue, isStart, specification, entries, peerAtPosition, position);
+  throw new Error('RANGE offsets require a range frame cursor');
 }
 
-function rangeBoundIndex(
-  boundKind: 'PRECEDING' | 'FOLLOWING',
-  offsetValue: TrinoValue,
-  isStart: boolean,
+interface RangeBounds {
+  readonly start: number;
+  readonly end: number;
+}
+
+type OffsetBound = Extract<WindowFrameBound, { readonly kind: 'PRECEDING' | 'FOLLOWING' }>;
+
+function createRangeFrameCursor(
+  plan: SelectPlan,
   specification: WindowSpecification,
   entries: readonly WindowEntry[],
   peerAtPosition: readonly PeerGroup[],
-  position: number,
-): number {
-  const item = specification.orderBy[0];
-  if (item === undefined || specification.orderBy.length !== 1) {
-    throw new Error('RANGE frame offsets require exactly one ORDER BY expression');
+): ((position: number) => RangeBounds) | undefined {
+  const frame = specification.frame;
+  if (frame?.unit !== 'RANGE' || entries.length === 0
+    || ![frame.start, frame.end].some((bound) => bound.kind === 'PRECEDING' || bound.kind === 'FOLLOWING')) {
+    return undefined;
   }
-  const current = entries[position]!.orderValues[0] ?? null;
-  if (current === null) {
-    const peer = peerAtPosition[position]!;
-    return isStart ? peer.start : peer.end;
-  }
-  if ((typeof current !== 'number' && typeof current !== 'bigint')
-    || (typeof offsetValue !== 'number' && typeof offsetValue !== 'bigint')) {
-    throw new Error('RANGE frame offsets require numeric ORDER BY values and offsets');
-  }
-  const preceding = boundKind === 'PRECEDING';
-  const directionSign = item.direction === 'DESC' ? -1 : 1;
-  const offsetSign = (preceding ? -1 : 1) * directionSign;
-  const target = addNumeric(current, multiplyNumeric(offsetValue, offsetSign));
-  if (isStart) {
-    let low = 0;
-    let high = entries.length;
-    while (low < high) {
-      const middle = low + Math.floor((high - low) / 2);
-      if (compareSortValue(entries[middle]!.orderValues[0] ?? null, target, item) < 0) low = middle + 1;
-      else high = middle;
+  const descending = specification.orderBy[0]!.direction === 'DESC';
+  const last = entries.length - 1;
+  // Reuse the previous bounds when seeking the next frame.
+  let recent: RangeBounds = { start: 0, end: frame.end.kind === 'UNBOUNDED FOLLOWING' ? last : peerAtPosition[0]!.end };
+  const keyAt = (position: number): TrinoValue => {
+    const entry = entries[position];
+    if (entry === undefined) throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'Range frame position is outside the partition');
+    return entry.orderValues[0] ?? null;
+  };
+  const seek = (
+    position: number,
+    target: TrinoValue,
+    step: -1 | 1,
+    reverse: boolean,
+    limit: number,
+    stop: (position: number) => boolean,
+  ): number => {
+    const compare = (index: number): number => {
+      const key = keyAt(index);
+      if (key === null || target === null) {
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'A never null argument is null');
+      }
+      const result = compareValues(key, target);
+      return reverse ? -result : result;
+    };
+    let comparison = compare(position);
+    while (comparison < 0) {
+      position -= step;
+      if (stop(position)) return position;
+      comparison = compare(position);
     }
-    return low;
-  }
-  let low = 0;
-  let high = entries.length;
-  while (low < high) {
-    const middle = low + Math.floor((high - low) / 2);
-    if (compareSortValue(entries[middle]!.orderValues[0] ?? null, target, item) <= 0) low = middle + 1;
-    else high = middle;
-  }
-  return low - 1;
+    while (position !== limit && keyAt(position + step) !== null) {
+      if (compare(position + step) < 0) break;
+      position += step;
+    }
+    return position;
+  };
+
+  return (position) => {
+    const current = keyAt(position);
+    const peer = peerAtPosition[position]!;
+    const target = (bound: WindowFrameBound): TrinoValue => {
+      if (bound.kind !== 'PRECEDING' && bound.kind !== 'FOLLOWING') return null;
+      const offset = evaluateAtStage(plan, bound.offset, entries[position]!.input);
+      validateRangeOffset(offset);
+      return current === null ? null : rangeTarget(bound, current, offset, descending);
+    };
+    const startTarget = target(frame.start);
+    const endTarget = target(frame.end);
+    let start: number;
+    let end: number;
+    if (current === null) {
+      start = frame.start.kind === 'UNBOUNDED PRECEDING' ? 0 : peer.start;
+      end = frame.end.kind === 'UNBOUNDED FOLLOWING' ? last : peer.end;
+    } else {
+      switch (frame.start.kind) {
+        case 'UNBOUNDED PRECEDING': start = 0; break;
+        case 'CURRENT ROW': start = peer.start; break;
+        case 'PRECEDING':
+          start = keyAt(recent.start) === null ? position
+            : seek(recent.start, startTarget, -1, descending, 0, () => false);
+          break;
+        case 'FOLLOWING': {
+          let index = recent.start;
+          if (index === 0 && keyAt(0) === null) index = position;
+          while (keyAt(index) === null) index--;
+          start = seek(index, startTarget, -1, descending, 0, (next) => next > last || keyAt(next) === null);
+          break;
+        }
+        default: throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'Invalid RANGE frame start');
+      }
+      switch (frame.end.kind) {
+        case 'UNBOUNDED FOLLOWING': end = last; break;
+        case 'CURRENT ROW': end = peer.end; break;
+        case 'PRECEDING': {
+          let index = recent.end;
+          while (keyAt(index) === null) index++;
+          end = seek(index, endTarget, 1, !descending, last, (next) => next < 0 || keyAt(next) === null);
+          break;
+        }
+        case 'FOLLOWING': {
+          const index = keyAt(recent.end) === null ? position : recent.end;
+          end = seek(index, endTarget, 1, !descending, last, () => false);
+          break;
+        }
+        default: throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'Invalid RANGE frame end');
+      }
+    }
+    if (start > end || start > last || end < 0) {
+      recent = { start: Math.min(last, start), end: Math.max(0, end) };
+      return { start: 0, end: -1 };
+    }
+    recent = { start, end };
+    return recent;
+  };
+}
+
+function rangeTarget(bound: OffsetBound, current: TrinoValue, offsetValue: TrinoValue, descending: boolean): TrinoValue {
+  const offsetSign = (bound.kind === 'PRECEDING' ? -1 : 1) * (descending ? -1 : 1);
+  const operandTypes = bound.resolvedRangeOperandTypes;
+  const integerType = operandTypes === undefined ? undefined : commonIntegerType(operandTypes);
+  return evaluate({
+    kind: 'binary',
+    operator: offsetSign < 0 ? '-' : '+',
+    left: { kind: 'literal', value: current },
+    right: { kind: 'literal', value: offsetValue },
+    ...(operandTypes === undefined ? {} : { resolvedOperandTypes: operandTypes }),
+    ...(integerType === undefined ? {} : { resolvedIntegerType: integerType }),
+  }, {});
 }
 
 async function peerGroups(
@@ -891,19 +880,10 @@ function compareWindowOrder(
 ): number {
   for (let index = 0; index < orderBy.length; index++) {
     const item = orderBy[index]!;
-    const order = compareSortValue(left[index] ?? null, right[index] ?? null, item);
+    const order = compareSortValues(left[index] ?? null, right[index] ?? null, item);
     if (order !== 0) return order;
   }
   return 0;
-}
-
-function compareSortValue(left: TrinoValue, right: TrinoValue, item: SortItem): number {
-  if (left === null || right === null) {
-    if (left === null && right === null) return 0;
-    return left === null ? (item.nulls === 'FIRST' ? -1 : 1) : (item.nulls === 'FIRST' ? 1 : -1);
-  }
-  const order = compareValues(left, right);
-  return item.direction === 'DESC' ? -order : order;
 }
 
 function evaluateAtStage(plan: SelectPlan, expression: Expression, input: WindowInputRow): TrinoValue {
@@ -1088,43 +1068,26 @@ function positiveInteger(value: TrinoValue, functionName: string): number {
 }
 
 function nonNegativeInteger(value: TrinoValue, description: string): number {
-  if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error(`${description} requires an integer offset`);
+  const invalid = (): never => {
+    throw new TrinoSqlError('INVALID_WINDOW_FRAME', `${description} offset value must not be negative or null`);
+  };
+  if (typeof value !== 'number' && typeof value !== 'bigint') return invalid();
   if (typeof value === 'bigint') {
-    if (value < 0n) throw new Error(`${description} requires a non-negative integer offset`);
+    if (value < 0n) return invalid();
     return value > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(value);
   }
   const number = Number(value);
   if (!Number.isFinite(number) || !Number.isInteger(number) || number < 0) {
-    throw new Error(`${description} requires a non-negative integer offset`);
+    return invalid();
   }
   if (number > Number.MAX_SAFE_INTEGER) return Number.MAX_SAFE_INTEGER;
   return number;
 }
 
-function nonNegativeNumber(value: TrinoValue, description: string): number | bigint {
-  if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error(`${description} requires a numeric offset`);
-  if (value < 0 || (typeof value === 'number' && !Number.isFinite(value))) {
-    throw new Error(`${description} requires a finite non-negative offset`);
-  }
-  return value;
-}
-
-function addNumeric(left: number | bigint, right: number | bigint): number | bigint {
-  if (typeof left === 'bigint' && typeof right === 'bigint') return left + right;
-  if (typeof left === 'bigint' && typeof right === 'number' && Number.isSafeInteger(right)) {
-    return left + BigInt(right);
-  }
-  if (typeof right === 'bigint' && typeof left === 'number' && Number.isSafeInteger(left)) {
-    return BigInt(left) + right;
-  }
-  return Number(left) + Number(right);
-}
-
-function multiplyNumeric(value: number | bigint, factor: number): number | bigint {
-  if (typeof value === 'bigint') return value * BigInt(factor);
-  return value * factor;
-}
-
-function valueKey(value: TrinoValue): readonly [string, string] {
-  return ['value', trinoValueKey(value)];
+function validateRangeOffset(value: TrinoValue): void {
+  const valid = typeof value === 'number' ? !Number.isNaN(value) && value >= 0
+    : typeof value === 'bigint' ? value >= 0n
+      : isDecimalValue(value) ? value.unscaled >= 0n
+        : isIntervalValue(value) && value.value >= 0n;
+  if (!valid) throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'Window frame offset value must not be negative or null');
 }

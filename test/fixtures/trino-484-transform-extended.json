@@ -1,0 +1,649 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32601))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32601;POINT (5384179.129856344 5907091.309771392)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32601))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32601;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32601))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32601;POINT (-2493576.5697803237 -4245101.77402634)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32610))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32610;POINT (552821.3829931179 4183794.4989347807)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32610))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32610;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32610))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32610;POINT (-7024844.55998626 -9308505.648403494)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32618))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32618;POINT (-3745014.770222838 5420806.857567645)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32618))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32618;POINT (5012965.624253032 9861200.032821734)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32618))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32618;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32632))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32632;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32632))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32632;POINT (798609.5209079995 5825756.242141923)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32632))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32632;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32633))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32633;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32633))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32633;POINT (391390.7313399398 5817855.240817486)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32633))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32633;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),32756))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32756;POINT (7274929.0364849195 19229807.246966157)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),32756))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32756;POINT (NaN NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),32756))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=32756;POINT (333568.9410115506 6247473.336844072)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),3395))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3395;POINT (-13625505.673096687 4525019.244758917)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3395))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3395;POINT (1491681.1766298658 6857119.685399091)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),3395))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3395;POINT (16831507.007942963 -3991551.3902128167)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),3413))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3413;POINT (-5919376.178787927 -1323137.3381896296)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3413))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3413;POINT (3584001.782137955 -2204892.607630663)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),3413))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3413;POINT (-6432152.633226143 22139614.58014678)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),3031))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3031;POINT (-21227705.28482643 -13471511.416330758)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3031))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3031;POINT (8398525.347824827 35253319.43768867)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),3031))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3031;POINT (3186501.3856419767 -5796224.502934511)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-122.4,37.8),4326),6933))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=6933;POINT (-11809920.702709736 4487517.395632697)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),6933))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=6933;POINT (1292916.1553620133 5815296.929812232)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(151.2,-33.9),4326),6933))",
+      "wktTolerance": 0.001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=6933;POINT (14588725.573935552 -4082458.7738892646)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(-71.1,42.3),4269),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (-71.1 42.299999999060795)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4258),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (13.400000000000002 52.4999999990893)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(391390.73134,5817855.24082),25833),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (13.399999999976018 52.50000000021995)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(530000,180000),27700),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (-0.1283539404794901 51.50399082762602)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(1,2),27700),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (-7.557148039524884 49.766825803746215)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(1,2),4230),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (0.9991329221482109 1.9988769678170981)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(500000,4400000),26917),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (-81 39.749907519152956)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(500000,4400000),26917),3857))",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3857;POINT (-9016878.754255159 4829665.799618473)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(391390.73134,5817855.24082),25833),3857))",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3857;POINT (1491681.1766271961 6891041.723931805)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(28001.642,38744.572),3414),4326))",
+      "wktTolerance": 1e-07,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=4326;POINT (103.83333333333333 1.3666666666483684)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(391390.73134,5817855.24082),25833),25832))",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=25832;POINT (798609.5209017943 5825756.242143632)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(103.8,1.3),4326),3414))",
+      "wktTolerance": 0.0001,
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SRID=3414;POINT (24291.940791807225 31372.93800633303)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(13.4,52.5),4326),3035))",
+      "wktTolerance": 0.0001,
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_Transform(ST_SetSRID(ST_Point(1000000,5000000),3857),4269))",
+      "wktTolerance": 0.0001,
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { MemoryConnector } from '../src/connectors/memory.js';
 import { QueryEngine } from '../src/execution/engine.js';
 import { isTemporalValue, type SessionContext, type TrinoValue } from '../src/types.js';
 import { formatTemporalValue } from '../src/sql/temporal.js';
+import { expressionKey } from '../src/sql/evaluator.js';
 
 const queryStartTime = Date.parse('2024-01-02T03:04:05.678Z');
 let nextQueryId = 0;
@@ -33,7 +34,13 @@ async function execute(
 test('integer and scientific-notation literals keep distinct SQL types', async () => {
   const result = await execute(createEngine(), 'SELECT 7 / 2, 7 / 2 * 2, 5e0');
   assert.deepEqual(result.rows, [[3n, 6n, 5]]);
-  assert.deepEqual(result.columns.map(({ type }) => type), ['bigint', 'bigint', 'double']);
+  assert.deepEqual(result.columns.map(({ type }) => type), ['integer', 'integer', 'double']);
+});
+
+test('expression keys preserve special floating-point values', () => {
+  const keys = [null, NaN, Infinity, -Infinity, 0, -0].map((value) =>
+    expressionKey({ kind: 'literal', value, type: 'double' }));
+  assert.equal(new Set(keys).size, keys.length);
 });
 
 test('higher-order array functions evaluate lambda parameters', async () => {
@@ -60,7 +67,7 @@ test('casts to integers round decimal inputs', async () => {
   assert.deepEqual(result.rows, [[3n, -3n, 3n, -3n]]);
 });
 
-test('timestamp with time zone casts to date in the session time zone', async () => {
+test('timestamp with time zone casts to date in its own time zone', async () => {
   const result = await execute(
     createEngine(),
     "SELECT CAST(from_iso8601_timestamp('2024-06-08T23:30:00Z') AS DATE)",
@@ -68,7 +75,7 @@ test('timestamp with time zone casts to date in the session time zone', async ()
   );
   const value = result.rows[0]?.[0];
   assert.ok(isTemporalValue(value));
-  assert.equal(formatTemporalValue(value), '2024-06-09');
+  assert.equal(formatTemporalValue(value), '2024-06-08');
 });
 
 test('deeply nested expressions fail with a parser error', async () => {
@@ -89,7 +96,7 @@ test('regular expressions with nested ambiguous quantifiers are rejected', async
 
 test('DOUBLE NaN does not compare equal to finite values', async () => {
   const result = await execute(createEngine(), "SELECT CAST('NaN' AS DOUBLE) = 3e0, CAST('NaN' AS DOUBLE) = CAST('NaN' AS DOUBLE), CAST('NaN' AS DOUBLE) > 3e0");
-  assert.deepEqual(result.rows, [[false, true, true]]);
+  assert.deepEqual(result.rows, [[false, false, false]]);
 });
 
 test('prepared statement recursion returns an error', async () => {
@@ -177,12 +184,21 @@ test('ROLLUP and CUBE bind columns from plain table scans', async () => {
   assert.deepEqual(groupedRows.rows, [[1n, 3n, 60n], [null, 3n, 60n]]);
 });
 
-test('oversized CUBE expressions are rejected before grouping-set expansion', async () => {
-  const expressions = Array.from({ length: 9 }, (_unused, index) => `c${index}`).join(', ');
+test('CUBE counts honor the session limit before grouping-set expansion', async () => {
+  const expressions = Array.from({ length: 12 }, (_unused, index) => `c${index}`).join(', ');
   await assert.rejects(
     execute(createEngine(), `SELECT 1 GROUP BY CUBE (${expressions})`),
-    /CUBE exceeds the parser limit/,
+    /GROUP BY has 4096 grouping sets but can contain at most 2048/,
   );
+  const session = { user: 'test-user', properties: { max_grouping_sets: '2' } };
+  await assert.rejects(
+    execute(createEngine(), 'SELECT count(*) FROM (VALUES 1) t(a) GROUP BY DISTINCT CUBE (a, a)', session),
+    /GROUP BY has 4 grouping sets but can contain at most 2/,
+  );
+  const names = Array.from({ length: 9 }, (_unused, index) => `c${index}`);
+  const values = names.map(() => '1').join(', ');
+  const query = `SELECT count(*) FROM (VALUES (${values})) t(${names.join(', ')}) GROUP BY CUBE (${names.join(', ')})`;
+  assert.equal((await execute(createEngine(), query)).rows.length, 512);
 });
 
 test('window cumulative aggregates and offset RANGE frames return ordered results', async () => {

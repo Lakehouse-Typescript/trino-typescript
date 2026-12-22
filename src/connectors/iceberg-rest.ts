@@ -14,7 +14,7 @@ import {
   voidTransform,
   year,
 } from 'iceberg-typescript';
-import { selectSnapshot } from 'iceberg-typescript/metadata';
+import { schemaFor, selectSnapshot } from 'iceberg-typescript/metadata';
 import type { PartitionSpec } from 'iceberg-typescript/metadata';
 import type {
   RestCatalog,
@@ -46,12 +46,14 @@ import {
   isNumberValue,
   isRowValue,
   isTemporalValue,
+  isVariantValue,
 } from '../types.js';
 import { characterTypeParameters, decimalType, decimalTypeParameters } from '../types.js';
 import { decimalFromString } from '../sql/decimal.js';
 import { checkedInteger, normalizeUuid, uuidFromBytes } from '../sql/primitives.js';
 import { formatTemporalValue, temporalEpochMilliseconds, temporalTypeForIceberg, temporalTypeParameters, temporalValue } from '../sql/temporal.js';
 import { arrayType, coerceNestedValue, mapType, parseComplexType, rowType, type RowTypeField } from '../sql/complex.js';
+import { variantFromBinary } from '../sql/variant-codec.js';
 
 interface IcebergTableContext {
   readonly identifier: {
@@ -60,19 +62,22 @@ interface IcebergTableContext {
   };
   readonly table: RestTable;
   readonly selectedSnapshotId?: bigint | null;
+  readonly useSnapshotSchema?: boolean;
 }
 
 interface IcebergTaskGroupSplit {
   readonly kind: 'iceberg-rest-task-group';
   readonly group: RestScanTaskGroup;
+  readonly useSnapshotSchema: boolean;
 }
 
 interface IcebergSnapshotSplit {
   readonly kind: 'iceberg-rest-snapshot';
   readonly snapshotId: bigint;
+  readonly useSnapshotSchema: boolean;
 }
 
-/** Read Iceberg tables through a configured Iceberg REST catalog. */
+/** Read and write Iceberg tables through a configured Iceberg REST catalog. */
 export class IcebergRestConnector implements Connector {
   constructor(
     private readonly catalog: RestCatalog,
@@ -303,7 +308,12 @@ export class IcebergRestConnector implements Connector {
     }, operationOptions);
   }
 
-  getTableForVersion(table: TableHandle, version: TrinoValue): TableHandle {
+  getTableForVersion(
+    table: TableHandle,
+    version: TrinoValue,
+    _session?: ConnectorSession,
+    options?: { readonly useCurrentSchema?: boolean },
+  ): TableHandle {
     const context = tableContext(table);
     let snapshotId: bigint | null;
     if (typeof version === 'string') {
@@ -324,7 +334,7 @@ export class IcebergRestConnector implements Connector {
     } else {
       throw new Error('Unsupported type for Iceberg table version; expected a VARCHAR reference or BIGINT snapshot ID');
     }
-    return { ...table, connectorData: { ...context, selectedSnapshotId: snapshotId } satisfies IcebergTableContext };
+    return tableForSnapshot(table, context, snapshotId, options?.useCurrentSchema !== true);
   }
 
   getTableForTimestamp(
@@ -337,10 +347,7 @@ export class IcebergRestConnector implements Connector {
     const epochMillis = temporalEpochMilliseconds(timestamp, session?.timeZone ?? 'UTC');
     const snapshot = selectSnapshot(context.table.metadata, { asOf: BigInt(epochMillis) });
     if (snapshot === undefined) throw new Error(`No Iceberg snapshot exists at or before ${formatTemporalValue(timestamp)}`);
-    return {
-      ...table,
-      connectorData: { ...context, selectedSnapshotId: snapshot['snapshot-id'] } satisfies IcebergTableContext,
-    };
+    return tableForSnapshot(table, context, snapshot['snapshot-id'], true);
   }
 
   getTableVersionId(table: TableHandle): bigint | null | undefined {
@@ -444,11 +451,7 @@ export class IcebergRestConnector implements Connector {
   }
 
   private tableHandle(identifier: IcebergTableContext['identifier'], table: RestTable): TableHandle {
-    const columns: Column[] = table.schema.fields.map((field) => ({
-      name: field.name,
-      type: trinoType(field.type),
-      nullable: !field.required,
-    }));
+    const columns = trinoColumns(table.schema.fields);
     const context: IcebergTableContext = { identifier, table };
     return {
       schema: identifier.namespace.join(this.namespaceSeparator),
@@ -465,14 +468,15 @@ export class IcebergRestConnector implements Connector {
       ? icebergTable.currentSnapshot()?.['snapshot-id']
       : context.selectedSnapshotId;
     if (snapshotId === undefined || snapshotId === null) return [];
+    const useSnapshotSchema = context.useSnapshotSchema === true;
     let plan: RestScanTaskGroupPlan;
     try {
-      plan = await this.catalog.planTableTaskGroups(context.identifier, { snapshotId });
+      plan = await this.catalog.planTableTaskGroups(context.identifier, { snapshotId, useSnapshotSchema });
     } catch (error) {
       if (getIcebergErrorCode(error) !== 'UNSUPPORTED_FEATURE') throw error;
       return [{
         id: snapshotId.toString(),
-        connectorData: { kind: 'iceberg-rest-snapshot', snapshotId } satisfies IcebergSnapshotSplit,
+        connectorData: { kind: 'iceberg-rest-snapshot', snapshotId, useSnapshotSchema } satisfies IcebergSnapshotSplit,
       }];
     }
     if (plan.snapshotId === null) return [];
@@ -487,7 +491,7 @@ export class IcebergRestConnector implements Connector {
       };
       return {
         id: `${plan.snapshotId}:${index}`,
-        connectorData: { kind: 'iceberg-rest-task-group', group } satisfies IcebergTaskGroupSplit,
+        connectorData: { kind: 'iceberg-rest-task-group', group, useSnapshotSchema } satisfies IcebergTaskGroupSplit,
       };
     });
   }
@@ -506,24 +510,29 @@ export class IcebergRestConnector implements Connector {
     const context = tableContext(table);
     const icebergTable = context.table;
     let rows: AsyncIterable<Readonly<Record<string, unknown>>>;
+    let fields: readonly { readonly name: string; readonly type: unknown }[] = icebergTable.schema.fields;
     if (payload?.kind === 'iceberg-rest-snapshot' && typeof payload.snapshotId === 'bigint') {
+      if (payload.useSnapshotSchema === true) fields = snapshotSchemaFields(icebergTable, payload.snapshotId);
       rows = icebergTable.scan({
         columns: columns.map(({ name }) => name),
         snapshotId: payload.snapshotId,
+        useSnapshotSchema: payload.useSnapshotSchema === true,
         signal,
       }).rows();
     } else {
       const taskGroup = taskGroupSplit(split);
+      if (taskGroup.useSnapshotSchema) fields = snapshotSchemaFields(icebergTable, taskGroup.group.snapshotId);
       if (taskGroup.group.tableUuid !== undefined && icebergTable.uuid() !== taskGroup.group.tableUuid) {
         throw new Error(`Iceberg scan task group for ${split.id} belongs to a different table`);
       }
       rows = this.catalog.scanPlannedTaskGroup(context.identifier, taskGroup.group, {
         columns: columns.map(({ name }) => name),
+        useSnapshotSchema: taskGroup.useSnapshotSchema,
         signal,
       }).rows();
     }
     const fieldTypes = new Map(
-      icebergTable.schema.fields.map((field) => [normalizeName(field.name), field.type]),
+      fields.map((field) => [normalizeName(field.name), field.type]),
     );
     for await (const source of rows) {
       if (signal.aborted) return;
@@ -593,6 +602,36 @@ export class IcebergRestConnector implements Connector {
     })(), { branch, signal });
     return count;
   }
+}
+
+function trinoColumns(fields: RestTable['schema']['fields']): readonly Column[] {
+  return fields.map((field) => ({
+    name: field.name,
+    type: trinoType(field.type),
+    nullable: !field.required,
+  }));
+}
+
+function snapshotSchemaFields(table: RestTable, snapshotId: bigint): RestTable['schema']['fields'] {
+  const snapshot = table.metadata.snapshots?.find((candidate) => candidate['snapshot-id'] === snapshotId);
+  if (snapshot === undefined) throw new Error(`Iceberg snapshot ID does not exist: ${snapshotId}`);
+  return schemaFor(table.metadata, snapshot['schema-id']).fields;
+}
+
+function tableForSnapshot(
+  table: TableHandle,
+  context: IcebergTableContext,
+  snapshotId: bigint | null,
+  useSnapshotSchema: boolean,
+): TableHandle {
+  const columns = useSnapshotSchema && snapshotId !== null
+    ? trinoColumns(snapshotSchemaFields(context.table, snapshotId))
+    : table.columns;
+  return {
+    ...table,
+    columns,
+    connectorData: { ...context, selectedSnapshotId: snapshotId, useSnapshotSchema } satisfies IcebergTableContext,
+  };
 }
 
 function icebergSchemaForColumns(columns: readonly Column[]): IcebergSchema {
@@ -874,6 +913,7 @@ function icebergTypeDefinition(type: TrinoType): TypeDefinition {
     case 'double': return 'double';
     case 'uuid': return 'uuid';
     case 'varbinary': return 'binary';
+    case 'variant': return 'variant';
     default: throw new Error(`Iceberg does not support Trino type ${type}`);
   }
 }
@@ -924,6 +964,13 @@ async function* icebergWriteRows(
 
 function toIcebergWriteValue(value: TrinoValue | undefined, icebergType: unknown, path: string): unknown {
   if (value === null || value === undefined) return null;
+  if (icebergType === 'variant') {
+    if (!isVariantValue(value)) throw new Error(`Trino value for ${path} is not a VARIANT`);
+    return {
+      metadata: new Uint8Array(Buffer.from(value.metadata, 'base64')),
+      value: new Uint8Array(Buffer.from(value.value, 'base64')),
+    };
+  }
   if (icebergType !== null && typeof icebergType === 'object') {
     const type = icebergType as Record<string, unknown>;
     if (type.type === 'list') {
@@ -955,7 +1002,7 @@ function toIcebergWriteValue(value: TrinoValue | undefined, icebergType: unknown
     }
   }
   if (isDecimalValue(value)) return formatTrinoDecimal(value.unscaled, value.scale);
-  if (isTemporalValue(value)) return formatTemporalValue(value);
+  if (isTemporalValue(value)) return value.value.replace(' ', 'T');
   if (isCharValue(value)) return value.value;
   if (isNumberValue(value)) {
     if ('special' in value) return Number(value.special);
@@ -1030,6 +1077,7 @@ function trinoType(type: unknown): TrinoType {
       return temporalTypeForIceberg(type)!;
     case 'uuid': return 'uuid';
     case 'binary': return 'varbinary';
+    case 'variant': return 'variant';
     case 'unknown': return 'unknown';
     default:
       return type.startsWith('fixed[') ? 'varbinary' : 'unknown';
@@ -1067,6 +1115,13 @@ function toTrinoValue(value: unknown, icebergType: unknown): TrinoValue {
     return value as TrinoValue;
   }
   if (typeof icebergType === 'string') {
+    if (icebergType === 'variant' && value !== null && value !== undefined) {
+      if (typeof value !== 'object' || !('metadata' in value) || !('value' in value)
+        || !(value.metadata instanceof Uint8Array) || !(value.value instanceof Uint8Array)) {
+        throw new Error('Iceberg VARIANT value must contain metadata and value bytes');
+      }
+      return variantFromBinary(value.metadata, value.value);
+    }
     const decimal = /^decimal\((\d+)\s*,\s*(\d+)\)$/i.exec(icebergType);
     if (decimal !== null && value !== null && value !== undefined) {
       return decimalFromString(String(value), Number(decimal[1]), Number(decimal[2]), true);

@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { QueryEngine } from './execution/engine.js';
-import type { QueryState, SessionContext, TrinoValue } from './types.js';
-import { isCharValue, isDecimalValue, isIntervalValue, isJsonValue, isNumberValue, isTemporalValue } from './types.js';
+import type { QueryState, SessionContext, TrinoType, TrinoValue } from './types.js';
+import { isColorValue, isKdbTreeValue, isBingTileValue, isCharValue, isDecimalValue, isGeometryValue, isIntervalValue, isJsonValue, isNumberValue, isTemporalValue, isVariantValue } from './types.js';
+import { geometryClientText } from './sql/geometry-io.js';
+import { colorText } from './sql/color-functions.js';
 import type { QueryColumn } from './types.js';
 import type { ExecutionProgress } from './execution/task.js';
 import { decimalToString } from './sql/decimal.js';
@@ -9,9 +11,18 @@ import { numberToString } from './sql/number.js';
 import { isArrayValue, isMapValue, isRowValue } from './types.js';
 import { intervalToString } from './sql/interval.js';
 import { jsonFormat } from './sql/json.js';
+import { variantJson } from './sql/variant-casts.js';
+import { decodeVariant } from './sql/variant-codec.js';
+import type { JsonNode } from './types.js';
 import { formatTemporalValue } from './sql/temporal.js';
+import { parseComplexType } from './sql/complex.js';
+import { formatFloatingPoint, formatFloatingPointKey } from './sql/floating-point.js';
+import { TrinoSqlError } from './sql/errors.js';
+import { clientTypeName } from './protocol/type-signature.js';
+import { QueryCapacityError } from './error-definitions.js';
 
-export type QueryResultValue = string | number | boolean | null | readonly QueryResultValue[] | QueryResultObject;
+
+export type QueryResultValue = string | number | bigint | boolean | null | readonly QueryResultValue[] | QueryResultObject;
 
 export interface QueryResultObject {
   readonly [key: string]: QueryResultValue;
@@ -76,17 +87,13 @@ export interface QueryError {
 
 const MAX_CACHED_PAGES_PER_QUERY = 4;
 
-export class QueryCapacityError extends Error {
-  constructor(maximumQueries: number) {
-    super(`Query manager reached its limit of ${maximumQueries} retained queries`);
-    this.name = 'QueryCapacityError';
-  }
-}
+export { QueryCapacityError } from './error-definitions.js';
 
 interface QueryExecution {
   readonly id: string;
   readonly controller: AbortController;
   readonly createdAt: number;
+  readonly variantMode: 'json' | 'variant' | 'binary';
   readonly pages: Map<number, QueryPage>;
   readonly inFlight: Map<number, Promise<QueryPage>>;
   state: QueryState;
@@ -146,6 +153,8 @@ export class QueryManager {
       id,
       controller: new AbortController(),
       createdAt: Date.now(),
+      variantMode: session.clientCapabilities?.includes('VARIANT_BINARY') ? 'binary'
+        : session.clientCapabilities?.includes('VARIANT') ? 'variant' : 'json',
       pages: new Map(),
       inFlight: new Map(),
       state: 'QUEUED',
@@ -256,7 +265,7 @@ export class QueryManager {
             delete query.iterator;
             break;
           }
-          rows.push(result.value.map(protocolValue));
+          rows.push(result.value.map((value, index) => protocolValue(value, query.columns[index]?.type, query.variantMode)));
           query.processedRows++;
           query.processedBytes += Buffer.byteLength(JSON.stringify(result.value, bigintJsonReplacer));
         }
@@ -302,7 +311,7 @@ export class QueryManager {
     return {
       queryId: query.id,
       pageNumber,
-      columns: query.columns,
+      columns: query.columns.map((column) => ({ ...column, type: clientTypeName(column.type, query.variantMode !== 'json') })),
       data,
       state: query.state,
       ...(query.updateType === undefined ? {} : { updateType: query.updateType }),
@@ -380,30 +389,107 @@ export class QueryManager {
   }
 }
 
-function protocolValue(value: TrinoValue): QueryResultValue {
-  if (isArrayValue(value)) return value.values.map(protocolValue);
-  if (isRowValue(value)) return value.values.map(protocolValue);
+function protocolValue(value: TrinoValue, type?: TrinoType, variantMode: 'json' | 'variant' | 'binary' = 'json'): QueryResultValue {
+  if (isArrayValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    return value.values.map((item) => protocolValue(item, descriptor?.kind === 'array' ? descriptor.elementType : undefined, variantMode));
+  }
+  if (isRowValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    return value.values.map((item, index) => protocolValue(item, descriptor?.kind === 'row' ? descriptor.fields[index]?.type : undefined, variantMode));
+  }
   if (isMapValue(value)) {
+    const descriptor = parseComplexType(value.type);
     const entries = Object.create(null) as Record<string, QueryResultValue>;
     for (const [key, item] of value.entries) {
-      const keyValue = protocolValue(key);
-      const keyText = keyValue !== null && typeof keyValue === 'object'
-        ? JSON.stringify(keyValue)
-        : String(keyValue);
+      const keyType = descriptor?.kind === 'map' ? descriptor.keyType : undefined;
+      const keyText = protocolMapKey(key, keyType);
       if (Object.hasOwn(entries, keyText)) throw new Error(`MAP keys have the same client protocol representation: ${keyText}`);
-      entries[keyText] = protocolValue(item);
+      entries[keyText] = protocolValue(item, descriptor?.kind === 'map' ? descriptor.valueType : undefined, variantMode);
     }
     return entries;
+  }
+  if (isVariantValue(value)) {
+    if (variantMode === 'binary') {
+      decodeVariant(value);
+      return { metadata: value.metadata, value: value.value };
+    }
+    const json = variantJson(value);
+    return variantMode === 'variant' ? protocolJsonNode(json.value) : jsonFormat(json);
   }
   if (isNumberValue(value)) return numberToString(value);
   if (isDecimalValue(value)) return decimalToString(value);
   if (isCharValue(value)) return value.value;
+  if (isGeometryValue(value)) return geometryClientText(value);
+  if (isColorValue(value)) return colorText(value.value);
+  if (isKdbTreeValue(value)) return { root: protocolKdbNode(value.root) };
+  if (isBingTileValue(value)) return { x: value.x, y: value.y, zoom: value.zoom };
   if (isIntervalValue(value)) return intervalToString(value);
   if (isJsonValue(value)) return jsonFormat(value);
   if (isTemporalValue(value)) return formatTemporalValue(value);
   if (value instanceof Uint8Array) return Buffer.from(value).toString('base64');
   if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
-  return typeof value === 'bigint' ? value.toString() : value;
+  if (typeof value === 'number' && type === 'real') {
+    return Number(formatFloatingPoint(value, true));
+  }
+  if (typeof value === 'bigint') {
+    const number = Number(value);
+    return Number.isSafeInteger(number) ? number : value;
+  }
+  return value;
+}
+
+function protocolJsonNode(node: JsonNode): QueryResultValue {
+  switch (node.kind) {
+    case 'null': return null;
+    case 'boolean': case 'string': return node.value;
+    case 'number': {
+      if (/^-?\d+$/.test(node.text)) {
+        const integer = BigInt(node.text);
+        const number = Number(integer);
+        return Number.isSafeInteger(number) ? number : integer;
+      }
+      const number = Number(node.text);
+      if (Number.isFinite(number) && node.text.replace(/[^0-9]/g, '').replace(/^0+|0+$/g, '').length <= 15) return number;
+      const json = JSON as typeof JSON & { rawJSON(text: string): unknown };
+      return json.rawJSON(node.text) as QueryResultValue;
+    }
+    case 'array': return node.values.map(protocolJsonNode);
+    case 'object': return Object.fromEntries(node.entries.map(({ key, value }) => [key, protocolJsonNode(value)]));
+  }
+}
+
+function protocolKdbNode(node: import('./types.js').KdbNode): QueryResultObject {
+  const extent = { ...node.extent };
+  return 'leafId' in node ? { extent, leafId: node.leafId }
+    : { extent, left: protocolKdbNode(node.left), right: protocolKdbNode(node.right) };
+}
+
+function protocolMapKey(value: TrinoValue, type?: TrinoType): string {
+  if (isColorValue(value)) return colorText(value.value);
+  if (isBingTileValue(value)) return 'BingTile{x=' + value.x + ', y=' + value.y + ', zoom_level=' + value.zoom + '}';
+  // Trino renders composite keys as Java lists in the client protocol.
+  if (isArrayValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    const elementType = descriptor?.kind === 'array' ? descriptor.elementType : undefined;
+    return '[' + value.values.map((item) => protocolMapKey(item, elementType)).join(', ') + ']';
+  }
+  if (isRowValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    return '[' + value.values.map((item, index) =>
+      protocolMapKey(item, descriptor?.kind === 'row' ? descriptor.fields[index]?.type : undefined)).join(', ') + ']';
+  }
+  if (isMapValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    const keyType = descriptor?.kind === 'map' ? descriptor.keyType : undefined;
+    const valueType = descriptor?.kind === 'map' ? descriptor.valueType : undefined;
+    return '{' + value.entries.map(([key, item]) => `${protocolMapKey(key, keyType)}=${protocolMapKey(item, valueType)}`).join(', ') + '}';
+  }
+  if (typeof value === 'number' && (type === 'real' || type === 'double')) {
+    return formatFloatingPointKey(value, type === 'real');
+  }
+  const result = protocolValue(value, type);
+  return result !== null && typeof result === 'object' ? JSON.stringify(result, bigintJsonReplacer) : String(result);
 }
 
 function bigintJsonReplacer(_key: string, value: unknown): unknown {
@@ -413,6 +499,16 @@ function bigintJsonReplacer(_key: string, value: unknown): unknown {
 function toQueryError(error: unknown): QueryError {
   const message = error instanceof Error ? error.message : String(error);
   const type = error instanceof Error ? error.name : 'Error';
+  if (error instanceof TrinoSqlError) {
+    return {
+      message,
+      errorName: error.errorName,
+      errorType: error.errorName === 'GENERIC_INTERNAL_ERROR' || error.errorName === 'FUNCTION_IMPLEMENTATION_MISSING' ? 'INTERNAL_ERROR' : 'USER_ERROR',
+      errorCode: error.errorCode,
+      errorLocation: null,
+      failureInfo: { type, message, suppressed: [], stack: [] },
+    };
+  }
   const isUserError = type === 'SqlParseError'
     || message.includes('does not exist')
     || message.includes('cannot be resolved')

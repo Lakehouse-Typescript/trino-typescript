@@ -1,0 +1,449 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[200,100]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (200 100)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[200,100]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[200,100]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[1,2,3]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (1 2 3)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[1,2,3]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[1,2,3]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[0,0]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[0,0]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[0.0,0.0]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT EMPTY"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"LineString\",\"coordinates\":[[0,0,1],[1,1,2]]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING Z (0 0 1, 1 1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"LineString\",\"coordinates\":[[0,0,1],[1,1,2]]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"LineString\",\"coordinates\":[[0.0,0.0,1],[1,1,2]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"LineString\",\"coordinates\":[]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING EMPTY"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"LineString\",\"coordinates\":[]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"LineString\",\"coordinates\":[]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Polygon\",\"coordinates\":[]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON EMPTY"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Polygon\",\"coordinates\":[]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Polygon\",\"coordinates\":[]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[0,1],[1,1],[0,0]]]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((0 0, 0 1, 1 1, 0 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[0,1],[1,1],[0,0]]]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Polygon\",\"coordinates\":[[[0.0,0.0],[0.0,1],[1,1],[0.0,0.0]]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"MultiPoint\",\"coordinates\":[[1,2],[3,4]]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT ((1 2), (3 4))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"MultiPoint\",\"coordinates\":[[1,2],[3,4]]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPoint\",\"coordinates\":[[1,2],[3,4]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"MultiLineString\",\"coordinates\":[[[0,0],[1,1]],[[2,2],[3,3]]]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING ((0 0, 1 1), (2 2, 3 3))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"MultiLineString\",\"coordinates\":[[[0,0],[1,1]],[[2,2],[3,3]]]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiLineString\",\"coordinates\":[[[0.0,0.0],[1,1]],[[2,2],[3,3]]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"MultiPolygon\",\"coordinates\":[]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON EMPTY"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"MultiPolygon\",\"coordinates\":[]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPolygon\",\"coordinates\":[]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[1,2]},{\"type\":\"LineString\",\"coordinates\":[[0,0],[1,1]]}]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT (1 2), LINESTRING (0 0, 1 1))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[1,2]},{\"type\":\"LineString\",\"coordinates\":[[0,0],[1,1]]}]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[1,2]},{\"type\":\"LineString\",\"coordinates\":[[0.0,0.0],[1,1]]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,2]},\"properties\":{}}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Feature\",\"geometry\":{\"type\":\"Point\",\"coordinates\":[1,2]},\"properties\":{}}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[1,2]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"FeatureCollection\",\"features\":[]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION EMPTY"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"FeatureCollection\",\"features\":[]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Unknown\",\"coordinates\":[1,2]}')))",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Unknown\",\"coordinates\":[1,2]}'))",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[1]}')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[1]}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[1,0.0]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(to_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[\"x\",\"y\"]}')))",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(from_geojson_geometry('{\"type\":\"Point\",\"coordinates\":[\"x\",\"y\"]}'))",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

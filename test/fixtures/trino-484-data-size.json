@@ -1,0 +1,643 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT parse_data_size('0B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1kB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1024"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1MB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1048576"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1GB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1073741824"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1TB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1099511627776"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1PB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1125899906842624"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1EB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1152921504606846976"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1ZB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1180591620717411303424"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1YB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1208925819614629174706176"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('2.3MB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "2411724"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('.5kB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "512"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('1.B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('00001.000B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('0.999B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('0.0009765625kB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('0.000000000000000000000001YB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('0.0000000000000000000000001YB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('0.00000000000000000000000000000000000000000000000000000000000000000000000000000001YB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('99999999999999999999999999999999999999B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "99999999999999999999999999999999999999"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('100000000000000000000000000000000000000B')",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('99999999999999999999999999999999999999kB')",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('000000000000000000000000000000000000001B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1b')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1KB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1kb')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1K')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1MiB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1 MB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size(' 1B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1B ')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('+1B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('-1B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1e3B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('.B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('..1B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1..2B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('١٢.٥kB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "12800"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('１２.５kB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "12800"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('१.५MB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1572864"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size('𝟙B')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1\nB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('NaNB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('InfinityB')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_presto_data_size('1B')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(parse_data_size('1B'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_presto_data_size('2.3MB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "2411724"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(parse_data_size('2.3MB'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "2411724"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_presto_data_size('bad')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(parse_data_size('bad'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_presto_data_size('1YB')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1208925819614629174706176"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(parse_data_size('1YB'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1208925819614629174706176"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_presto_data_size(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size(CAST('1B' AS char(5)))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "decimal(38, 0)"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT parse_data_size()",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size(1)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT parse_data_size('1B','2B')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

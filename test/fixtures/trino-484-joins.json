@@ -1,0 +1,4891 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          15,
+          11,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          11,
+          11,
+          11
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          19,
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          13,
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          16,
+          12,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          12,
+          11,
+          11
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          19,
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          14,
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          null,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          15,
+          11,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          null,
+          10
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          14
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          12,
+          11,
+          11
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          19,
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          13,
+          9,
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          null,
+          10
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6,
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          null,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k OR a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          16,
+          12,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          10
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          10,
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          14
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k<>b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          13,
+          11,
+          11
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          5,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS DISTINCT FROM b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          19,
+          15,
+          15
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND b.id<>11",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2 ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<>2",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.s=b.s",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          14,
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          3,
+          12
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          10
+        ],
+        [
+          null,
+          11
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k+1=b.k",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON coalesce(a.k,0)=coalesce(b.k,0)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT a.id AS left_id,b.id AS right_id FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14) ORDER BY a.id NULLS LAST,b.id NULLS LAST",
+      "columns": [
+        {
+          "name": "left_id",
+          "type": "integer"
+        },
+        {
+          "name": "right_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          14
+        ],
+        [
+          4,
+          null
+        ],
+        [
+          5,
+          null
+        ],
+        [
+          null,
+          12
+        ],
+        [
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n, count(a.k) AS left_n, count(b.k) AS right_n FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND (a.s=b.s OR b.id=14)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_n",
+          "type": "bigint"
+        },
+        {
+          "name": "right_n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8,
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          null,
+          1,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          2,
+          21
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) INNER JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          1,
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          1,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          3,
+          4,
+          21
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          1,
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) LEFT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          1,
+          4,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          null,
+          1,
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          null,
+          1,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2,
+          2,
+          21
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          null,
+          1,
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) RIGHT JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          null,
+          1,
+          null,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          2,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k IS NOT DISTINCT FROM b.k GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          1,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.s=b.s GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          3,
+          4,
+          21
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          2,
+          4,
+          13
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT coalesce(a.k,b.k) AS k, count(*) AS n, sum(a.id) AS left_sum, sum(b.id) AS right_sum FROM (VALUES (1,1,'a'),(2,1,'b'),(3,2,'a'),(4,CAST(NULL AS integer),'a'),(5,4,'c')) a(id,k,s) FULL JOIN (VALUES (10,1,'a'),(11,1,'a'),(12,3,'b'),(13,CAST(NULL AS integer),'a'),(14,2,'a')) b(id,k,s) ON a.k=b.k AND a.id<b.id GROUP BY coalesce(a.k,b.k) ORDER BY k NULLS LAST",
+      "columns": [
+        {
+          "name": "k",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "bigint"
+        },
+        {
+          "name": "left_sum",
+          "type": "bigint"
+        },
+        {
+          "name": "right_sum",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          4,
+          6,
+          42
+        ],
+        [
+          2,
+          1,
+          3,
+          14
+        ],
+        [
+          3,
+          1,
+          null,
+          12
+        ],
+        [
+          4,
+          1,
+          5,
+          null
+        ],
+        [
+          null,
+          2,
+          4,
+          13
+        ]
+      ]
+    }
+  ]
+}

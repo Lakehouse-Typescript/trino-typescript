@@ -31,6 +31,7 @@ import type {
   ExplainAnalyzeStatement,
   ExecuteStatement,
   FromRelation,
+  GroupingElement,
   InsertStatement,
   InlineFunctionDefinition,
   InlineFunctionStatement,
@@ -48,9 +49,11 @@ import type {
   JsonFunctionBehavior,
   JsonFunctionSpecification,
   JoinType,
+  ListaggOptions,
   MatchRecognizeDefinition,
   MatchRecognizeReference,
   MatchRecognizeSubset,
+  NearestReference,
   RowPattern,
   NamedWindowDefinition,
   PivotReference,
@@ -114,22 +117,22 @@ import type {
   RollbackStatement,
 } from './ast.js';
 import type { TrinoType } from '../types.js';
-import { decimalFromNumericLiteral, decimalFromString } from './decimal.js';
+import { decimalFromNumericLiteral } from './decimal.js';
 import { numberFromString } from './number.js';
 import { charType, decimalType, varcharType } from '../types.js';
 import { temporalLiteral, temporalType } from './temporal.js';
 import { intervalTypeFromParts, parseIntervalLiteral, type IntervalUnit } from './interval.js';
 import { arrayType, mapType, rowType, type RowTypeField } from './complex.js';
 import { parseJsonText } from './json.js';
-import { MAX_CHAR_LENGTH, MAX_VARCHAR_LENGTH } from './characters.js';
+import { codePointLength, MAX_CHAR_LENGTH, MAX_VARCHAR_LENGTH } from './characters.js';
 import { replaceSqlParameterMarkers, SqlParseError, tokenize, type Token } from './lexer.js';
+import { formatPivotExpression } from './pivot-format.js';
+import { TrinoSqlError } from './errors.js';
 
 const aliasTerminators = new Set([
   'FROM', 'WHERE', 'LIMIT', 'OFFSET', 'GROUP', 'ORDER', 'HAVING', 'UNION', 'EXCEPT', 'INTERSECT', 'FETCH',
   'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS', 'NATURAL', 'OUTER', 'ON', 'USING', 'WHEN', 'THEN', 'ELSE', 'END', 'ESCAPE', 'WINDOW', 'PIVOT', 'MATCH_RECOGNIZE', 'FOR', 'IN',
 ]);
-
-const MAX_PARSED_GROUPING_SETS = 256;
 
 const rowTypeWords = new Set([
   'ARRAY', 'MAP', 'ROW', 'DECIMAL', 'TIME', 'TIMESTAMP', 'DATE', 'INTERVAL', 'TINYINT', 'SMALLINT', 'INTEGER', 'INT', 'BIGINT',
@@ -174,6 +177,8 @@ export function parseSelect(sql: string): SelectStatement {
 class Parser {
   #index = 0;
   #expressionDepth = 0;
+  #nearestFromDepth = 0;
+  private pivotExpressionSources: WeakMap<Expression, string> | undefined;
   private readonly inlineFunctionScope: Map<string, InlineFunctionDefinition[]>;
   private readonly parameterIndex: { value: number };
 
@@ -1284,6 +1289,19 @@ class Parser {
         },
       };
     }
+    const sourceColumnAliases = this.isSymbol('(') ? this.parseIdentifierList() : undefined;
+    if (sourceColumnAliases !== undefined) {
+      if (sourceAlias === undefined) throw this.error('MERGE source column aliases require a relation alias');
+      source = {
+        kind: 'query',
+        query: {
+          kind: 'select',
+          distinct: false,
+          items: [{ expression: { kind: 'star' } }],
+          from: { kind: 'subquery', query: source, alias: sourceAlias, columnAliases: sourceColumnAliases },
+        },
+      };
+    }
 
     this.expectKeyword('ON');
     const condition = this.parseExpression();
@@ -1755,7 +1773,7 @@ class Parser {
     let from: FromRelation | undefined;
     let where: Expression | undefined;
     let groupBy: readonly Expression[] | undefined;
-    let groupingSets: readonly (readonly Expression[])[] | undefined;
+    let groupingElements: readonly GroupingElement[] | undefined;
     let groupingSetsDistinct: boolean | undefined;
     let having: Expression | undefined;
     let windowDefinitions: readonly NamedWindowDefinition[] | undefined;
@@ -1766,7 +1784,7 @@ class Parser {
       this.expectKeyword('BY');
       const parsed = this.parseGroupingClause();
       groupBy = parsed.groupBy;
-      groupingSets = parsed.groupingSets;
+      groupingElements = parsed.groupingElements;
       groupingSetsDistinct = parsed.groupingSetsDistinct;
     }
     if (this.consumeKeyword('HAVING')) having = this.parseExpression();
@@ -1786,7 +1804,7 @@ class Parser {
       ...(from === undefined ? {} : { from }),
       ...(where === undefined ? {} : { where }),
       ...(groupBy === undefined ? {} : { groupBy }),
-      ...(groupingSets === undefined ? {} : { groupingSets }),
+      ...(groupingElements === undefined ? {} : { groupingElements }),
       ...(groupingSetsDistinct === undefined ? {} : { groupingSetsDistinct }),
       ...(having === undefined ? {} : { having }),
       ...(windowDefinitions === undefined ? {} : { windowDefinitions }),
@@ -2081,11 +2099,15 @@ class Parser {
       this.advance();
       const all = this.consumeKeyword('ALL');
       if (!all) this.consumeKeyword('DISTINCT');
+      const corresponding = this.consumeKeyword('CORRESPONDING');
+      const correspondingColumns = corresponding && this.consumeKeyword('BY') ? this.parseIdentifierList() : undefined;
       const right = this.parseSetExpression(precedence + 1);
       const operation: SetOperationStatement = {
         kind: 'setOperation',
         operator,
         all,
+        ...(corresponding ? { corresponding: true } : {}),
+        ...(correspondingColumns === undefined ? {} : { correspondingColumns }),
         left,
         right,
       };
@@ -2097,6 +2119,13 @@ class Parser {
   private parseQueryPrimary(): QueryExpression {
     if (this.isSymbol('(')) return { kind: 'nestedQuery', query: this.parseParenthesizedQuery() };
     if (this.isKeyword('VALUES')) return this.parseValues();
+    if (this.consumeKeyword('TABLE')) {
+      return {
+        kind: 'select', distinct: false,
+        items: [{ expression: { kind: 'star' } }],
+        from: { kind: 'table', parts: this.parseQualifiedName() },
+      };
+    }
     return this.parseSelectBody();
   }
 
@@ -2175,73 +2204,57 @@ class Parser {
     return expressions;
   }
 
-  private parseGroupingClause(): Pick<SelectStatement, 'groupBy' | 'groupingSets' | 'groupingSetsDistinct'> {
+  private parseGroupingClause(): Pick<SelectStatement, 'groupBy' | 'groupingElements' | 'groupingSetsDistinct'> {
     const distinct = this.consumeKeyword('DISTINCT');
     if (!distinct) this.consumeKeyword('ALL');
-    const elements: { readonly sets: readonly (readonly Expression[])[]; readonly expressions: readonly Expression[]; readonly complex: boolean }[] = [];
+    const elements: { readonly element: GroupingElement; readonly complex: boolean }[] = [];
     do elements.push(this.parseGroupingElement()); while (this.consumeSymbol(','));
     const complex = elements.some((element) => element.complex);
-    if (!complex) return { groupBy: elements.flatMap((element) => element.expressions) };
-
-    let groupingSets: readonly (readonly Expression[])[] = [[]];
-    for (const element of elements) {
-      if (groupingSets.length > MAX_PARSED_GROUPING_SETS / Math.max(1, element.sets.length)) {
-        throw this.error(`GROUP BY exceeds the parser limit of ${MAX_PARSED_GROUPING_SETS} grouping sets`);
-      }
-      groupingSets = groupingSets.flatMap((prefix) => element.sets.map((suffix) => [...prefix, ...suffix]));
-    }
+    const groupBy = elements.flatMap(({ element }) => element.sets.flat());
+    if (!complex) return { groupBy };
     return {
-      groupBy: elements.flatMap((element) => element.expressions),
-      groupingSets,
+      groupBy,
+      groupingElements: elements.map(({ element }) => element),
       groupingSetsDistinct: distinct,
     };
   }
 
-  private parseGroupingElement(): { readonly sets: readonly (readonly Expression[])[]; readonly expressions: readonly Expression[]; readonly complex: boolean } {
+  private parseGroupingElement(): { readonly element: GroupingElement; readonly complex: boolean } {
+    if (this.consumeKeyword('AUTO')) return { element: { kind: 'auto', sets: [[]] }, complex: true };
     if (this.consumeKeyword('GROUPING')) {
       this.expectKeyword('SETS');
       this.expectSymbol('(');
-      const sets: Expression[][] = [];
-      do {
-        this.expectSymbol('(');
-        const expressions = this.isSymbol(')') ? [] : [...this.parseExpressionList()];
-        this.expectSymbol(')');
-        sets.push(expressions);
-        if (sets.length > MAX_PARSED_GROUPING_SETS) {
-          throw this.error(`GROUP BY exceeds the parser limit of ${MAX_PARSED_GROUPING_SETS} grouping sets`);
-        }
-      } while (this.consumeSymbol(','));
+      const sets: (readonly Expression[])[] = [];
+      do sets.push(this.parseGroupingSet()); while (this.consumeSymbol(','));
       this.expectSymbol(')');
-      return { sets, expressions: sets.flat(), complex: true };
+      return { element: { kind: 'sets', sets }, complex: true };
     }
-    let kind: 'ROLLUP' | 'CUBE' | undefined;
-    if (this.consumeKeyword('ROLLUP')) kind = 'ROLLUP';
-    else if (this.consumeKeyword('CUBE')) kind = 'CUBE';
+    let kind: 'rollup' | 'cube' | undefined;
+    if (this.consumeKeyword('ROLLUP')) kind = 'rollup';
+    else if (this.consumeKeyword('CUBE')) kind = 'cube';
     if (kind !== undefined) {
       this.expectSymbol('(');
-      const expressions = this.isSymbol(')') ? [] : [...this.parseExpressionList()];
+      const sets: (readonly Expression[])[] = [];
+      if (!this.isSymbol(')')) {
+        do sets.push(this.parseGroupingSet()); while (this.consumeSymbol(','));
+      }
       this.expectSymbol(')');
-      if (kind === 'ROLLUP') {
-        if (expressions.length >= MAX_PARSED_GROUPING_SETS) {
-          throw this.error(`ROLLUP exceeds the parser limit of ${MAX_PARSED_GROUPING_SETS} grouping sets`);
-        }
-        const sets = Array.from({ length: expressions.length + 1 }, (_unused, index) =>
-          expressions.slice(0, expressions.length - index));
-        return { sets, expressions, complex: true };
-      }
-      if (2 ** expressions.length > MAX_PARSED_GROUPING_SETS) {
-        throw this.error(`CUBE exceeds the parser limit of ${MAX_PARSED_GROUPING_SETS} grouping sets`);
-      }
-      const sets = cubeGroupingSets(expressions);
-      return { sets, expressions, complex: true };
+      return { element: { kind, sets }, complex: true };
     }
     if (this.consumeSymbol('(')) {
       const expressions = this.isSymbol(')') ? [] : [...this.parseExpressionList()];
       this.expectSymbol(')');
-      return { sets: [expressions], expressions, complex: true };
+      return { element: { kind: 'simple', sets: [expressions] }, complex: expressions.length === 0 };
     }
     const expression = this.parseExpression();
-    return { sets: [[expression]], expressions: [expression], complex: false };
+    return { element: { kind: 'simple', sets: [[expression]] }, complex: false };
+  }
+
+  private parseGroupingSet(): readonly Expression[] {
+    if (!this.consumeSymbol('(')) return [this.parseExpression()];
+    const expressions = this.isSymbol(')') ? [] : this.parseExpressionList();
+    this.expectSymbol(')');
+    return expressions;
   }
 
   private parseOrderBy(): NonNullable<SelectStatement['orderBy']> {
@@ -2279,7 +2292,7 @@ class Parser {
       if (this.consumeKeyword('AS')) {
         alias = this.expectIdentifier('Expected a column alias').value;
       } else if (this.current().kind === 'identifier' && !aliasTerminators.has(this.current().value.toUpperCase())) {
-        alias = this.advance().value;
+        alias = this.expectIdentifier('Expected a column alias').value;
       } else if (this.current().kind === 'quotedIdentifier') {
         alias = this.advance().value;
       }
@@ -2293,13 +2306,24 @@ class Parser {
     while (true) {
       if (this.consumeKeyword('PIVOT')) relation = this.parsePivotReference(relation);
       else if (this.consumeKeyword('MATCH_RECOGNIZE')) relation = this.parseMatchRecognizeReference(relation);
-      else return relation;
+      else break;
     }
+    if (!this.consumeKeyword('TABLESAMPLE')) return relation;
+    const method = this.consumeKeyword('BERNOULLI') ? 'BERNOULLI' : this.consumeKeyword('SYSTEM') ? 'SYSTEM' : undefined;
+    if (method === undefined) throw this.error('Expected BERNOULLI or SYSTEM after TABLESAMPLE');
+    this.expectSymbol('(');
+    const percentage = this.parseExpression();
+    this.expectSymbol(')');
+    return { kind: 'sample', input: relation, method, percentage };
   }
 
   private parseTableReferenceAtom(): FromRelation {
     if (this.consumeKeyword('TABLE')) return this.parseTableFunctionReference();
     if (this.consumeKeyword('JSON_TABLE')) return this.parseJsonTableReference();
+    if (this.isKeyword('NEAREST') && this.peekNext().kind === 'symbol' && this.peekNext().value === '(') {
+      this.advance();
+      return this.parseNearestReference();
+    }
     if (this.consumeKeyword('UNNEST')) {
       this.expectSymbol('(');
       const expressions = this.parseExpressionList();
@@ -2327,7 +2351,6 @@ class Parser {
     if (this.parenthesizedQueryStarts()) {
       const query = this.parseParenthesizedQuery();
       const alias = this.parseTableAlias();
-      if (alias === undefined && !lateral) throw this.error('A subquery in FROM requires an alias');
       const columnAliases = this.isSymbol('(') ? this.parseIdentifierList() : undefined;
       return {
         kind: 'subquery',
@@ -2367,6 +2390,33 @@ class Parser {
       parts,
       ...(version === undefined ? {} : { version }),
       ...(timestamp === undefined ? {} : { timestamp }),
+      ...(alias === undefined ? {} : { alias }),
+      ...(columnAliases === undefined ? {} : { columnAliases }),
+    };
+  }
+
+  private parseNearestReference(): NearestReference {
+    this.expectSymbol('(');
+    this.expectKeyword('FROM');
+    this.#nearestFromDepth++;
+    let input: FromRelation;
+    try {
+      input = this.parseFromRelation();
+    } finally {
+      this.#nearestFromDepth--;
+    }
+    const where = this.consumeKeyword('WHERE') ? this.parseExpression() : undefined;
+    this.expectKeyword('MATCH');
+    const match = this.parseExpression();
+    this.expectSymbol(')');
+    const alias = this.parseTableAlias();
+    const columnAliases = this.isSymbol('(') ? this.parseIdentifierList() : undefined;
+    if (columnAliases !== undefined && alias === undefined) {
+      throw this.error('NEAREST column aliases require a relation alias');
+    }
+    return {
+      kind: 'nearest', input, match,
+      ...(where === undefined ? {} : { where }),
       ...(alias === undefined ? {} : { alias }),
       ...(columnAliases === undefined ? {} : { columnAliases }),
     };
@@ -2437,7 +2487,8 @@ class Parser {
       this.expectSymbol('(');
       let relation: FromRelation | undefined;
       let query: QueryStatement | undefined;
-      if (this.isKeyword('SELECT') || this.isKeyword('VALUES') || this.isKeyword('WITH') || this.isSymbol('(')) {
+      if (this.isKeyword('SELECT') || this.isKeyword('VALUES') || this.isKeyword('WITH')
+        || this.isKeyword('TABLE') || this.isSymbol('(')) {
         query = this.parseQueryUntilClosingParenthesis();
       } else {
         relation = { kind: 'table', parts: this.parseQualifiedName() };
@@ -2698,7 +2749,7 @@ class Parser {
       this.expectSymbol(')');
       if (pivotColumns.length < 2) throw this.error('A tuple PIVOT key requires at least two columns');
     } else {
-      const column = this.parseExpression();
+      const column = this.parseExpression(4);
       if (column.kind !== 'column') throw this.error('PIVOT columns must be column references');
       pivotColumns.push(column);
     }
@@ -2709,18 +2760,18 @@ class Parser {
     do {
       const values: Expression[] = [];
       const valueSql: string[] = [];
-      if (this.consumeSymbol('(')) {
+      if (this.pivotValueTupleStarts() && this.consumeSymbol('(')) {
         do {
-          const start = this.current().position;
-          values.push(this.parseExpression());
-          valueSql.push(this.source.slice(start, this.current().position).trim());
+          const value = this.parsePivotValue();
+          values.push(value.expression);
+          valueSql.push(value.sql);
         } while (this.consumeSymbol(','));
         this.expectSymbol(')');
         if (values.length < 2) throw this.error('A tuple PIVOT value requires at least two expressions');
       } else {
-        const start = this.current().position;
-        values.push(this.parseExpression());
-        valueSql.push(this.source.slice(start, this.current().position).trim());
+        const value = this.parsePivotValue();
+        values.push(value.expression);
+        valueSql.push(value.sql);
       }
       const alias = this.parsePivotAlias();
       valueGroups.push({
@@ -2732,14 +2783,13 @@ class Parser {
     this.expectSymbol(')');
 
     let groupBy: readonly Expression[] | undefined;
-    let groupingSets: readonly (readonly Expression[])[] | undefined;
+    let groupingElements: readonly GroupingElement[] | undefined;
     let groupingSetsDistinct: boolean | undefined;
     if (this.consumeKeyword('GROUP')) {
       this.expectKeyword('BY');
-      if (this.isKeyword('AUTO')) throw this.error('GROUP BY AUTO is not allowed in PIVOT');
       const parsed = this.parseGroupingClause();
       groupBy = parsed.groupBy;
-      groupingSets = parsed.groupingSets;
+      groupingElements = parsed.groupingElements;
       groupingSetsDistinct = parsed.groupingSetsDistinct;
     }
     this.expectSymbol(')');
@@ -2756,11 +2806,37 @@ class Parser {
       aggregations,
       valueGroups,
       ...(groupBy === undefined ? {} : { groupBy }),
-      ...(groupingSets === undefined ? {} : { groupingSets }),
+      ...(groupingElements === undefined ? {} : { groupingElements }),
       ...(groupingSetsDistinct === undefined ? {} : { groupingSetsDistinct }),
       ...(alias === undefined ? {} : { alias }),
       ...(columnAliases === undefined ? {} : { columnAliases }),
     };
+  }
+
+  private parsePivotValue(): { expression: Expression; sql: string } {
+    const previousSources = this.pivotExpressionSources;
+    const sources = new WeakMap<Expression, string>();
+    this.pivotExpressionSources = sources;
+    try {
+      const expression = this.parseExpression();
+      return { expression, sql: formatPivotExpression(expression, sources) };
+    } finally {
+      this.pivotExpressionSources = previousSources;
+    }
+  }
+
+  private pivotValueTupleStarts(): boolean {
+    if (!this.isSymbol('(')) return false;
+    let depth = 0;
+    for (let index = this.#index; index < this.tokens.length; index++) {
+      const token = this.tokens[index]!;
+      if (token.kind !== 'symbol') continue;
+      if (token.value === '(' || token.value === '[') depth++;
+      else if (token.value === ')' || token.value === ']') {
+        if (--depth === 0) return false;
+      } else if (token.value === ',' && depth === 1) return true;
+    }
+    return false;
   }
 
   private parseJsonTableReference(): JsonTableReference {
@@ -2879,7 +2955,7 @@ class Parser {
       }
 
       const nameToken = this.expectIdentifier('Expected a JSON_TABLE column name');
-      const name = nameToken.value;
+      const name = nameToken.kind === 'identifier' ? nameToken.value.toUpperCase() : nameToken.value;
       if (this.consumeKeyword('FOR')) {
         this.expectKeyword('ORDINALITY');
         columns.push({ kind: 'ordinality', name });
@@ -3024,8 +3100,10 @@ class Parser {
 
   private parseTableAlias(): string | undefined {
     if (this.consumeKeyword('AS')) return this.expectIdentifier('Expected a table alias').value;
-    if (this.current().kind === 'identifier' && !aliasTerminators.has(this.current().value.toUpperCase())) {
-      return this.advance().value;
+    if (this.current().kind === 'identifier' && !aliasTerminators.has(this.current().value.toUpperCase())
+      && !(this.#nearestFromDepth > 0 && this.isKeyword('MATCH'))
+      && !(this.isKeyword('TABLESAMPLE') && ['BERNOULLI', 'SYSTEM'].includes(this.peekNext().value.toUpperCase()))) {
+      return this.expectIdentifier('Expected a table alias').value;
     }
     if (this.current().kind === 'quotedIdentifier') return this.advance().value;
     return undefined;
@@ -3042,7 +3120,7 @@ class Parser {
 
   private parseCanonicalPivotIdentifier(): string {
     const token = this.expectIdentifier('Expected a PIVOT alias');
-    return token.kind === 'identifier' ? token.value.toLowerCase() : token.value;
+    return token.kind === 'identifier' ? token.value.toUpperCase() : token.value;
   }
 
   private parseFromRelation(): FromRelation {
@@ -3150,13 +3228,16 @@ class Parser {
   }
 
   private parseExpression(minPrecedence = 0): Expression {
+    const start = this.current().position;
     this.#expressionDepth++;
     if (this.#expressionDepth > 32) {
       this.#expressionDepth--;
       throw this.error('SQL expression exceeds the nesting limit of 32');
     }
     try {
-      return this.parseExpressionCore(minPrecedence);
+      const expression = this.parseExpressionCore(minPrecedence);
+      this.recordPivotExpression(expression, start);
+      return expression;
     } finally {
       this.#expressionDepth--;
     }
@@ -3326,7 +3407,20 @@ class Parser {
     }
   }
 
+  private recordPivotExpression(expression: Expression, start: number): void {
+    if (this.pivotExpressionSources !== undefined && !this.pivotExpressionSources.has(expression)) {
+      this.pivotExpressionSources.set(expression, this.source.slice(start, this.current().position).trim());
+    }
+  }
+
   private parsePrefix(): Expression {
+    const start = this.current().position;
+    const expression = this.parsePrefixCore();
+    this.recordPivotExpression(expression, start);
+    return expression;
+  }
+
+  private parsePrefixCore(): Expression {
     if (this.consumeKeyword('NOT')) return { kind: 'unary', operator: 'NOT', expression: this.parseExpression(3) };
     if (this.consumeSymbol('+')) return { kind: 'unary', operator: '+', expression: this.parseExpression(6) };
     if (this.isSymbol('-') && this.peekNext().kind === 'number' && /^\d+$/.test(this.peekNext().value)) {
@@ -3336,7 +3430,7 @@ class Parser {
       if (value < -(1n << 63n) || value > (1n << 63n) - 1n) {
         throw new SqlParseError('Integer literal is outside the BIGINT range', minus.position);
       }
-      return { kind: 'literal', value };
+      return { kind: 'literal', value, type: value >= -2_147_483_648n ? 'integer' : 'bigint' };
     }
     if (this.consumeSymbol('-')) return { kind: 'unary', operator: '-', expression: this.parseExpression(6) };
     if (this.isSymbol('(') && this.parenthesizedQueryStarts()) {
@@ -3370,7 +3464,7 @@ class Parser {
       if (/^\d+$/.test(token.value)) {
         const integer = BigInt(token.value);
         if (integer > (1n << 63n) - 1n) throw new SqlParseError('Integer literal is outside the BIGINT range', token.position);
-        return { kind: 'literal', value: integer };
+        return { kind: 'literal', value: integer, type: integer <= 2_147_483_647n ? 'integer' : 'bigint' };
       }
       if (token.value.includes('.') && !/[eE]/.test(token.value)) {
         try {
@@ -3380,14 +3474,14 @@ class Parser {
         }
       }
       const number = Number(token.value);
-      if (!Number.isFinite(number)) throw new SqlParseError('Numeric literal is outside the supported range', token.position);
       return { kind: 'literal', value: number, type: 'double' };
     }
     if (token.kind === 'string') {
       this.advance();
-      return { kind: 'literal', value: token.value };
+      return { kind: 'literal', value: token.value, type: varcharType(codePointLength(token.value)) };
     }
     if (token.kind === 'identifier') {
+      if (this.isKeyword('AUTO')) throw this.error('Expected an expression');
       if (this.consumeKeyword('EXISTS')) {
         if (!this.isSymbol('(')) throw this.error('EXISTS requires a subquery in parentheses');
         return { kind: 'existsSubquery', query: this.parseParenthesizedQuery() };
@@ -3426,7 +3520,17 @@ class Parser {
           kind: 'call',
           name: 'cast',
           arguments: [{ kind: 'literal', value: literal.value }],
-          castType: upperName === 'CHAR' ? charType(length) : varcharType(length),
+          castType: upperName === 'CHAR' ? charType(length) : 'varchar',
+        };
+      }
+      if (['TINYINT', 'SMALLINT', 'INTEGER', 'BIGINT', 'REAL', 'DOUBLE', 'BOOLEAN'].includes(upperName)
+        && this.current().kind === 'string') {
+        const literal = this.advance();
+        return {
+          kind: 'call',
+          name: 'cast',
+          arguments: [{ kind: 'literal', value: literal.value }],
+          castType: upperName.toLowerCase() as TrinoType,
         };
       }
       if (upperName === 'INTERVAL') {
@@ -3460,13 +3564,13 @@ class Parser {
             ),
           };
         } catch (error) {
-          throw new SqlParseError(error instanceof Error ? error.message : String(error), literal.position);
+          throw new TrinoSqlError('INVALID_LITERAL', error instanceof Error ? error.message : String(error));
         }
       }
       if (name.toUpperCase() === 'DECIMAL' && this.current().kind === 'string') {
         const literal = this.advance();
         try {
-          return { kind: 'literal', value: decimalFromString(literal.value) };
+          return { kind: 'literal', value: decimalFromNumericLiteral(literal.value) };
         } catch (error) {
           throw new SqlParseError(error instanceof Error ? error.message : String(error), literal.position);
         }
@@ -3511,29 +3615,35 @@ class Parser {
         };
       }
       const parts = [name];
+      let quoted = false;
       while (this.consumeSymbol('.')) {
         if (this.consumeSymbol('*')) return { kind: 'star', qualifier: parts.join('.') };
-        parts.push(this.expectIdentifier('Expected a column name after .').value);
+        const part = this.expectIdentifier('Expected a column name after .');
+        parts.push(part.value);
+        quoted = part.kind === 'quotedIdentifier';
       }
-      if (this.consumeSymbol('(')) return this.parseFunctionCall(parts.join('.'));
-      return { kind: 'column', parts };
+      if (this.consumeSymbol('(')) return this.parseFunctionCall(parts.join('.'), quoted && parts.length === 1);
+      return { kind: 'column', parts, ...(quoted ? { quoted: true } : {}) };
     }
     if (token.kind === 'quotedIdentifier') {
       const name = this.advance().value;
       const parts = [name];
+      let quoted = true;
       while (this.consumeSymbol('.')) {
         if (this.consumeSymbol('*')) return { kind: 'star', qualifier: parts.join('.') };
-        parts.push(this.expectIdentifier('Expected a column name after .').value);
+        const part = this.expectIdentifier('Expected a column name after .');
+        parts.push(part.value);
+        quoted = part.kind === 'quotedIdentifier';
       }
-      if (this.consumeSymbol('(')) return this.parseFunctionCall(parts.join('.'));
-      return { kind: 'column', parts };
+      if (this.consumeSymbol('(')) return this.parseFunctionCall(parts.join('.'), quoted && parts.length === 1);
+      return { kind: 'column', parts, ...(quoted ? { quoted: true } : {}) };
     }
     if (this.consumeSymbol('*')) return { kind: 'star' };
     throw this.error(`Expected an expression, found ${token.value || 'end of input'}`);
   }
 
-  private parseFunctionCall(name: string): Expression {
-    const expression = this.parseCall(name);
+  private parseFunctionCall(name: string, quoted = false): Expression {
+    const expression = this.parseCall(name, quoted);
     if (expression.kind !== 'call') return expression;
     const inlineFunctions = this.inlineFunctionScope.get(name.toLowerCase());
     return inlineFunctions === undefined ? expression : { ...expression, inlineFunctions };
@@ -3637,6 +3747,15 @@ class Parser {
       if (scale < 0 || scale > precision) throw new SqlParseError('Decimal scale must be between 0 and precision', token.position);
       return decimalType(precision, scale);
     }
+    if (name === 'QDIGEST') {
+      this.expectSymbol('(');
+      const valueType = this.parseCastType();
+      this.expectSymbol(')');
+      if (valueType !== 'bigint' && valueType !== 'real' && valueType !== 'double') {
+        throw new SqlParseError('Unsupported QDigest value type', token.position);
+      }
+      return `qdigest(${valueType})`;
+    }
     switch (name) {
       case 'TINYINT': return 'tinyint';
       case 'SMALLINT': return 'smallint';
@@ -3651,6 +3770,16 @@ class Parser {
       case 'JSON': return 'json';
       case 'UUID': return 'uuid';
       case 'VARBINARY': return 'varbinary';
+      case 'HYPERLOGLOG': return 'hyperloglog';
+      case 'P4HYPERLOGLOG': return 'p4hyperloglog';
+      case 'TDIGEST': return 'tdigest';
+      case 'SETDIGEST': return 'setdigest';
+      case 'GEOMETRY': return 'geometry';
+      case 'SPHERICALGEOGRAPHY': return 'sphericalgeography';
+      case 'BINGTILE': return 'bingtile';
+      case 'KDBTREE': return 'kdbtree';
+      case 'COLOR': return 'color';
+      case 'VARIANT': return 'variant';
       default: throw new SqlParseError(`CAST to ${token.value} is not supported`, token.position);
     }
   }
@@ -3728,7 +3857,7 @@ class Parser {
     return { type: this.parseCastType() };
   }
 
-  private parseCall(name: string): Expression {
+  private parseCall(name: string, quoted = false): Expression {
     if (name.toUpperCase() === 'EXTRACT') {
       const fieldToken = this.expectIdentifier('Expected an extraction field after EXTRACT(');
       this.expectKeyword('FROM');
@@ -3748,8 +3877,49 @@ class Parser {
     let distinct = false;
     let aggregateOrderBy: ReturnType<Parser['parseOrderBy']> | undefined;
     let aggregateFilter: Expression | undefined;
+    let listaggOptions: ListaggOptions | undefined;
     const upperName = name.toUpperCase();
-    if (upperName === 'SUBSTRING' || upperName === 'SUBSTR') {
+    if (upperName === 'NORMALIZE' && !quoted) {
+      args.push(this.parseExpression());
+      let form = 'NFC';
+      if (this.consumeSymbol(',')) {
+        const token = this.current();
+        if (token.kind !== 'identifier' || !['NFC', 'NFD', 'NFKC', 'NFKD'].includes(token.value.toUpperCase())) {
+          throw this.error('Expected a Unicode normalization form');
+        }
+        form = this.advance().value;
+      }
+      args.push({ kind: 'literal', value: form });
+      this.expectSymbol(')');
+    } else if (upperName === 'LISTAGG') {
+      distinct = this.consumeKeyword('DISTINCT');
+      if (!distinct) this.consumeKeyword('ALL');
+      args.push(this.parseExpression());
+      const separator = this.consumeSymbol(',') ? this.expectString('Expected a separator string').value : '';
+      let overflowError = true;
+      let filler = '...';
+      let withCount = false;
+      if (this.consumeKeyword('ON')) {
+        this.expectKeyword('OVERFLOW');
+        if (!this.consumeKeyword('ERROR')) {
+          this.expectKeyword('TRUNCATE');
+          overflowError = false;
+          if (this.current().kind === 'string') filler = this.advance().value;
+          if (this.consumeKeyword('WITH')) withCount = true;
+          else this.expectKeyword('WITHOUT');
+          this.expectKeyword('COUNT');
+        }
+      }
+      listaggOptions = { separator, overflowError, filler, withCount };
+      this.expectSymbol(')');
+      this.expectKeyword('WITHIN');
+      this.expectKeyword('GROUP');
+      this.expectSymbol('(');
+      this.expectKeyword('ORDER');
+      this.expectKeyword('BY');
+      aggregateOrderBy = this.parseOrderBy();
+      this.expectSymbol(')');
+    } else if (upperName === 'SUBSTRING' || upperName === 'SUBSTR') {
       if (!this.consumeSymbol(')')) {
         args.push(this.parseExpression());
         if (this.consumeKeyword('FROM')) {
@@ -3786,6 +3956,8 @@ class Parser {
       }
     } else if (!this.consumeSymbol(')')) {
       distinct = this.consumeKeyword('DISTINCT');
+      const all = !distinct && this.consumeKeyword('ALL');
+      if ((distinct || all) && this.isSymbol('*')) throw this.error('Expected an expression');
       do args.push(this.parseExpression()); while (this.consumeSymbol(','));
       if (this.consumeKeyword('ORDER')) {
         this.expectKeyword('BY');
@@ -3821,6 +3993,7 @@ class Parser {
       arguments: args,
       ...(distinct ? { distinct: true } : {}),
       ...(aggregateOrderBy === undefined ? {} : { aggregateOrderBy }),
+      ...(listaggOptions === undefined ? {} : { listaggOptions }),
       ...(aggregateFilter === undefined ? {} : { aggregateFilter }),
       ...(nullTreatment === undefined ? {} : { nullTreatment }),
       ...(over === undefined ? {} : { over }),
@@ -4095,7 +4268,7 @@ class Parser {
 
   private expectIdentifier(message: string): Token {
     const token = this.current();
-    if (token.kind !== 'identifier' && token.kind !== 'quotedIdentifier') throw this.error(message);
+    if ((token.kind !== 'identifier' && token.kind !== 'quotedIdentifier') || this.isKeyword('AUTO')) throw this.error(message);
     return this.advance();
   }
 
@@ -4127,7 +4300,7 @@ class Parser {
   private parenthesizedQueryStarts(): boolean {
     if (!this.isSymbol('(')) return false;
     const next = this.tokens[this.#index + 1];
-    return next?.kind === 'identifier' && ['SELECT', 'WITH', 'VALUES'].includes(next.value.toUpperCase());
+    return next?.kind === 'identifier' && ['SELECT', 'WITH', 'VALUES', 'TABLE'].includes(next.value.toUpperCase());
   }
 
   private expectSymbol(symbol: string): void {
@@ -4189,20 +4362,6 @@ function tokenEndPosition(source: string, token: Token): number {
 function hasTopLevelFunctionReturn(statement: InlineFunctionStatement): boolean {
   if (statement.kind === 'return') return true;
   return statement.kind === 'block' && statement.statements.at(-1)?.kind === 'return';
-}
-
-function cubeGroupingSets(expressions: readonly Expression[]): readonly (readonly Expression[])[] {
-  const sets: Expression[][] = [];
-  const visit = (index: number, included: readonly Expression[]): void => {
-    if (index === expressions.length) {
-      sets.push([...included]);
-      return;
-    }
-    visit(index + 1, [...included, expressions[index]!]);
-    visit(index + 1, included);
-  };
-  visit(0, []);
-  return sets;
 }
 
 function isSqlComparisonOperator(operator: string): operator is QuantifiedComparisonExpression['operator'] {

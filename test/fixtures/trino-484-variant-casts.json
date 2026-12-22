@@ -1,0 +1,4669 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "1.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0 AS tinyint) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          -1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          -1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          -1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          -1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          -1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          -1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "-1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "-1.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-1 AS smallint) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2147483647
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2147483647
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          2147483600.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2147483647.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "2147483647.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2147483647"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9223372036854775807
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          9.223372e+18
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          9.223372036854776e+18
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775807.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775807"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.50"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "1.500000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.5' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          -1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          -1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "-1.50"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "-1.500000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-1.5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-1.5' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1e-08
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1e-08
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.000000010000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1E-8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '0.00000001' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.2345679e+19
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.2345678901234567e+19
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "12345678901234567890.120000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12345678901234567890.12"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.12' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.10000000149011612
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.100000001490116120"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.0000000149011612E-1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(0.1 AS real) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.100000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E-1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(0.1e0 AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS double) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS smallint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          " true "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(' true ' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "0.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "0.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('0' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.50"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "1.500000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1.5' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1000.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1000.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1000.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          "1000.000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1e3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('1e3' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 UTC' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS time(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('12:34:56.123456' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS uuid) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "uuid"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 00:00:00.000000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS time(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS time(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "23:59:59.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.123456' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.123456000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS time(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS varchar) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS varbinary) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "AP8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS smallint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "smallint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS decimal(10,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(10, 2)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS decimal(38,18)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(38, 18)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS uuid) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "uuid"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS varbinary) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS time(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS timestamp(9) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS varchar) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS tinyint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS smallint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS bigint) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS real) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS double) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS decimal(10,2)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS decimal(38,18)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS varchar) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS varchar(3)) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS timestamp(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS timestamp(9) with time zone) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

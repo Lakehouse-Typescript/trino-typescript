@@ -1,0 +1,1778 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "WITH SESSION max_hash_partition_count=1 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=1 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=1 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=1 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=1 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.5,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.5,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":2.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":2.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.5,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":0.5,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.5,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":3.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":3.5,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.5,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":2.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":2.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.5,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":2.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-12.0,\"ymin\":2.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":6.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":6.5,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=10 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":0.5,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.5,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":3.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":3.5,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=10 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.5,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":2.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":2.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=10 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=10 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.5,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=10 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":2.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-12.0,\"ymin\":2.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":6.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":6.5,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=100 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3),(4,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":0.5,\"ymax\":1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.5,\"ymin\":0.0,\"xmax\":2.5,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":2.5,\"ymax\":4.000000000000001},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":2.5,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":3.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":3.5,\"xmax\":4.000000000000001,\"ymax\":4.000000000000001},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=100 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (0,0),(0,1),(0,2),(0,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.5,\"xmax\":4.9E-324,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":1.5,\"xmax\":4.9E-324,\"ymax\":2.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":2.5,\"xmax\":4.9E-324,\"ymax\":3.0000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=100 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,1),(1,1),(1,1),(1,1),(1,1)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":1.0,\"xmax\":1.0000000000000002,\"ymax\":1.0000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=100 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,0),(3,0),(3,1),(3,2),(3,2)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":0.5,\"xmax\":3.0000000000000004,\"ymax\":1.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":1.5,\"xmax\":3.0000000000000004,\"ymax\":2.0000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=100 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-12,4),(5,-7),(9,2),(0,0),(8,11)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":-12.0,\"ymin\":-7.0,\"xmax\":2.5,\"ymax\":2.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-12.0,\"ymin\":2.0,\"xmax\":2.5,\"ymax\":11.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":-7.0,\"xmax\":6.5,\"ymax\":11.000000000000002},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"left\":{\"extent\":{\"xmin\":6.5,\"ymin\":-7.0,\"xmax\":9.000000000000002,\"ymax\":6.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":6.5,\"ymin\":6.5,\"xmax\":9.000000000000002,\"ymax\":11.000000000000002},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-2,-14),(-13,16),(-1,18),(-1,12),(-9,-10),(16,19),(-18,-7),(12,12),(17,-11),(-9,0),(-20,12)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-14.0,\"xmax\":17.000000000000004,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-14.0,\"xmax\":-1.5,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-14.0,\"xmax\":-1.5,\"ymax\":-3.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-3.5,\"xmax\":-1.5,\"ymax\":19.000000000000004},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-14.0,\"xmax\":17.000000000000004,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-14.0,\"xmax\":17.000000000000004,\"ymax\":15.0},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":15.0,\"xmax\":17.000000000000004,\"ymax\":19.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,-1),(10,1),(15,1),(-7,-15),(-13,-2),(-4,15),(12,15),(19,-5),(-5,-1),(-19,16),(-13,-14)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-15.0,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-15.0,\"xmax\":-1.5,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-15.0,\"xmax\":-1.5,\"ymax\":-1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-1.5,\"xmax\":-1.5,\"ymax\":16.000000000000004},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-15.0,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-15.0,\"xmax\":19.000000000000004,\"ymax\":8.0},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":8.0,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-5,16),(-10,-13),(-11,-18),(11,-10),(14,7),(-18,-5),(4,-1),(-19,-13),(17,6),(-14,12),(19,-12),(2,15)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-18.0,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-18.0,\"xmax\":-1.5,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-18.0,\"xmax\":-1.5,\"ymax\":-9.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-9.0,\"xmax\":-1.5,\"ymax\":16.000000000000004},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-18.0,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"left\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-18.0,\"xmax\":19.000000000000004,\"ymax\":2.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":2.5,\"xmax\":19.000000000000004,\"ymax\":16.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (17,0),(-14,-3),(-2,14),(-5,20),(-13,-18),(-18,0),(6,2),(-20,4)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-18.0,\"xmax\":17.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-18.0,\"xmax\":17.000000000000004,\"ymax\":1.0},\"left\":{\"extent\":{\"xmin\":-20.0,\"ymin\":-18.0,\"xmax\":-13.5,\"ymax\":1.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-13.5,\"ymin\":-18.0,\"xmax\":17.000000000000004,\"ymax\":1.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-20.0,\"ymin\":1.0,\"xmax\":17.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-20.0,\"ymin\":1.0,\"xmax\":-3.5,\"ymax\":20.000000000000004},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-3.5,\"ymin\":1.0,\"xmax\":17.000000000000004,\"ymax\":20.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-17,11),(5,-18),(17,-13),(-11,-16),(-2,-8),(-11,-20),(-4,-20),(2,18),(-4,10),(20,-13)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-17.0,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":18.000000000000004},\"left\":{\"extent\":{\"xmin\":-17.0,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":-10.5},\"left\":{\"extent\":{\"xmin\":-17.0,\"ymin\":-20.0,\"xmax\":0.5,\"ymax\":-10.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":0.5,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":-10.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-17.0,\"ymin\":-10.5,\"xmax\":20.000000000000004,\"ymax\":18.000000000000004},\"leafId\":2}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-8,-9),(-15,17),(17,11),(-1,2),(-15,15),(-14,19),(14,0),(4,8),(-1,18),(18,-9),(0,-11),(12,-10),(-2,-5),(3,20),(-19,-9),(-16,9),(3,-5),(2,20)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-11.0,\"xmax\":18.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-11.0,\"xmax\":-0.5,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-11.0,\"xmax\":-0.5,\"ymax\":12.0},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-11.0,\"xmax\":-0.5,\"ymax\":-1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-1.5,\"xmax\":-0.5,\"ymax\":12.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":12.0,\"xmax\":-0.5,\"ymax\":20.000000000000004},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":-0.5,\"ymin\":-11.0,\"xmax\":18.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-0.5,\"ymin\":-11.0,\"xmax\":18.000000000000004,\"ymax\":4.0},\"left\":{\"extent\":{\"xmin\":-0.5,\"ymin\":-11.0,\"xmax\":13.0,\"ymax\":4.0},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":13.0,\"ymin\":-11.0,\"xmax\":18.000000000000004,\"ymax\":4.0},\"leafId\":4}},\"right\":{\"extent\":{\"xmin\":-0.5,\"ymin\":4.0,\"xmax\":18.000000000000004,\"ymax\":20.000000000000004},\"leafId\":5}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (10,5),(19,4),(16,-19),(5,5),(-14,-6),(-5,9),(5,6)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-14.0,\"ymin\":-19.0,\"xmax\":19.000000000000004,\"ymax\":9.000000000000002},\"left\":{\"extent\":{\"xmin\":-14.0,\"ymin\":-19.0,\"xmax\":7.5,\"ymax\":9.000000000000002},\"left\":{\"extent\":{\"xmin\":-14.0,\"ymin\":-19.0,\"xmax\":7.5,\"ymax\":5.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-14.0,\"ymin\":5.5,\"xmax\":7.5,\"ymax\":9.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":7.5,\"ymin\":-19.0,\"xmax\":19.000000000000004,\"ymax\":9.000000000000002},\"left\":{\"extent\":{\"xmin\":7.5,\"ymin\":-19.0,\"xmax\":19.000000000000004,\"ymax\":4.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":7.5,\"ymin\":4.5,\"xmax\":19.000000000000004,\"ymax\":9.000000000000002},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=7 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-11,-4),(1,6),(6,-16),(-13,2),(-15,-17),(1,20)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-17.0,\"xmax\":6.000000000000001,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-17.0,\"xmax\":6.000000000000001,\"ymax\":-1.0},\"left\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-17.0,\"xmax\":-2.5,\"ymax\":-1.0},\"left\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-17.0,\"xmax\":-2.5,\"ymax\":-10.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-10.5,\"xmax\":-2.5,\"ymax\":-1.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-2.5,\"ymin\":-17.0,\"xmax\":6.000000000000001,\"ymax\":-1.0},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-1.0,\"xmax\":6.000000000000001,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-1.0,\"xmax\":6.000000000000001,\"ymax\":13.0},\"left\":{\"extent\":{\"xmin\":-15.0,\"ymin\":-1.0,\"xmax\":-6.0,\"ymax\":13.0},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":-6.0,\"ymin\":-1.0,\"xmax\":6.000000000000001,\"ymax\":13.0},\"leafId\":4}},\"right\":{\"extent\":{\"xmin\":-15.0,\"ymin\":13.0,\"xmax\":6.000000000000001,\"ymax\":20.000000000000004},\"leafId\":5}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (14,6),(5,-2),(-19,-5),(-19,0),(6,-20),(-2,-7),(14,-18),(-2,20),(-4,-16),(13,-7),(-10,-13),(5,5),(-4,7),(-17,-15)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":14.000000000000002,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":14.000000000000002,\"ymax\":-6.0},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":2.0,\"ymax\":-6.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":2.0,\"ymin\":-20.0,\"xmax\":14.000000000000002,\"ymax\":-6.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-6.0,\"xmax\":14.000000000000002,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-6.0,\"xmax\":1.5,\"ymax\":20.000000000000004},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":1.5,\"ymin\":-6.0,\"xmax\":14.000000000000002,\"ymax\":20.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-17,14),(-2,-10),(5,0),(18,-19),(8,-5),(-7,-2),(-2,-1),(-19,9),(17,-14)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":1.5,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":1.5,\"ymax\":4.0},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":1.5,\"ymax\":-1.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-1.5,\"xmax\":1.5,\"ymax\":4.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":4.0,\"xmax\":1.5,\"ymax\":14.000000000000002},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":1.5,\"ymin\":-19.0,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":1.5,\"ymin\":-19.0,\"xmax\":18.000000000000004,\"ymax\":-9.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":1.5,\"ymin\":-9.5,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (6,15),(5,9),(6,-15),(1,13),(18,-20),(-19,11),(20,-15),(-9,-5),(8,19),(-19,3),(15,-16),(-7,-17),(1,7),(19,-6),(-12,-13),(-9,8),(-3,-10)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":3.0,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":3.0,\"ymax\":5.0},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-20.0,\"xmax\":3.0,\"ymax\":-7.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-7.5,\"xmax\":3.0,\"ymax\":5.0},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":5.0,\"xmax\":3.0,\"ymax\":19.000000000000004},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":3.0,\"ymin\":-20.0,\"xmax\":20.000000000000004,\"ymax\":-10.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":3.0,\"ymin\":-10.5,\"xmax\":20.000000000000004,\"ymax\":19.000000000000004},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=5 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,8),(-1,-19),(1,17),(-5,8),(-16,-7),(7,7),(-19,11),(-6,18),(-19,6),(4,8),(-1,-14),(20,5),(-13,20),(14,-2),(-18,14),(1,0)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":20.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":0.0,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":0.0,\"ymax\":9.5},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-19.0,\"xmax\":0.0,\"ymax\":-0.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-0.5,\"xmax\":0.0,\"ymax\":9.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":9.5,\"xmax\":0.0,\"ymax\":20.000000000000004},\"leafId\":2}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":-19.0,\"xmax\":20.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":-19.0,\"xmax\":20.000000000000004,\"ymax\":7.5},\"leafId\":3},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":7.5,\"xmax\":20.000000000000004,\"ymax\":20.000000000000004},\"leafId\":4}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=4 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (-18,-13),(14,-20),(-1,12),(-13,-13),(18,14),(-13,-19),(16,-1),(-6,-19)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-18.0,\"ymin\":-20.0,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":-18.0,\"ymin\":-20.0,\"xmax\":-3.5,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":-18.0,\"ymin\":-20.0,\"xmax\":-3.5,\"ymax\":-16.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-18.0,\"ymin\":-16.0,\"xmax\":-3.5,\"ymax\":14.000000000000002},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-3.5,\"ymin\":-20.0,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"left\":{\"extent\":{\"xmin\":-3.5,\"ymin\":-20.0,\"xmax\":18.000000000000004,\"ymax\":5.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-3.5,\"ymin\":5.5,\"xmax\":18.000000000000004,\"ymax\":14.000000000000002},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=7 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (14,15),(-10,19),(1,0),(11,-7),(-19,-4),(-1,1),(12,17),(-19,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-7.0,\"xmax\":14.000000000000002,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-7.0,\"xmax\":0.0,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-7.0,\"xmax\":0.0,\"ymax\":2.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-19.0,\"ymin\":2.0,\"xmax\":0.0,\"ymax\":19.000000000000004},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":-7.0,\"xmax\":14.000000000000002,\"ymax\":19.000000000000004},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":-7.0,\"xmax\":14.000000000000002,\"ymax\":7.5},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":0.0,\"ymin\":7.5,\"xmax\":14.000000000000002,\"ymax\":19.000000000000004},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (3,12),(-14,0),(-6,17)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-14.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":17.000000000000004},\"left\":{\"extent\":{\"xmin\":-14.0,\"ymin\":0.0,\"xmax\":3.0000000000000004,\"ymax\":14.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-14.0,\"ymin\":14.5,\"xmax\":3.0000000000000004,\"ymax\":17.000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=7 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (4,-20),(-16,-2),(-11,10),(-7,-5)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-16.0,\"ymin\":-20.0,\"xmax\":4.000000000000001,\"ymax\":10.000000000000002},\"left\":{\"extent\":{\"xmin\":-16.0,\"ymin\":-20.0,\"xmax\":4.000000000000001,\"ymax\":-3.5},\"left\":{\"extent\":{\"xmin\":-16.0,\"ymin\":-20.0,\"xmax\":-1.5,\"ymax\":-3.5},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-1.5,\"ymin\":-20.0,\"xmax\":4.000000000000001,\"ymax\":-3.5},\"leafId\":1}},\"right\":{\"extent\":{\"xmin\":-16.0,\"ymin\":-3.5,\"xmax\":4.000000000000001,\"ymax\":10.000000000000002},\"left\":{\"extent\":{\"xmin\":-16.0,\"ymin\":-3.5,\"xmax\":-13.5,\"ymax\":10.000000000000002},\"leafId\":2},\"right\":{\"extent\":{\"xmin\":-13.5,\"ymin\":-3.5,\"xmax\":4.000000000000001,\"ymax\":10.000000000000002},\"leafId\":3}}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (20,20),(12,-8),(-9,-18),(-2,-16)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-9.0,\"ymin\":-18.0,\"xmax\":20.000000000000004,\"ymax\":20.000000000000004},\"left\":{\"extent\":{\"xmin\":-9.0,\"ymin\":-18.0,\"xmax\":20.000000000000004,\"ymax\":-12.0},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-9.0,\"ymin\":-12.0,\"xmax\":20.000000000000004,\"ymax\":20.000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=3 SELECT spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (17,8),(-19,-16),(-1,18),(-4,-6)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-16.0,\"xmax\":17.000000000000004,\"ymax\":18.000000000000004},\"left\":{\"extent\":{\"xmin\":-19.0,\"ymin\":-16.0,\"xmax\":-2.5,\"ymax\":18.000000000000004},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":-2.5,\"ymin\":-16.0,\"xmax\":17.000000000000004,\"ymax\":18.000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('POINT EMPTY')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('POINT (0 0)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.9E-324,\"ymax\":4.9E-324},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('LINESTRING (-3 1, 4 9)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":-3.0,\"ymin\":1.0,\"xmax\":4.000000000000001,\"ymax\":9.000000000000002},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('POLYGON ((0 0, 4 0, 4 2, 0 0))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":4.000000000000001,\"ymax\":2.0000000000000004},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('GEOMETRYCOLLECTION EMPTY')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_GeometryFromText('MULTIPOINT ((0 0), (3 5), (8 1))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":8.000000000000002,\"ymax\":5.000000000000001},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitioning(CAST(NULL AS Geometry)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2, min_hash_partition_count=1 SELECT g, spatial_partitioning(ST_Point(x,y)) AS v FROM (VALUES (1,0,0),(1,2,3),(1,8,4),(2,5,0),(2,9,2)) t(g,x,y) GROUP BY g ORDER BY g",
+      "columns": [
+        {
+          "name": "g",
+          "type": "integer"
+        },
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "{\"root\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":8.000000000000002,\"ymax\":4.000000000000001},\"left\":{\"extent\":{\"xmin\":0.0,\"ymin\":0.0,\"xmax\":5.0,\"ymax\":4.000000000000001},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":5.0,\"ymin\":0.0,\"xmax\":8.000000000000002,\"ymax\":4.000000000000001},\"leafId\":1}}}"
+        ],
+        [
+          2,
+          "{\"root\":{\"extent\":{\"xmin\":5.0,\"ymin\":0.0,\"xmax\":9.000000000000002,\"ymax\":2.0000000000000004},\"left\":{\"extent\":{\"xmin\":5.0,\"ymin\":0.0,\"xmax\":7.0,\"ymax\":2.0000000000000004},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":7.0,\"ymin\":0.0,\"xmax\":9.000000000000002,\"ymax\":2.0000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2 SELECT spatial_partitioning(ST_Point(x,y)) FILTER (WHERE x > 1) AS v FROM (VALUES (0,0),(1,1),(2,2),(3,3)) t(x,y)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":2.0,\"ymin\":2.0,\"xmax\":3.0000000000000004,\"ymax\":3.0000000000000004},\"left\":{\"extent\":{\"xmin\":2.0,\"ymin\":2.0,\"xmax\":2.5,\"ymax\":3.0000000000000004},\"leafId\":0},\"right\":{\"extent\":{\"xmin\":2.5,\"ymin\":2.0,\"xmax\":3.0000000000000004,\"ymax\":3.0000000000000004},\"leafId\":1}}}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (0 0)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (0 0)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (0 0)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (0 0)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (5 5)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (5 5)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (5 5)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (5 5)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (9 9)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (9 9)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (9 9)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (9 9)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (10 5)')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (10 5)'),0e0) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (10 5)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (10 5)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (11 5)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (11 5)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (11 5)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (11 5)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (-1 0)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (-1 0)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (-1 0)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT (-1 0)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (4 1, 6 1)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (4 1, 6 1)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (4 1, 6 1)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (4 1, 6 1)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (5 2, 5 8)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (5 2, 5 8)'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (5 2, 5 8)'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('LINESTRING (5 2, 5 8)'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POLYGON ((2 2, 8 2, 8 8, 2 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POLYGON ((2 2, 8 2, 8 8, 2 2))'),0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POLYGON ((2 2, 8 2, 8 8, 2 2))'),1e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POLYGON ((2 2, 8 2, 8 8, 2 2))'),5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            7,
+            9
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),-1e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),DOUBLE 'NaN') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),infinity()) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree),ST_GeometryFromText('POINT EMPTY'),-infinity()) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('null' AS KdbTree) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "KdbTree"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('{}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":null}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{}}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":2,\"ymax\":2},\"leafId\":0}}' AS KdbTree) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "KdbTree"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "root": {
+              "extent": {
+                "xmin": 0.0,
+                "ymin": 0.0,
+                "xmax": 2.0,
+                "ymax": 2.0
+              },
+              "leafId": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{},\"leafId\":0}}' AS KdbTree) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "KdbTree"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "root": {
+              "extent": {
+                "xmin": 0.0,
+                "ymin": 0.0,
+                "xmax": 0.0,
+                "ymax": 0.0
+              },
+              "leafId": 0
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{\"xmin\":3,\"ymin\":0,\"xmax\":2,\"ymax\":2},\"leafId\":0}}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":2,\"ymax\":2},\"leafId\":-1}}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":2,\"ymax\":2},\"leafId\":0,\"left\":{}}}' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('{\"root\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"left\":{\"extent\":{\"xmin\":0,\"ymin\":0,\"xmax\":5,\"ymax\":10},\"leafId\":7},\"right\":{\"extent\":{\"xmin\":5,\"ymin\":0,\"xmax\":10,\"ymax\":10},\"leafId\":9}}}' AS KdbTree) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "KdbTree"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "root": {
+              "extent": {
+                "xmin": 0.0,
+                "ymin": 0.0,
+                "xmax": 10.0,
+                "ymax": 10.0
+              },
+              "left": {
+                "extent": {
+                  "xmin": 0.0,
+                  "ymin": 0.0,
+                  "xmax": 5.0,
+                  "ymax": 10.0
+                },
+                "leafId": 7
+              },
+              "right": {
+                "extent": {
+                  "xmin": 5.0,
+                  "ymin": 0.0,
+                  "xmax": 10.0,
+                  "ymax": 10.0
+                },
+                "leafId": 9
+              }
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('not json' AS KdbTree) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(CAST('{\"root\":{\"extent\":{},\"leafId\":0}}' AS KdbTree)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "KdbTree"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT spatial_partitions(CAST('null' AS KdbTree),ST_Point(0,0)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('{}' AS json) AS KdbTree) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('a' AS char(1)) AS KdbTree) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('{\"root\":{\"extent\":{},\"leafId\":0}}' AS KdbTree) AS varchar) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=0 SELECT 1",
+      "error": "INVALID_SESSION_PROPERTY",
+      "errorCode": 14,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=-2 SELECT 1",
+      "error": "INVALID_SESSION_PROPERTY",
+      "errorCode": 14,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH SESSION max_hash_partition_count=2147483647 SELECT spatial_partitioning(ST_Point(1,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"root\":{\"extent\":{\"xmin\":1.0,\"ymin\":2.0,\"xmax\":1.0000000000000002,\"ymax\":2.0000000000000004},\"leafId\":0}}"
+        ]
+      ]
+    },
+    {
+      "sql": "SHOW SESSION LIKE 'max_hash_partition_count'",
+      "columns": [
+        {
+          "name": "Name",
+          "type": "varchar(57)"
+        },
+        {
+          "name": "Value",
+          "type": "varchar(14)"
+        },
+        {
+          "name": "Default",
+          "type": "varchar(14)"
+        },
+        {
+          "name": "Type",
+          "type": "varchar(7)"
+        },
+        {
+          "name": "Description",
+          "type": "varchar(152)"
+        }
+      ],
+      "rows": [
+        [
+          "max_hash_partition_count",
+          "100",
+          "100",
+          "integer",
+          "Maximum number of partitions for distributed joins and aggregations"
+        ]
+      ]
+    }
+  ]
+}

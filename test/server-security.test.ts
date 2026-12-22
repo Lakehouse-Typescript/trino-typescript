@@ -33,7 +33,7 @@ test('remote coordinator binds require a token and protected requests reject spo
       body: 'SELECT 1',
     });
     assert.equal(allowed.status, 200);
-    assert.deepEqual((await allowed.json() as { readonly data: readonly (readonly string[])[] }).data, [['1']]);
+    assert.deepEqual((await allowed.json() as { readonly data: readonly (readonly number[])[] }).data, [[1]]);
   } finally {
     await server.close();
   }

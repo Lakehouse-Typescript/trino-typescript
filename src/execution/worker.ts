@@ -1,6 +1,7 @@
 import type { CatalogManager } from '../connectors/connector.js';
 import type { Row, TrinoValue } from '../types.js';
 import { evaluate } from '../sql/evaluator.js';
+import { isSqlErrorName, TrinoSqlError } from '../sql/errors.js';
 import { parseProtocolJson, stringifyProtocolJson } from '../protocol/json.js';
 import { addInput, createAccumulator, encodeAccumulator } from './aggregation.js';
 import type {
@@ -11,7 +12,7 @@ import type {
   PartitionedJoinTask,
   WorkerTask,
 } from './task.js';
-import { trinoValueKey } from '../sql/complex.js';
+import { trinoGroupingValueKey } from '../sql/complex.js';
 import { hashJoinKey, joinPartitionForKey } from './join-hash.js';
 import { shouldYieldForEvents, yieldForEvents } from './checkpoint.js';
 
@@ -112,7 +113,7 @@ async function* partialAggregate(
     if (shouldYieldForEvents(++rowsProcessed) && !(await yieldForEvents(signal))) return;
     if (task.filter !== undefined && evaluate(task.filter, row, task.evaluationContext) !== true) continue;
     const keys = aggregation.groupBy.map((expression) => evaluate(expression, row, task.evaluationContext));
-    const key = JSON.stringify(keys.map(valueKey));
+    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, rowsProcessed)));
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: aggregation.aggregates.map(createAccumulator) };
@@ -638,12 +639,16 @@ async function* rowsForTask(
 }
 
 function parseTaskRecord(line: string): readonly TrinoValue[] {
-  const record = parseProtocolJson<{ readonly kind?: string; readonly values?: readonly TrinoValue[]; readonly message?: string }>(line);
-  if (record.kind === 'error') throw new Error(record.message ?? 'Worker task failed');
+  const record = parseProtocolJson<{
+    readonly kind?: string;
+    readonly values?: readonly TrinoValue[];
+    readonly message?: string;
+    readonly errorName?: unknown;
+  }>(line);
+  if (record.kind === 'error') {
+    const message = record.message ?? 'Worker task failed';
+    throw isSqlErrorName(record.errorName) ? new TrinoSqlError(record.errorName, message) : new Error(message);
+  }
   if (record.kind !== 'row' || !Array.isArray(record.values)) throw new Error('Worker returned a malformed task record');
   return record.values;
-}
-
-function valueKey(value: TrinoValue): readonly [string, string] {
-  return ['value', trinoValueKey(value)];
 }

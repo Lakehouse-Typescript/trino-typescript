@@ -1,0 +1,3828 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST(true AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(false AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(false AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-128 AS tinyint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-128"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-128 AS tinyint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-128"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-128 AS tinyint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-128"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(127 AS tinyint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "127"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(127 AS tinyint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "127"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(127 AS tinyint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "127"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-32768 AS smallint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-32768"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-32768 AS smallint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-32768"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-32768 AS smallint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-32768"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(32767 AS smallint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "32767"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(32767 AS smallint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "32767"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(32767 AS smallint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "32767"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(-2147483648 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-2147483648 AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-2147483648 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(2147483647 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "2147483647"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "2147483647"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(2147483647 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2147483647"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-9223372036854775808 AS bigint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-9223372036854775808"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-9223372036854775808 AS bigint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-9223372036854775808"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(-9223372036854775808 AS bigint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-9223372036854775808"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(9223372036854775807 AS bigint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775807"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775807"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(9223372036854775807 AS bigint) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775807"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '1.20' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.20"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.20' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.20"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '1.20' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.20"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '-0.0000000001' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-1E-10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-0.0000000001' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-1E-10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '-0.0000000001' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-1E-10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "12345678901234567890.123456789012345678"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "12345678901234567890.123456789012345678"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12345678901234567890.123456789012345678' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12345678901234567890.123456789012345678"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1.25 AS real) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.25"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(1.25 AS real) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.25"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(1.25 AS real) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.25E0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS real) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"NaN\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS real) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"NaN\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('NaN' AS real) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('Infinity' AS double) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"Infinity\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"Infinity\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('Infinity' AS double) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('-Infinity' AS real) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"-Infinity\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('-Infinity' AS real) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"-Infinity\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST('-Infinity' AS real) AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(-0e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-0e0 AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(-0e0 AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-0E0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          ""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('hello' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"hello\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('hello' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"hello\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('hello' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "hello"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('é漢🙂' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"é漢🙂\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('é漢🙂' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"é漢🙂\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('é漢🙂' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "é漢🙂"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00FF10' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"AP8Q\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF10' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"AP8Q\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF10' AS variant) AS varchar) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"123e4567-e89b-12d3-a456-426614174000\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"123e4567-e89b-12d3-a456-426614174000\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(UUID '123e4567-e89b-12d3-a456-426614174000' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "123e4567-e89b-12d3-a456-426614174000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DATE '1969-12-31' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"1969-12-31\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"1969-12-31\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '1969-12-31' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIME '12:34:56.123456789' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"12:34:56.123456\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456789' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"12:34:56.123456\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '12:34:56.123456789' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12:34:56.123456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"1969-12-31 23:59:59.999999\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"1969-12-31 23:59:59.999999\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.999999"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789012' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 12:34:56.123456789\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456789012' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 12:34:56.123456789\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456789012' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 12:34:56.123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456 +02:00' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 10:34:56.123456 UTC\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456 +02:00' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 10:34:56.123456 UTC\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456 +02:00' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 10:34:56.123456 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2020-01-01 12:34:56.123456789 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 12:34:56.123456789 UTC\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456789 UTC' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2020-01-01 12:34:56.123456789 UTC\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-01 12:34:56.123456789 UTC' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-01 12:34:56.123456789 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "null"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "null"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON 'null' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'true' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'true' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON 'true' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON 'false' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'false' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON 'false' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '0' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-2147483648' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-2147483648' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '-2147483648' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '2147483648' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '2147483648' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "2147483648"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '2147483648' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '9223372036854775808' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775808"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '9223372036854775808' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "9223372036854775808"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '9223372036854775808' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '123456789012345678901234567890' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "123456789012345678901234567890"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '123456789012345678901234567890' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "123456789012345678901234567890"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '123456789012345678901234567890' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.20' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1.20' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '1.20' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1e3' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1000.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1e3' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1000.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '1e3' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0.1' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0.1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '0.1' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0.1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '0.1' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"abc\"' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"abc\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '\"abc\"' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"abc\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '\"abc\"' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '\"\"' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '\"\"' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '\"\"' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[]' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[]' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{}' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[1,null,true,\"a\"]' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1,null,true,\"a\"]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,null,true,\"a\"]' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1,null,true,\"a\"]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[1,null,true,\"a\"]' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"b\":2,\"a\":[1,null,true]}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":[1,null,true],\"b\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"b\":2,\"a\":[1,null,true]}' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":[1,null,true],\"b\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"b\":2,\"a\":[1,null,true]}' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"é\":1,\"漢\":2,\"🙂\":3}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"é\":1,\"漢\":2,\"🙂\":3}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"é\":1,\"漢\":2,\"🙂\":3}' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"é\":1,\"漢\":2,\"🙂\":3}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"é\":1,\"漢\":2,\"🙂\":3}' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"a\":2}' AS variant) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"a\":2}' AS variant) AS json) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"a\":1,\"a\":2}' AS variant)) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"A\":1,\"a\":2}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"A\":1,\"a\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"A\":1,\"a\":2}' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"A\":1,\"a\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"A\":1,\"a\":2}' AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS decimal(8,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(true AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          12
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          12.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          12.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS decimal(5,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(5, 1)"
+        }
+      ],
+      "rows": [
+        [
+          "12.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.00' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS tinyint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS integer) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS bigint) AS v",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          12.34
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          12.34
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS decimal(3,1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(3, 1)"
+        }
+      ],
+      "rows": [
+        [
+          "12.3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DECIMAL '12.34' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "12.34"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS boolean) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(1e0 AS variant) AS decimal(8,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "1.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS boolean) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS tinyint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tinyint"
+        }
+      ],
+      "rows": [
+        [
+          123
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          123
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS bigint) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          123
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS real) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          123.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS double) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          123.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS decimal(8,2)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "decimal(8, 2)"
+        }
+      ],
+      "rows": [
+        [
+          "123.00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS uuid) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS date) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('123' AS variant) AS varbinary) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(6) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(6) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS time(3)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(6) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(6) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS date) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS time(6)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(6)"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123457"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS timestamp(3)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS timestamp(9)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS timestamp(3) with time zone) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS varbinary) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "AP8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS varchar) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00FF' AS variant) AS integer) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS array(integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS array(bigint)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            2,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS array(variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(json)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "1",
+            "2",
+            "null"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS array(json)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(json)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "1",
+            "2",
+            "null"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS map(varchar,integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[1,2,null]' AS variant) AS row(a integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"b\":null,\"extra\":2}' AS variant) AS map(varchar,integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": 1,
+            "b": null,
+            "extra": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"b\":null,\"extra\":2}' AS variant) AS map(varchar,variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar, json)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": "1",
+            "b": "null",
+            "extra": "2"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"b\":null,\"extra\":2}' AS variant) AS row(a integer,b varchar,c bigint)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(a integer, b varchar, c bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            null,
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"b\":null,\"extra\":2}' AS variant) AS row(integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":1,\"b\":null,\"extra\":2}' AS variant) AS array(integer)) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"A\":1,\"a\":2}' AS variant) AS row(a integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"A\":1,\"a\":2}' AS variant) AS map(varchar,integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "A": 1,
+            "a": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS varchar) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS array(integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS map(varchar,integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {}
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS row(a integer)) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON 'null' AS variant) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "null"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[1,2,NULL] AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1,2,null]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ARRAY[1,2,NULL] AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1,2,null]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[DECIMAL '1.20',DECIMAL '2.30'] AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1.20,2.30]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ARRAY[DECIMAL '1.20',DECIMAL '2.30'] AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[1.20,2.30]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ARRAY[ARRAY[1,NULL],ARRAY[2,3]] AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[[1,null],[2,3]]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ARRAY[ARRAY[1,NULL],ARRAY[2,3]] AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "[[1,null],[2,3]]"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(MAP(ARRAY['b','a'],ARRAY[2,1]) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":1,\"b\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(MAP(ARRAY['b','a'],ARRAY[2,1]) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":1,\"b\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(1,'x',NULL) AS ROW(a integer,b varchar,c bigint)) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":1,\"b\":\"x\",\"c\":null}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(ROW(1,'x',NULL) AS ROW(a integer,b varchar,c bigint)) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":1,\"b\":\"x\",\"c\":null}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ROW(1,'x') AS variant) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(1,'x') AS variant) AS json) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(ROW(ARRAY[1,2],MAP(ARRAY['x'],ARRAY[true])) AS ROW(a array(integer),b map(varchar,boolean))) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":[1,2],\"b\":{\"x\":true}}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(CAST(ROW(ARRAY[1,2],MAP(ARRAY['x'],ARRAY[true])) AS ROW(a array(integer),b map(varchar,boolean))) AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"a\":[1,2],\"b\":{\"x\":true}}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[1] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"a\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[1]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[2] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "null"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[2]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[3] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"x\":2}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[3]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[0] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[0]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[-1] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[-1]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[4] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)[4]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)['x'] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '[\"a\",null,{\"x\":2}]' AS variant)['x']) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['a'] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['a']) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['b'] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "null"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['b']) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['missing'] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"a\":1,\"b\":null}' AS variant)['missing']) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":null}' AS variant)[1] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '{\"a\":1,\"b\":null}' AS variant)[1]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS variant)[1] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '1' AS variant)[1]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '1' AS variant)['a'] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON '1' AS variant)['a']) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS variant)[1] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON 'null' AS variant)[1]) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON 'null' AS variant)['a'] AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(JSON 'null' AS variant)['a']) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"a\":[{\"b\":2}]}' AS variant)['a'][1]['b'] AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) = CAST(CAST(1 AS bigint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) IS DISTINCT FROM CAST(CAST(1 AS bigint) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) = CAST(DECIMAL '1.00' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(1 AS variant) IS DISTINCT FROM CAST(DECIMAL '1.00' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '0.1' AS variant) = CAST(0.1e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '0.1' AS variant) IS DISTINCT FROM CAST(0.1e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '0.5' AS variant) = CAST(0.5e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(DECIMAL '0.5' AS variant) IS DISTINCT FROM CAST(0.5e0 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS double) AS variant) = CAST(CAST('NaN' AS double) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('NaN' AS double) AS variant) IS DISTINCT FROM CAST(CAST('NaN' AS double) AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":2}' AS variant) = CAST(JSON '{\"b\":2,\"a\":1}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '{\"a\":1,\"b\":2}' AS variant) IS DISTINCT FROM CAST(JSON '{\"b\":2,\"a\":1}' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[1,2]' AS variant) = CAST(JSON '[2,1]' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '[1,2]' AS variant) IS DISTINCT FROM CAST(JSON '[2,1]' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS variant) = CAST(1 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(true AS variant) IS DISTINCT FROM CAST(1 AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(CAST(NULL AS variant)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(NULL AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT TRY_CAST(CAST(JSON '[1]' AS variant) AS integer) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(ROW(1) AS variant) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

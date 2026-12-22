@@ -3,6 +3,7 @@ import { isDecimalValue, isNumberValue, isTemporalValue } from '../types.js';
 import { intervalTypeFromParts, temporalIntervalArithmetic } from './interval.js';
 import { decimalToString } from './decimal.js';
 import { numberToDouble } from './number.js';
+import { TrinoSqlError } from './errors.js';
 import {
   temporalAtTimeZone,
   temporalComparisonKey,
@@ -297,8 +298,6 @@ export function toUnixTime(value: TrinoValue): number {
 }
 
 export function parseDuration(value: string): IntervalValue {
-  const match = /^\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*$/.exec(value);
-  if (match === null) throw new Error(`Invalid duration '${value}'`);
   const unitMilliseconds: Readonly<Record<string, number>> = {
     ns: 1 / 1_000_000,
     us: 1 / 1_000,
@@ -308,21 +307,63 @@ export function parseDuration(value: string): IntervalValue {
     h: 3_600_000,
     d: 86_400_000,
   };
-  const factor = unitMilliseconds[match[2]!];
-  if (factor === undefined) throw new Error(`Invalid duration unit '${match[2]}'`);
-  const milliseconds = Math.floor(Number(match[1]) * factor + 0.5);
-  if (!Number.isFinite(milliseconds) || milliseconds > 9_223_372_036_854_776) {
-    throw new Error(`Duration exceeds interval range: ${value}`);
+  const invalid = () => new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Invalid duration: ${value}`);
+  let magnitude: number | undefined;
+  let unit: string | undefined;
+  const last = value.at(-1);
+  const previous = value.at(-2);
+  const suffixLength = last === 's' && value.length >= 3 && previous !== undefined && 'num'.includes(previous) ? 2
+    : last !== undefined && 'smhd'.includes(last) ? 1 : 0;
+  if (suffixLength > 0) {
+    const suffix = value.slice(-suffixLength);
+    const number = javaDouble(value.slice(0, -suffixLength));
+    if (unitMilliseconds[suffix] !== undefined && number !== undefined && Number.isFinite(number) && number >= 0) {
+      magnitude = number;
+      unit = suffix;
+    }
   }
-  const wholeMilliseconds = BigInt(milliseconds);
-  if (wholeMilliseconds > 9_223_372_036_854_775n) {
-    throw new Error(`Duration exceeds interval range: ${value}`);
+  if (magnitude === undefined) {
+    const match = /^[\t\n\x0B\f\r ]*(\d+(?:\.\d+)?)[\t\n\x0B\f\r ]*([a-zA-Z]+)[\t\n\x0B\f\r ]*$/.exec(value);
+    if (match === null || unitMilliseconds[match[2]!] === undefined) throw invalid();
+    magnitude = Number(match[1]);
+    unit = match[2];
+    if (!Number.isFinite(magnitude)) throw invalid();
+  }
+  const rounded = Math.floor(magnitude * unitMilliseconds[unit!]! + 0.5);
+  if (!Number.isFinite(rounded) || rounded > 2 ** 63) throw invalid();
+  const maxLong = (1n << 63n) - 1n;
+  const milliseconds = rounded >= 2 ** 63 ? maxLong : BigInt(rounded);
+  if (milliseconds > maxLong / 1000n) {
+    throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', `Duration exceeds interval range: ${value}`);
   }
   return {
     kind: 'interval',
-    type: intervalTypeFromParts('day', 'second', 9, 3),
-    value: wholeMilliseconds * picosPerMillisecond,
+    type: intervalTypeFromParts('day', 'second', 9, 6),
+    value: milliseconds * picosPerMillisecond,
   };
+}
+
+function javaDouble(value: string): number | undefined {
+  const text = value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, '');
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[dDfF]?$/.test(text)) {
+    return Number(text.replace(/[dDfF]$/, ''));
+  }
+  const hex = /^([+-]?)0[xX]([\da-fA-F]+(?:\.[\da-fA-F]*)?|\.[\da-fA-F]+)[pP]([+-]?\d+)[dDfF]?$/.exec(text);
+  if (hex === null) return undefined;
+  const [whole, fraction = ''] = hex[2]!.split('.');
+  const significand = BigInt('0x' + (whole! + fraction || '0'));
+  if (significand === 0n) return hex[1] === '-' ? -0 : 0;
+  const shift = Math.max(0, significand.toString(2).length - 53);
+  let rounded = significand >> BigInt(shift);
+  if (shift > 0) {
+    const remainder = significand - (rounded << BigInt(shift));
+    const half = 1n << BigInt(shift - 1);
+    if (remainder > half || remainder === half && rounded % 2n !== 0n) rounded++;
+  }
+  const exponent = Number(hex[3]) - fraction.length * 4 + shift;
+  const first = Math.max(-1022, Math.min(1023, exponent));
+  const number = Number(rounded) * 2 ** first * 2 ** (exponent - first);
+  return hex[1] === '-' ? -number : number;
 }
 
 export function humanReadableSeconds(value: TrinoValue): string {

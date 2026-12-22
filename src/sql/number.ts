@@ -1,3 +1,4 @@
+import { TrinoSqlError } from './errors.js';
 import type { NumberSpecialValue, NumberValue } from '../types.js';
 
 export const MAX_NUMBER_PRECISION = 200;
@@ -219,7 +220,7 @@ function numberDivide(left: NumberValue, right: NumberValue): NumberValue {
   }
   if (rightInfinity !== undefined) return numberFromParts(0n, 0);
   if (!isFiniteNumber(left) || !isFiniteNumber(right)) return numberSpecial('NaN');
-  if (right.unscaled === 0n) throw new Error('Division by zero');
+  if (right.unscaled === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
 
   const resultScale = Math.max(left.scale + numberDigits(right.unscaled) + 1, 6);
   const shift = resultScale - left.scale + right.scale;
@@ -234,7 +235,7 @@ function numberModulo(left: NumberValue, right: NumberValue): NumberValue {
   if ('special' in right && right.special === 'NaN') return right;
   if (infinitySign(right) !== undefined) return left;
   if (!isFiniteNumber(left) || !isFiniteNumber(right)) return numberSpecial('NaN');
-  if (right.unscaled === 0n) throw new Error('Division by zero');
+  if (right.unscaled === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
 
   const scale = Math.max(left.scale, right.scale);
   const dividend = left.unscaled * powerOfTen(scale - left.scale);

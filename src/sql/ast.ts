@@ -1,7 +1,14 @@
-import type { ArrayValue, CharValue, DecimalValue, IntervalValue, JsonValue, MapValue, NumberValue, RowValue, TemporalValue, TrinoType } from '../types.js';
+import type { ArrayValue, BingTileValue, KdbTreeValue, ColorValue, VariantValue, CharValue, DecimalValue, GeometryValue, IntegerTrinoType, IntervalValue, JsonValue, MapValue, NumberValue, RowValue, TemporalValue, TrinoType } from '../types.js';
 
 export type SqlLiteral = string | number | bigint | boolean | Uint8Array | DecimalValue | NumberValue
-  | TemporalValue | CharValue | IntervalValue | ArrayValue | MapValue | RowValue | JsonValue | null;
+  | TemporalValue | CharValue | IntervalValue | GeometryValue | BingTileValue | KdbTreeValue | ColorValue | VariantValue | ArrayValue | MapValue | RowValue | JsonValue | null;
+
+export interface ListaggOptions {
+  readonly separator: string;
+  readonly overflowError: boolean;
+  readonly filler: string;
+  readonly withCount: boolean;
+}
 
 export type JsonFunctionAction =
   | 'ERROR'
@@ -40,20 +47,40 @@ export interface JsonFunctionSpecification {
 
 export type Expression =
   | { readonly kind: 'literal'; readonly value: SqlLiteral; readonly type?: TrinoType; readonly parameterIndex?: number }
-  | { readonly kind: 'column'; readonly parts: readonly string[]; readonly outerDepth?: number; readonly outerType?: TrinoType }
+  | { readonly kind: 'column'; readonly parts: readonly string[]; readonly quoted?: boolean; readonly outerDepth?: number; readonly outerType?: TrinoType }
   | { readonly kind: 'star'; readonly qualifier?: string }
-  | { readonly kind: 'unary'; readonly operator: 'NOT' | '+' | '-'; readonly expression: Expression }
+  | { readonly kind: 'unary'; readonly operator: 'NOT' | '+' | '-'; readonly expression: Expression; resolvedIntegerType?: IntegerTrinoType }
   | { readonly kind: 'isNull'; readonly expression: Expression; readonly negated: boolean }
-  | { readonly kind: 'isDistinctFrom'; readonly left: Expression; readonly right: Expression; readonly negated: boolean }
-  | { readonly kind: 'between'; readonly value: Expression; readonly lower: Expression; readonly upper: Expression; readonly negated: boolean; readonly symmetric: boolean }
-  | { readonly kind: 'in'; readonly value: Expression; readonly values: readonly Expression[]; readonly negated: boolean }
-  | { readonly kind: 'inSubquery'; readonly value: Expression; readonly query: QueryStatement; readonly negated: boolean }
+  | {
+      readonly kind: 'isDistinctFrom';
+      readonly left: Expression;
+      readonly right: Expression;
+      readonly negated: boolean;
+      resolvedOperandTypes?: readonly [TrinoType, TrinoType];
+    }
+  | { readonly kind: 'between'; readonly value: Expression; readonly lower: Expression; readonly upper: Expression; readonly negated: boolean; readonly symmetric: boolean; resolvedComparisonType?: TrinoType }
+  | { readonly kind: 'in'; readonly value: Expression; readonly values: readonly Expression[]; readonly negated: boolean; resolvedComparisonType?: TrinoType }
+  | { readonly kind: 'inSubquery'; readonly value: Expression; readonly query: QueryStatement; readonly negated: boolean; resolvedComparisonType?: TrinoType }
   | { readonly kind: 'like'; readonly value: Expression; readonly pattern: Expression; readonly escape?: Expression; readonly negated: boolean }
   | { readonly kind: 'existsSubquery'; readonly query: QueryStatement }
   | { readonly kind: 'scalarSubquery'; readonly query: QueryStatement }
   | QuantifiedComparisonExpression
-  | { readonly kind: 'case'; readonly operand?: Expression; readonly branches: readonly CaseBranch[]; readonly elseExpression?: Expression }
-  | { readonly kind: 'binary'; readonly operator: string; readonly left: Expression; readonly right: Expression }
+  | {
+      readonly kind: 'case';
+      readonly operand?: Expression;
+      readonly branches: readonly CaseBranch[];
+      readonly elseExpression?: Expression;
+      resolvedResultType?: TrinoType;
+      resolvedComparisonType?: TrinoType;
+    }
+  | {
+      readonly kind: 'binary';
+      readonly operator: string;
+      readonly left: Expression;
+      readonly right: Expression;
+      resolvedIntegerType?: IntegerTrinoType;
+      resolvedOperandTypes?: readonly [TrinoType, TrinoType];
+    }
   | {
       readonly kind: 'call';
       readonly name: string;
@@ -61,9 +88,17 @@ export type Expression =
       readonly distinct?: boolean;
       readonly aggregateFilter?: Expression;
       readonly aggregateOrderBy?: readonly SortItem[];
+      readonly listaggOptions?: ListaggOptions;
       readonly castType?: TrinoType;
+      resolvedCastSourceType?: TrinoType;
       readonly inlineFunctions?: readonly InlineFunctionDefinition[];
       readonly resolvedInlineFunction?: InlineFunctionDefinition;
+      resolvedTypeOf?: TrinoType;
+      resolvedInputType?: TrinoType;
+      resolvedArgumentTypes?: readonly TrinoType[];
+      resolvedOperandTypes?: readonly [TrinoType, TrinoType];
+      resolvedResultType?: TrinoType;
+      resolvedIntegerType?: IntegerTrinoType;
       readonly jsonFunction?: JsonFunctionSpecification;
       readonly tryCast?: boolean;
       readonly intervalQualifierCast?: boolean;
@@ -87,6 +122,7 @@ export interface QuantifiedComparisonExpression {
   readonly operator: SqlComparisonOperator;
   readonly quantifier: 'ALL' | 'ANY';
   readonly source: QuantifiedComparisonSource;
+  resolvedComparisonType?: TrinoType;
 }
 
 export function aggregateCallChildren(
@@ -137,9 +173,9 @@ export interface WindowFrame {
 
 export type WindowFrameBound =
   | { readonly kind: 'UNBOUNDED PRECEDING' }
-  | { readonly kind: 'PRECEDING'; readonly offset: Expression }
+  | { readonly kind: 'PRECEDING'; readonly offset: Expression; resolvedRangeOperandTypes?: readonly [TrinoType, TrinoType] }
   | { readonly kind: 'CURRENT ROW' }
-  | { readonly kind: 'FOLLOWING'; readonly offset: Expression }
+  | { readonly kind: 'FOLLOWING'; readonly offset: Expression; resolvedRangeOperandTypes?: readonly [TrinoType, TrinoType] }
   | { readonly kind: 'UNBOUNDED FOLLOWING' };
 
 export interface CaseBranch {
@@ -150,6 +186,7 @@ export interface CaseBranch {
 export interface SelectItem {
   readonly expression: Expression;
   readonly alias?: string;
+  readonly anonymous?: true;
 }
 
 export interface TableReference {
@@ -157,6 +194,8 @@ export interface TableReference {
   readonly parts: readonly string[];
   readonly version?: Expression;
   readonly timestamp?: Expression;
+  // Mutation scans pin a snapshot while reading the current table schema.
+  readonly useCurrentSchema?: boolean;
   readonly alias?: string;
   readonly columnAliases?: readonly string[];
 }
@@ -175,6 +214,22 @@ export interface UnnestReference {
   readonly withOrdinality: boolean;
   readonly alias?: string;
   readonly columnAliases?: readonly string[];
+}
+
+export interface NearestReference {
+  readonly kind: 'nearest';
+  readonly input: FromRelation;
+  readonly where?: Expression;
+  readonly match: Expression;
+  readonly alias?: string;
+  readonly columnAliases?: readonly string[];
+}
+
+export interface SampledReference {
+  readonly kind: 'sample';
+  readonly input: FromRelation;
+  readonly method: 'BERNOULLI' | 'SYSTEM';
+  readonly percentage: Expression;
 }
 
 export interface JsonTablePassingArgument {
@@ -252,6 +307,11 @@ export interface PivotValueGroup {
   readonly alias?: string;
 }
 
+export interface GroupingElement {
+  readonly kind: 'simple' | 'sets' | 'rollup' | 'cube' | 'auto';
+  readonly sets: readonly (readonly Expression[])[];
+}
+
 export interface PivotReference {
   readonly kind: 'pivot';
   readonly input: FromRelation;
@@ -260,6 +320,7 @@ export interface PivotReference {
   readonly valueGroups: readonly PivotValueGroup[];
   readonly groupBy?: readonly Expression[];
   readonly groupingSets?: readonly (readonly Expression[])[];
+  readonly groupingElements?: readonly GroupingElement[];
   readonly groupingSetsDistinct?: boolean;
   readonly alias?: string;
   readonly columnAliases?: readonly string[];
@@ -364,7 +425,7 @@ export interface JoinRelation {
   readonly natural?: boolean;
 }
 
-export type FromRelation = TableReference | SubqueryReference | UnnestReference | JsonTableReference
+export type FromRelation = TableReference | SubqueryReference | UnnestReference | NearestReference | SampledReference | JsonTableReference
   | PivotReference | MatchRecognizeReference | TableFunctionReference | JoinRelation;
 
 export interface WithQuery {
@@ -411,6 +472,8 @@ export interface SetOperationStatement {
   readonly kind: 'setOperation';
   readonly operator: 'UNION' | 'INTERSECT' | 'EXCEPT';
   readonly all: boolean;
+  readonly corresponding?: true;
+  readonly correspondingColumns?: readonly string[];
   readonly left: QueryExpression;
   readonly right: QueryExpression;
 }
@@ -1055,6 +1118,7 @@ export interface SelectStatement {
   readonly where?: Expression;
   readonly groupBy?: readonly Expression[];
   readonly groupingSets?: readonly (readonly Expression[])[];
+  readonly groupingElements?: readonly GroupingElement[];
   readonly groupingSetsDistinct?: boolean;
   readonly having?: Expression;
   readonly windowDefinitions?: readonly NamedWindowDefinition[];

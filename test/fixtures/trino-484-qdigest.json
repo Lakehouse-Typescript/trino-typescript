@@ -1,0 +1,2111 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D7D157C86E7499E00AD9E360C9064A98"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1,
+            -1,
+            0,
+            -1,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x ORDER BY x), CAST(0 AS bigint)) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x, mod(x+1, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "307EE10607B874D574719776850CDFCA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "5FE53DEB6EB72FC22F1ABB42F42B7FE1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS double) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            -1.0,
+            0.0,
+            -1.0,
+            1.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS double) ORDER BY x), CAST(0 AS double)) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double), mod(x+1, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B5E3BA87BAF7458DBA1586D8BA7BD7EF"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "940AF02E789E1E59DE80A06D2B98C6A1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS real) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(real)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            -1.0,
+            0.0,
+            -1.0,
+            1.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS real) ORDER BY x), CAST(0 AS real)) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real), mod(x+1, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "7850E1C09C3A485A4654DC98DE63BC69"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-2, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8789D3F95C9DB247A967B1D2AEED136B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-2, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F6FD540B56651A7623BE556B676BDA9E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-2, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B2663FCCEF6B62AAFEC734FC0B68C9E1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-3, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9C2F3E4633C4EE34B547EA208112DE48"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-3, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "59B3E104974B53D201246C0B3453EC73"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-3, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "623457BCFE6E6612CA4C8E4916EB3D30"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4, 4)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9B3C181703EEDDCF4A13D15E877A29E6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4, 4)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "EECDCEF38D0B2C6542056D525836712A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4, 4)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "094692423902A73DADFF0237264D1ECC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3169162193E836C6A7688396C99083BC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5,
+            -5,
+            0,
+            -5,
+            5
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x ORDER BY x), CAST(0 AS bigint)) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.45454545454545453
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x, mod(x+5, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "653369D53BFEC909671802860D091084"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D13076A85FE97DA256CFA7AB951C6D03"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS double) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5.0,
+            -5.0,
+            0.0,
+            -5.0,
+            5.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS double) ORDER BY x), CAST(0 AS double)) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.45454545454545453
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double), mod(x+5, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "69C0C3744BA48A20D78674E9DC4E5F65"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6C701B7B08AF620FE367B7E052CDB9CF"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS real) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(real)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5.0,
+            -5.0,
+            0.0,
+            -5.0,
+            5.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS real) ORDER BY x), CAST(0 AS real)) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.45454545454545453
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real), mod(x+5, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-5, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6F3D66D117A3993D09F6D06B648BED22"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-8, 8)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "9E38317376613AE7816D8BF2EB8635DE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-8, 8)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "CAC7250B31C06ECC43FF1EC5A19EA0EB"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-8, 8)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "63729D75BBDC19CCBF8F8404DEE80E95"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-16, 16)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E047576C6FC60C009EB6799002A5C7A0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-16, 16)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6453864F5167C3696DBF71A272EC773A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-16, 16)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "906E4859ADE95E7AAEC44F9FCD94A6FD"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "5E9672E01E9010269F5B89F640BBF231"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            32,
+            -32,
+            0,
+            -32,
+            32
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x ORDER BY x), CAST(0 AS bigint)) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49230769230769234
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x, mod(x+32, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "BE127B64C3BE18F5AC0D502285B7B04E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "79651EDB33155D66A14157875ACD5E82"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS double) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            32.0,
+            -32.0,
+            0.0,
+            -32.0,
+            32.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS double) ORDER BY x), CAST(0 AS double)) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49230769230769234
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double), mod(x+32, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D965C14A5FEFC4A4ED8A59DDFD01143A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "26A0B76CC5DAB566A0D46AD5105979CC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS real) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(real)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            32.0,
+            -32.0,
+            0.0,
+            -32.0,
+            32.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS real) ORDER BY x), CAST(0 AS real)) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49230769230769234
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real), mod(x+32, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-32, 32)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "4ABABD9A32107BB3DB7DE6E4CBA303FD"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-64, 64)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "246D013C8A22535BC0B986FD87D7436D"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-64, 64)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D0CED6AD916A4B1A8A33439FFCD352BA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-64, 64)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D7A293841E64BCCDAA4083D6A96A7A91"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-100, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1168345D0962A55BDDB4C1D6028EA794"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-100, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1FBE0166BDBBC335B5BD38E5CDFEFDB7"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-100, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3FA7CE42E851434EA735F20C26ED7E77"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F84292B66FCB8EE8EC8E85AAADD87818"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            257,
+            -257,
+            0,
+            -252,
+            252
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x ORDER BY x), CAST(0 AS bigint)) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49902912621359224
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x, mod(x+257, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "90F45711D9476342F2B61FAB2F93ABCE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "30667A13BE22106ED5706937D965DD50"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS double) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            257.0,
+            -257.0,
+            0.0,
+            -252.0,
+            252.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS double) ORDER BY x), CAST(0 AS double)) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49902912621359224
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double), mod(x+257, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "AD0279AF870113C256B971EFCBD7DA08"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "53A135101F7EE2FC093AF6731B84750B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS real) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(real)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            257.0,
+            -257.0,
+            0.0,
+            -252.0,
+            252.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS real) ORDER BY x), CAST(0 AS real)) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.49902912621359224
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real), mod(x+257, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-257, 257)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "161D4661A979B9DF3055CFD8F98E29E2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1000, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "C04B77BDA4D782BE860AA9A77C06A8F8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1000, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A72493F101D81980D2F78928B2D4D696"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-1000, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "BF2979218775876E36E9AE1FC2FE7087"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0ADE70638FF410C11C4BEBC753B13033"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5000,
+            -4996,
+            1,
+            -4896,
+            4901
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x ORDER BY x), CAST(0 AS bigint)) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.4999
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(x, mod(x+5000, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E46B1F62C3CF1AA37DA79CE8A008EBF0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "5AD0E8EE2775B104181B57066442AE90"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS double) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5000.0,
+            -4999.0,
+            1.0,
+            -4899.0,
+            4901.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS double) ORDER BY x), CAST(0 AS double)) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.4999
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS double), mod(x+5000, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "FEA02DE9A80A2B6F6B51BAC6C8B89BA5"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real) ORDER BY x) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "EF8B7E78E87735A22A3E06E94DB9A788"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(CAST(x AS real) ORDER BY x), ARRAY[1e0, 0e0, 0.5e0, 0.01e0, 0.99e0]) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(real)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5000.0,
+            -4999.0,
+            1.0,
+            -4899.0,
+            4901.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(CAST(x AS real) ORDER BY x), CAST(0 AS real)) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.4999
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(qdigest_agg(CAST(x AS real), mod(x+5000, 7)+1, 0.05e0 ORDER BY x DESC) AS varbinary))) AS v FROM UNNEST(sequence(-4999, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8F96D6385A4112E66399EA20D206B486"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(BIGINT '-9223372036854775808') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIABAAAAAAAAAAAAAPA/AAAAAAAAAAA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(BIGINT '-9223372036854775808'), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          -9223372036854775808
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(BIGINT '9223372036854775807') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAP////////9//////////38BAAAAAAAAAAAAAPA///////////8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(BIGINT '9223372036854775807'), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9223372036854775807
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(-0.0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(double)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAP////////////////////8BAAAAAAAAAAAAAPA//////////38="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(-0.0e0), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          -0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(0e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(double)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAPA/AAAAAAAAAIA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(0e0), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(CAST('NaN' AS double)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(double)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA+H8BAAAAAAAAAAAAAPA/AAAAAAAA+P8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(CAST('NaN' AS double)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(CAST('Infinity' AS double)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(double)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPB/AAAAAAAA8H8BAAAAAAAAAAAAAPA/AAAAAAAA8P8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(CAST('Infinity' AS double)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(CAST('-Infinity' AS double)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(double)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAP///////w+A////////D4ABAAAAAAAAAAAAAPA/////////DwA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(CAST('-Infinity' AS double)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "-Infinity"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(CAST('-0.0' AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(real)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAP////////////////////8BAAAAAAAAAAAAAPA//////////38="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(CAST('-0.0' AS real)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          -0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(CAST('NaN' AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(real)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAAAwH8AAAAAAADAfwAAAAABAAAAAAAAAAAAAPA/AADAfwAAAIA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(CAST('NaN' AS real)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(DECIMAL '1.234') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(real)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAALbznT8AAAAAtvOdPwAAAAABAAAAAAAAAAAAAPA/tvOdPwAAAIA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(DECIMAL '1.234'), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.234
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(DECIMAL '12345678901234567890.123456789012345678') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(real)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAKpUK18AAAAAqlQrXwAAAAABAAAAAAAAAAAAAPA/qlQrXwAAAIA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(DECIMAL '12345678901234567890.123456789012345678'), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "real"
+        }
+      ],
+      "rows": [
+        [
+          1.2345679e+19
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(1)) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(bigint)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(1e0)) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(double)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(CAST(1 AS real))) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(real)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(DECIMAL '1.25')) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(real)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(CAST(NULL AS bigint))) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(bigint)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(CAST(NULL AS double))) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(double)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(CAST(NULL AS real))) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(real)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(qdigest_agg(NULL)) AS v FROM (VALUES 1) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "qdigest(bigint)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 0, 0.1e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, -1, 0.1e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 1, 0e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 1, 1e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 1, -0.1e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 1, CAST('NaN' AS double)) AS v FROM (VALUES 1,2,3) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, NULL, 0.1e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 1, NULL) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, 2, 0.25e0) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAANA/AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAAAAABAAQAAAAAAAIAAAAAAAAAAAEACAAAAAAAAgAAAAAAAAAAAQAMAAAAAAACAAwAAAAAAAAAAAgAAAAAAAIAHAAAAAAAAAAABAAAAAAAAgA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), -0.1e0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), 1.1e0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), CAST('NaN' AS double)) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), 0e0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), 0.5e0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), 1e0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(qdigest_agg(x), NULL) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 0) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 1) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 2) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 3) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.4
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 4) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 5) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.8
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), 6) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT quantile_at_value(qdigest_agg(x), NULL) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(NULL AS qdigest(bigint)), 0.5e0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(NULL, 0.5e0) AS v",
+      "error": "AMBIGUOUS_FUNCTION_CALL",
+      "errorCode": 32,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x), ARRAY[]) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(qdigest_agg(x), ARRAY[0.9e0, CAST(NULL AS double), 0.1e0]) AS v FROM (VALUES 1,2,3,4,5) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            5,
+            1,
+            1
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(X'00' AS qdigest(bigint)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00' AS qdigest(bigint)) AS varbinary) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varbinary"
+        }
+      ],
+      "rows": [
+        [
+          "AA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(X'00' AS qdigest(bigint)), 0.5e0) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT qdigest_agg(x) AS v FROM (VALUES CAST(NULL AS bigint)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(merge(q ORDER BY g), 0.5e0) AS v FROM (SELECT mod(x, 4) g, qdigest_agg(x ORDER BY x) q FROM UNNEST(sequence(1,100)) t(x) GROUP BY 1)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          51
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(md5(CAST(merge(q ORDER BY g) AS varbinary))) AS v FROM (SELECT mod(x, 4) g, qdigest_agg(x ORDER BY x) q FROM UNNEST(sequence(1,100)) t(x) GROUP BY 1)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B001301A783D95AA877CD813A2FCF5E9"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(DISTINCT x ORDER BY x) AS v FROM (VALUES 1,2,2,3,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AHsUrkfheoQ/AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAAAAPA/AQAAAAAAAIAAAAAAAAAA8D8CAAAAAAAAgAAAAAAAAADwPwMAAAAAAACAAwAAAAAAAAAAAgAAAAAAAIAHAAAAAAAAAAABAAAAAAAAgA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT qdigest_agg(x, w, a ORDER BY x) AS v FROM (VALUES (1,2,0.1e0),(2,3,0.2e0),(3,1,0.3e0)) t(x,w,a)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "qdigest(bigint)"
+        }
+      ],
+      "rows": [
+        [
+          "AJqZmZmZmbk/AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAAAAABAAQAAAAAAAIAAAAAAAAAACEACAAAAAAAAgAAAAAAAAADwPwMAAAAAAACAAwAAAAAAAAAAAgAAAAAAAIAHAAAAAAAAAAABAAAAAAAAgA=="
+        ]
+      ]
+    }
+  ]
+}

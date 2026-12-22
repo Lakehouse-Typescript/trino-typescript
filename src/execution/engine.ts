@@ -1,6 +1,9 @@
+import { formatSqlIdentifier } from '../sql/identifiers.js';
+import { TrinoSqlError } from '../sql/errors.js';
 import { randomUUID } from 'node:crypto';
 import { normalizeName, type CatalogManager, type Connector, type ConnectorBranchRetention, type ConnectorCommentTarget, type MaterializedViewDefinition, type MaterializedViewProcedureArgument, type MaterializedViewPropertyChange, type ObjectPrivilege, type PrivilegeObject, type PrivilegeOperations, type RoleOperations, type SecurityPrincipal, type StoredPrivilegeGrant, type TableAlteration } from '../connectors/connector.js';
 import { shouldYieldForEvents, yieldForEvents } from './checkpoint.js';
+import { compareFunctionCatalogRows, functionCatalogColumns, listFunctionCatalog } from './function-catalog.js';
 import type { TableFunctionArgumentValue } from '../connectors/connector.js';
 import type { ViewDefinition } from '../connectors/connector.js';
 import type {
@@ -114,7 +117,7 @@ import { aggregateCallChildren, mapAggregateCallChildren } from '../sql/ast.js';
 import {
   attachSubqueryResults,
   containsAggregate,
-  compareValues,
+  compareSortValues,
   evaluate,
   evaluateJsonTableRows,
   evaluateGrouped,
@@ -131,6 +134,8 @@ import {
   parseJoinDistributionType,
   parseJoinReorderingStrategy,
   parseMaxReorderedJoins,
+  parsePartitionCount,
+  spatialPartitionCount,
   sessionPropertyValue,
 } from '../sql/session-properties.js';
 import {
@@ -142,6 +147,7 @@ import {
   type QueryPlan,
   type RelationSource,
   type ScanSource,
+  type SampleSource,
   type SelectPlan,
   type SubquerySource,
   type PlannedTableFunctionArgument,
@@ -162,7 +168,7 @@ import { formatTemporalValue, isTemporalType, temporalComparisonKey, temporalVal
 import { castInterval, intervalToMilliseconds, intervalToString, intervalTypeParameters, isIntervalType } from '../sql/interval.js';
 import { trimCharPadding } from '../sql/characters.js';
 import { INFORMATION_SCHEMA_SCHEMA } from '../connectors/information-schema.js';
-import { coerceNestedValue, parseComplexType, trinoValueKey } from '../sql/complex.js';
+import { coerceNestedValue, parseComplexType, trinoGroupingValueKey, trinoValueKey } from '../sql/complex.js';
 
 export interface PreparedQuery {
   readonly columns: readonly QueryColumn[];
@@ -810,6 +816,7 @@ export class QueryEngine {
     if (normalizedName === 'join_max_broadcast_table_size') parseDataSizeBytes(serialized);
     if (normalizedName === 'join_reordering_strategy') parseJoinReorderingStrategy(serialized);
     if (normalizedName === 'max_reordered_joins') parseMaxReorderedJoins(serialized);
+    if (normalizedName === 'max_hash_partition_count' || normalizedName === 'fault_tolerant_execution_max_partition_count') parsePartitionCount(serialized, normalizedName);
     return {
       ...emptyPreparedQuery('SET SESSION'),
       setSession: `${matchingSessionPropertyName(session, statement.name)}=${encodeURIComponent(serialized)}`,
@@ -2036,39 +2043,20 @@ export class QueryEngine {
         .sort((left, right) => left.name.localeCompare(right.name))
         .map((property) => [property.name, property.value, property.defaultValue, property.type, property.description]);
       return valuesPreparedQuery([
-        { name: 'Name', type: 'varchar' },
-        { name: 'Value', type: 'varchar' },
-        { name: 'Default', type: 'varchar' },
-        { name: 'Type', type: 'varchar' },
-        { name: 'Description', type: 'varchar' },
+        { name: 'Name', type: 'varchar(57)' },
+        { name: 'Value', type: 'varchar(14)' },
+        { name: 'Default', type: 'varchar(14)' },
+        { name: 'Type', type: 'varchar(7)' },
+        { name: 'Description', type: 'varchar(152)' },
       ], rows);
     }
     if (statement.kind === 'showFunctions') {
-      const target = resolveShowSchemaTarget(statement.schema, this.catalogs, session);
-      const schemas = await target.connector.listSchemas();
-      if (!schemas.some((schema) => normalizeName(schema) === normalizeName(target.schema))) {
-        throw new Error(`Schema ${target.catalog}.${target.schema} does not exist`);
-      }
-      const functions = (await target.connector.listFunctions?.(target.schema) ?? [])
-        .filter((stored) => matchesLikePattern(stored.definition.name, statement.pattern, statement.escape))
-        .sort((left, right) => left.definition.name.localeCompare(right.definition.name)
-          || functionParameterSignature(left.definition).localeCompare(functionParameterSignature(right.definition)))
-        .map(({ definition }) => [
-          definition.name,
-          definition.returnType,
-          definition.parameters.map((parameter) => parameter.type).join(', '),
-          'scalar',
-          definition.deterministic ?? true,
-          definition.comment ?? null,
-        ]);
-      return valuesPreparedQuery([
-        { name: 'Function', type: 'varchar' },
-        { name: 'Return Type', type: 'varchar' },
-        { name: 'Argument Types', type: 'varchar' },
-        { name: 'Function Type', type: 'varchar' },
-        { name: 'Deterministic', type: 'boolean' },
-        { name: 'Description', type: 'varchar' },
-      ], functions);
+      const functions = await listFunctionCatalog(this.catalogs, session, statement.schema);
+      const columns = functionCatalogColumns(functions);
+      const rows = functions
+        .filter((row) => matchesLikePattern(row[0], statement.pattern, statement.escape))
+        .sort(compareFunctionCatalogRows);
+      return valuesPreparedQuery(columns, rows);
     }
     if (statement.kind === 'showCatalogs') {
       const rows = this.catalogs.listCatalogs()
@@ -2298,7 +2286,7 @@ export class QueryEngine {
           kind: 'table',
           parts: [target.catalog, target.schema, target.table],
           ...(writeTarget.snapshotId === undefined || writeTarget.snapshotId === null
-            ? {} : { version: { kind: 'literal', value: writeTarget.snapshotId } as const }),
+            ? {} : { version: { kind: 'literal', value: writeTarget.snapshotId } as const, useCurrentSchema: true }),
         },
       },
     }, {
@@ -2406,7 +2394,7 @@ export class QueryEngine {
           kind: 'table',
           parts: [target.catalog, target.schema, target.table],
           ...(writeTarget.snapshotId === undefined || writeTarget.snapshotId === null
-            ? {} : { version: { kind: 'literal', value: writeTarget.snapshotId } as const }),
+            ? {} : { version: { kind: 'literal', value: writeTarget.snapshotId } as const, useCurrentSchema: true }),
           alias: targetInputAlias,
         },
       },
@@ -2592,7 +2580,7 @@ export class QueryEngine {
           if (subquery.mode === 'scalar' && rows.length > 1) break;
         }
         if (subquery.mode === 'scalar' && rows.length > 1) {
-          throw new Error('Scalar subquery returned more than one row');
+          throw new TrinoSqlError('SUBQUERY_MULTIPLE_ROWS', 'Scalar subquery returned more than one row');
         }
         results.set(subquery.queryKey, rows);
       }
@@ -2625,7 +2613,7 @@ export class QueryEngine {
         if (subquery.mode === 'scalar' && rows.length > 1) break;
       }
       if (subquery.mode === 'scalar' && rows.length > 1) {
-        throw new Error('Scalar subquery returned more than one row');
+        throw new TrinoSqlError('SUBQUERY_MULTIPLE_ROWS', 'Scalar subquery returned more than one row');
       }
       results.set(subquery.queryKey, rows);
     }
@@ -2671,6 +2659,9 @@ export class QueryEngine {
     progress: ExecutionProgress,
   ): Promise<PlanSource> {
     if (source.kind === 'single' || source.kind === 'scan' || source.kind === 'unnest' || source.kind === 'jsonTable') return source;
+    if (source.kind === 'sample') {
+      return { ...source, input: await this.resolveRelationPlans(source.input, queryId, signal, progress) };
+    }
     if (source.kind === 'matchRecognize') {
       return {
         ...source,
@@ -2818,8 +2809,10 @@ export class QueryEngine {
       plan = instantiateCorrelatedPlan(plan, correlationRows);
     }
 
-    if (plan.source.kind === 'join'
+    if (plan.requiresCoordinator
+      || plan.source.kind === 'join'
       || plan.source.kind === 'unnest'
+      || plan.source.kind === 'sample'
       || plan.source.kind === 'subquery'
       || plan.source.kind === 'jsonTable'
       || plan.source.kind === 'tableFunction'
@@ -2928,6 +2921,10 @@ export class QueryEngine {
     correlationRows: readonly Row[],
   ): AsyncIterable<Row> {
     if (signal.aborted) return;
+    if (source.kind === 'sample') {
+      yield* this.readSample(source, plan, queryId, signal, progress, correlationRows);
+      return;
+    }
     if (source.kind === 'join') {
       const hashKeys = partitionedJoinKeys(source, plan.inputColumns);
       const workers = this.partitionedJoinWorkers(plan);
@@ -2964,6 +2961,11 @@ export class QueryEngine {
   ): Promise<readonly Row[]> {
     if (signal.aborted) return [];
     if (source.kind === 'single') return [{}];
+    if (source.kind === 'sample') {
+      const rows: Row[] = [];
+      for await (const row of this.readSample(source, plan, queryId, signal, progress, correlationRows)) rows.push(row);
+      return rows;
+    }
     if (source.kind === 'join') {
       if (source.right.kind === 'unnest') {
         const left = await this.readRelation(source.left, plan, queryId, signal, progress, correlationRows);
@@ -3180,6 +3182,27 @@ export class QueryEngine {
       result.push(row);
     }
     return result;
+  }
+
+  private async *readSample(
+    source: SampleSource,
+    plan: SelectPlan,
+    queryId: string,
+    signal: AbortSignal,
+    progress: ExecutionProgress,
+    correlationRows: readonly Row[],
+  ): AsyncIterable<Row> {
+    if (source.ratio === 0) return;
+    let input = source.input;
+    if (source.method === 'SYSTEM' && source.ratio < 1 && input.kind === 'scan') {
+      input = { ...input, splits: input.splits.filter(() => Math.random() < source.ratio) };
+    }
+    let count = 0;
+    for await (const row of this.readRelationStream(input, plan, queryId, signal, progress, correlationRows)) {
+      if (signal.aborted) return;
+      if (shouldYieldForEvents(++count) && !(await yieldForEvents(signal))) return;
+      if (source.method === 'SYSTEM' || source.ratio === 1 || Math.random() < source.ratio) yield row;
+    }
   }
 
   private partitionedJoinWorkers(plan: SelectPlan): readonly Worker[] {
@@ -3585,7 +3608,7 @@ export class QueryEngine {
         if (subquery.mode === 'scalar' && rows.length > 1) break;
       }
       if (subquery.mode === 'scalar' && rows.length > 1) {
-        throw new Error('Scalar subquery returned more than one row');
+        throw new TrinoSqlError('SUBQUERY_MULTIPLE_ROWS', 'Scalar subquery returned more than one row');
       }
       results.set(subquery.queryKey, rows);
     }
@@ -3665,6 +3688,7 @@ function instantiateCorrelatedValuesPlan(
 }
 
 function rewriteRelationCorrelations(source: PlanSource, rows: readonly Row[]): PlanSource {
+  if (source.kind === 'sample') return { ...source, input: rewriteRelationCorrelations(source.input, rows) as RelationSource };
   if (source.kind === 'unnest') {
     return {
       ...source,
@@ -3908,6 +3932,7 @@ function rewriteRelationExpressions(
   source: RelationSource,
   results: ReadonlyMap<string, readonly (readonly TrinoValue[])[]>,
 ): RelationSource {
+  if (source.kind === 'sample') return { ...source, input: rewriteRelationExpressions(source.input, results) };
   if (source.kind === 'unnest') {
     return {
       ...source,
@@ -3995,6 +4020,7 @@ function rewriteExpressionSubqueries(
       value: rewriteExpressionSubqueries(expression.value, results),
       values: rows.map((row) => ({ kind: 'literal', value: row[0] ?? null })),
       negated: expression.negated,
+      ...(expression.resolvedComparisonType === undefined ? {} : { resolvedComparisonType: expression.resolvedComparisonType }),
     };
   }
   if (expression.kind === 'existsSubquery') {
@@ -4107,10 +4133,10 @@ async function* setOperationRows(
 ): AsyncIterable<readonly TrinoValue[]> {
   if (plan.operator === 'UNION') {
     const seen = plan.all ? undefined : new Set<string>();
-    for (const side of [leftRows, rightRows]) {
+    for (const [side, indexes] of [[leftRows, plan.leftIndexes], [rightRows, plan.rightIndexes]] as const) {
       for await (const rawRow of side) {
         if (signal.aborted) return;
-        const row = coerceSetRow(rawRow, plan.outputColumns);
+        const row = coerceSetRow(rawRow, plan.outputColumns, indexes);
         if (seen !== undefined) {
           const key = setRowKey(row);
           if (seen.has(key)) continue;
@@ -4125,14 +4151,14 @@ async function* setOperationRows(
   const rightCounts = new Map<string, number>();
   for await (const rawRow of rightRows) {
     if (signal.aborted) return;
-    const key = setRowKey(coerceSetRow(rawRow, plan.outputColumns));
+    const key = setRowKey(coerceSetRow(rawRow, plan.outputColumns, plan.rightIndexes));
     rightCounts.set(key, (rightCounts.get(key) ?? 0) + 1);
   }
 
   const emitted = plan.all ? undefined : new Set<string>();
   for await (const rawRow of leftRows) {
     if (signal.aborted) return;
-    const row = coerceSetRow(rawRow, plan.outputColumns);
+    const row = coerceSetRow(rawRow, plan.outputColumns, plan.leftIndexes);
     const key = setRowKey(row);
     const rightCount = rightCounts.get(key) ?? 0;
     if (plan.operator === 'INTERSECT') {
@@ -4155,8 +4181,12 @@ async function* setOperationRows(
   }
 }
 
-function coerceSetRow(row: readonly TrinoValue[], columns: readonly QueryColumn[]): readonly TrinoValue[] {
-  return columns.map((column, index) => coerceSetValue(row[index] ?? null, column.type));
+function coerceSetRow(
+  row: readonly TrinoValue[],
+  columns: readonly QueryColumn[],
+  indexes?: readonly number[],
+): readonly TrinoValue[] {
+  return columns.map((column, index) => coerceSetValue(row[indexes?.[index] ?? index] ?? null, column.type));
 }
 
 function coerceSetValue(value: TrinoValue, type: QueryColumn['type'], context = 'Set operation'): TrinoValue {
@@ -4290,12 +4320,8 @@ function compareOutputRows(
   for (const item of sortItems) {
     const a = left[item.rowIndex] ?? null;
     const b = right[item.rowIndex] ?? null;
-    if (a === null || b === null) {
-      if (a === null && b === null) continue;
-      return a === null ? (item.nulls === 'FIRST' ? -1 : 1) : (item.nulls === 'FIRST' ? 1 : -1);
-    }
-    const order = compareValues(a, b);
-    if (order !== 0) return item.direction === 'DESC' ? -order : order;
+    const order = compareSortValues(a, b, item);
+    if (order !== 0) return order;
   }
   return 0;
 }
@@ -4334,7 +4360,7 @@ async function selectTableWriteTarget(
     if (branch !== 'main') throw new Error('Connector does not support branch writes for this statement');
     return { table };
   }
-  const selectedTable = await connector.getTableForVersion.call(connector, table, branch, session);
+  const selectedTable = await connector.getTableForVersion.call(connector, table, branch, session, { useCurrentSchema: true });
   const snapshotId = connector.getTableVersionId.call(connector, selectedTable);
   if (snapshotId === undefined) {
     if (branch !== 'main') throw new Error(`Connector cannot resolve branch ${branch} to a snapshot`);
@@ -4559,29 +4585,11 @@ async function enabledPrivilegePrincipals(
   return principals;
 }
 
-const ddlReservedWords = new Set([
-  'alter', 'and', 'as', 'auto', 'between', 'by', 'case', 'cast', 'constraint', 'create', 'cross', 'cube',
-  'current_catalog', 'current_date', 'current_path', 'current_role', 'current_schema', 'current_time',
-  'current_timestamp', 'current_user', 'deallocate', 'delete', 'describe', 'distinct', 'drop', 'else', 'end',
-  'escape', 'except', 'exists', 'extract', 'false', 'for', 'from', 'full', 'group', 'grouping', 'having', 'in',
-  'inner', 'insert', 'intersect', 'into', 'is', 'join', 'json_array', 'json_exists', 'json_object', 'json_query',
-  'json_serialize', 'json_table', 'json_value', 'left', 'like', 'listagg', 'localtime', 'localtimestamp',
-  'natural', 'normalize', 'not', 'null', 'on', 'or', 'order', 'outer', 'overlaps', 'prepare', 'recursive',
-  'right', 'rollup', 'select', 'skip', 'table', 'then', 'trim', 'true', 'uescape', 'union', 'unnest', 'using',
-  'values', 'when', 'where', 'with',
-]);
 
 function formatQualifiedIdentifier(parts: readonly string[]): string {
   return parts.map(formatSqlIdentifier).join('.');
 }
 
-function formatSqlIdentifier(identifier: string): string {
-  const normalized = identifier.toLocaleLowerCase('en-US');
-  if (identifier === normalized
-    && /^[a-z][a-z0-9_]*$/.test(identifier)
-    && !ddlReservedWords.has(normalized)) return identifier;
-  return `"${identifier.replace(/"/g, '""')}"`;
-}
 
 function matchesLikePattern(value: string, pattern: string | undefined, escape: string | undefined): boolean {
   if (pattern === undefined) return true;
@@ -4625,8 +4633,11 @@ function createQueryEvaluationContext(session: SessionContext, queryStartTime: n
     .find(([name]) => normalizeName(name) === normalizeName('time_zone'))?.[1];
   return {
     queryStartTime,
+    spatialPartitionCount: spatialPartitionCount(session.properties),
     timeZone: configuredTimeZone ?? session.timeZone ?? 'UTC',
+    ...(session.language === undefined ? {} : { language: session.language }),
     user: session.user,
+    ...(session.groups === undefined ? {} : { groups: [...new Set(session.groups)] }),
     currentRole: currentRoleForScope(session, session.catalog) ?? 'NONE',
     ...(session.catalog === undefined ? {} : { catalog: session.catalog }),
     ...(session.schema === undefined ? {} : { schema: session.schema }),
@@ -4673,6 +4684,13 @@ function showSessionProperties(session: SessionContext): SessionPropertyDisplay[
       defaultValue: '100MB',
       type: 'varchar',
       description: 'Maximum estimated build-side size for automatic broadcast joins.',
+    },
+    {
+      name: 'max_hash_partition_count',
+      value: currentValue('max_hash_partition_count') ?? '100',
+      defaultValue: '100',
+      type: 'integer',
+      description: 'Maximum number of partitions for distributed joins and aggregations',
     },
     {
       name: 'max_reordered_joins',
@@ -5054,6 +5072,11 @@ function explainRelationNode(
   joinSettings?: Pick<SelectPlan, 'joinDistributionType' | 'joinMaxBroadcastTableSizeBytes'>,
 ): ExplainNode {
   if (source.kind === 'single') return explainNode('SingleRow');
+  if (source.kind === 'sample') {
+    return explainNode(`Sample[${source.method}, ${source.ratio * 100}%]`, [], [
+      explainRelationNode(source.input, inputColumns, joinSettings),
+    ]);
+  }
   if (source.kind === 'scan') {
     const columns = source.columns.filter((column) => !column.hidden).map((column) => `${column.name}:${column.type}`);
     return explainNode(`TableScan[${source.catalog}.${source.schema}.${source.table}]`, [
@@ -5165,7 +5188,7 @@ function collectExplainIo(plan: QueryPlan): {
     }
     const visitSource = (source: PlanSource): void => {
       if (source.kind === 'scan') scans.push(source);
-      else if (source.kind === 'matchRecognize') visitSource(source.input);
+      else if (source.kind === 'matchRecognize' || source.kind === 'sample') visitSource(source.input);
       else if (source.kind === 'tableFunction') {
         source.arguments.forEach((argument) => {
           if (argument.kind === 'table') visitSource(argument.source);
@@ -5472,6 +5495,7 @@ function inferParameterTypes(plan: QueryPlan, count: number): readonly TrinoType
 
   const sourceColumns = (source: PlanSource): Column[] => {
     if (source.kind === 'single') return [];
+    if (source.kind === 'sample') return sourceColumns(source.input);
     if (source.kind === 'scan' || source.kind === 'tableFunction' || source.kind === 'matchRecognize') {
       const keyedColumns = source.keys.flatMap((key, index) => {
         const column = source.columns[index];
@@ -5508,6 +5532,10 @@ function inferParameterTypes(plan: QueryPlan, count: number): readonly TrinoType
 
   const visitSource = (source: PlanSource, columns: readonly Column[]): void => {
     if (source.kind === 'single' || source.kind === 'scan' || source.kind === 'jsonTable') return;
+    if (source.kind === 'sample') {
+      visitSource(source.input, columns);
+      return;
+    }
     if (source.kind === 'join') {
       if (source.condition !== undefined) visitExpression(source.condition, columns);
       visitSource(source.left, columns);
@@ -5619,6 +5647,7 @@ function outputColumnOrigin(
   const scans: Extract<PlanSource, { readonly kind: 'scan' }>[] = [];
   const visit = (source: PlanSource): void => {
     if (source.kind === 'scan') scans.push(source);
+    else if (source.kind === 'sample') visit(source.input);
     else if (source.kind === 'join') {
       visit(source.left);
       visit(source.right);
@@ -5970,6 +5999,7 @@ function containsRecursiveInput(plan: QueryPlan): boolean {
 function sourceContainsRecursiveInput(source: PlanSource): boolean {
   if (source.kind === 'single' || source.kind === 'scan' || source.kind === 'unnest' || source.kind === 'jsonTable') return false;
   if (source.kind === 'matchRecognize') return sourceContainsRecursiveInput(source.input);
+  if (source.kind === 'sample') return sourceContainsRecursiveInput(source.input);
   if (source.kind === 'tableFunction') {
     return source.arguments.some((argument) => argument.kind === 'table' && sourceContainsRecursiveInput(argument.source));
   }
@@ -5983,6 +6013,7 @@ function countSourceSplits(source: PlanSource): number {
   if (source.kind === 'unnest') return 0;
   if (source.kind === 'jsonTable') return 0;
   if (source.kind === 'matchRecognize') return countSourceSplits(source.input);
+  if (source.kind === 'sample') return countSourceSplits(source.input);
   if (source.kind === 'tableFunction') {
     return source.arguments.reduce((total, argument) => total
       + (argument.kind === 'table' ? countSourceSplits(argument.source) : 0), 0);
@@ -6323,6 +6354,7 @@ function collectColumnKeys(expression: Expression, output: Set<string>): void {
 }
 
 function relationKeys(source: RelationSource): Set<string> {
+  if (source.kind === 'sample') return relationKeys(source.input);
   if (source.kind === 'scan') return new Set(source.keys);
   if (source.kind === 'subquery') return new Set(source.keys);
   if (source.kind === 'unnest') return new Set(source.keys);
@@ -6362,7 +6394,7 @@ async function* aggregateJoinedRows(
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     if (plan.filter !== undefined && evaluate(plan.filter, row, evaluationContext) !== true) continue;
     const keys = plan.groupBy.map((expression) => evaluate(expression, row, evaluationContext));
-    const key = JSON.stringify(keys.map(valueKey));
+    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, work)));
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: plan.aggregateSpecs.map(createAccumulator) };
@@ -6406,7 +6438,7 @@ async function* aggregateResolvedRows(
       const keys = plan.groupBy.map((expression) =>
         included.has(expressionKey(expression)) ? evaluate(expression, row, evaluationContext) : null);
       const setValues = groupingSet.map((expression) => evaluate(expression, row, evaluationContext));
-      const key = JSON.stringify([setIndex, setValues.map(valueKey)]);
+      const key = JSON.stringify([setIndex, setValues.map((value) => trinoGroupingValueKey(value, work))]);
       let group = groups.get(key);
       if (group === undefined) {
         group = { keys, groupingSet, accumulators: plan.aggregateSpecs.map(createAccumulator), representative: row };
@@ -6544,7 +6576,7 @@ async function* aggregateRows(
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     const keys = partial.slice(0, plan.groupBy.length);
-    const key = JSON.stringify(keys.map(valueKey));
+    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, work)));
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: plan.aggregateSpecs.map(createAccumulator) };
@@ -6554,7 +6586,7 @@ async function* aggregateRows(
     plan.aggregateSpecs.forEach((spec, index) => {
       const accumulator = group?.accumulators[index];
       if (accumulator === undefined) throw new Error('Aggregate accumulator was not initialized');
-      offset += mergeAccumulator(accumulator, spec, partial, offset);
+      offset += mergeAccumulator(accumulator, spec, partial, offset, evaluationContext);
     });
   }
 
@@ -6602,7 +6634,7 @@ async function* distinctAndLimit(
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     const output = row.slice(0, plan.outputColumns.length);
     if (seen !== undefined) {
-      const key = JSON.stringify(output.map(valueKey));
+      const key = JSON.stringify(output.map((value) => trinoGroupingValueKey(value, work)));
       if (seen.has(key)) continue;
       seen.add(key);
     }
@@ -6627,18 +6659,10 @@ function compareRows(plan: SelectPlan, left: readonly TrinoValue[], right: reado
   for (const item of plan.sortItems) {
     const a = left[item.rowIndex] ?? null;
     const b = right[item.rowIndex] ?? null;
-    if (a === null || b === null) {
-      if (a === null && b === null) continue;
-      return a === null ? (item.nulls === 'FIRST' ? -1 : 1) : (item.nulls === 'FIRST' ? 1 : -1);
-    }
-    const order = compareValues(a, b);
-    if (order !== 0) return item.direction === 'DESC' ? -order : order;
+    const order = compareSortValues(a, b, item);
+    if (order !== 0) return order;
   }
   return 0;
-}
-
-function valueKey(value: TrinoValue): readonly [string, string] {
-  return ['value', trinoValueKey(value)];
 }
 
 async function* normalizeProjectionRows(
@@ -6648,7 +6672,7 @@ async function* normalizeProjectionRows(
 ): AsyncIterable<readonly TrinoValue[]> {
   const normalizedProjections = plan.projections
     .map((projection, index) => ({ index, type: projection.type }))
-    .filter(({ type }) => type === 'number' || isIntegerType(type) || type === 'real'
+    .filter(({ type }) => type === 'number' || isIntegerType(type) || type === 'real' || type === 'double'
       || type === 'uuid' || type === 'varbinary' || isTemporalType(type) || decimalTypeParameters(type) !== undefined
       || isIntervalType(type) || isCharacterType(type) || parseComplexType(type) !== undefined);
   let work = 0;

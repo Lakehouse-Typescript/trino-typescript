@@ -16,9 +16,12 @@ import {
   decimalTypeParameters,
   integerDecimalPrecision,
   isArrayValue,
+  isBingTileValue,
+  isColorValue,
   isCharValue,
   isCharacterType,
   isDecimalValue,
+  isGeometryValue,
   isIntegerType,
   isIntervalValue,
   isJsonValue,
@@ -26,10 +29,14 @@ import {
   isNumberValue,
   isRowValue,
   isTemporalValue,
+  isVariantValue,
   decimalType,
   varcharType,
 } from '../types.js';
+import { variantContainsNaN, variantKey } from './variant-key.js';
+import { geometryBytes } from './geometry-io.js';
 import { codePointLength, MAX_CHAR_LENGTH, MAX_VARCHAR_LENGTH, normalizeCharacterValue, trimCharPadding } from './characters.js';
+import { TrinoSqlError } from './errors.js';
 import {
   decimalCanonicalString,
   decimalCommonType,
@@ -142,6 +149,15 @@ class TypeStringParser {
       const scale = this.readInteger();
       this.expect(')');
       return ('decimal(' + precision + ',' + scale + ')') as TrinoType;
+    }
+    if (name === 'qdigest') {
+      this.expect('(');
+      const valueType = this.parseType();
+      this.expect(')');
+      if (valueType !== 'bigint' && valueType !== 'real' && valueType !== 'double') {
+        throw new Error('Invalid nested QDigest type ' + this.source);
+      }
+      return `qdigest(${valueType})`;
     }
     if (name === 'interval') {
       const start = this.readWord().toLowerCase() as IntervalUnit;
@@ -333,6 +349,16 @@ function normalizePrimitiveType(name: string): TrinoType | undefined {
     json: 'json',
     uuid: 'uuid',
     varbinary: 'varbinary',
+    hyperloglog: 'hyperloglog',
+    p4hyperloglog: 'p4hyperloglog',
+    tdigest: 'tdigest',
+    setdigest: 'setdigest',
+    geometry: 'geometry',
+    sphericalgeography: 'sphericalgeography',
+    bingtile: 'bingtile',
+    kdbtree: 'kdbtree',
+    color: 'color',
+    variant: 'variant',
     unknown: 'unknown',
     date: 'date',
   };
@@ -341,7 +367,7 @@ function normalizePrimitiveType(name: string): TrinoType | undefined {
 
 function isTypeWord(word: string): boolean {
   return ['array', 'map', 'row', 'decimal', 'time', 'timestamp', 'int', 'tinyint', 'smallint', 'integer', 'bigint', 'real',
-    'double', 'number', 'boolean', 'char', 'varchar', 'json', 'uuid', 'varbinary', 'unknown', 'date', 'interval'].includes(word.toLowerCase());
+    'double', 'number', 'boolean', 'char', 'varchar', 'json', 'uuid', 'varbinary', 'hyperloglog', 'p4hyperloglog', 'tdigest', 'setdigest', 'qdigest', 'geometry', 'sphericalgeography', 'bingtile', 'kdbtree', 'color', 'variant', 'unknown', 'date', 'interval'].includes(word.toLowerCase());
 }
 
 export function commonComplexType(types: readonly TrinoType[]): TrinoType | undefined {
@@ -379,6 +405,9 @@ export function commonComplexType(types: readonly TrinoType[]): TrinoType | unde
 function commonNestedType(types: readonly TrinoType[]): TrinoType | undefined {
   const known = types.filter((type) => type !== 'unknown');
   if (known.length === 0) return 'unknown';
+  if (known.every((type) => type === 'hyperloglog' || type === 'p4hyperloglog')) {
+    return known.includes('hyperloglog') ? 'hyperloglog' : 'p4hyperloglog';
+  }
   const character = commonCharacterType(known);
   if (character !== undefined) return character;
   const complex = commonComplexType(known);
@@ -440,9 +469,12 @@ export function coerceNestedValue(value: unknown, type: TrinoType, enforceCharac
     ] as const);
     const seen = new Set<string>();
     for (const [key] of coerced) {
-      if (key === null) throw new Error('MAP keys cannot be null');
+      if (key === null || !isMapValue(value) && containsNull(key)) {
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'MAP keys cannot be null or contain nulls');
+      }
+      if (containsVariantNaN(key)) continue;
       const keyString = trinoValueKey(key);
-      if (seen.has(keyString)) throw new Error('MAP cannot contain duplicate keys');
+      if (seen.has(keyString)) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'MAP cannot contain duplicate keys');
       seen.add(keyString);
     }
     return { kind: 'map', type: type as MapTrinoType, entries: coerced };
@@ -456,6 +488,13 @@ export function coerceNestedValue(value: unknown, type: TrinoType, enforceCharac
     type: type as RowTrinoType,
     values: values.map((item, index) => coerceNestedValue(item, descriptor.fields[index]!.type, enforceCharacterBounds)),
   };
+}
+
+function containsNull(value: TrinoValue): boolean {
+  if (value === null) return true;
+  if (isArrayValue(value) || isRowValue(value)) return value.values.some(containsNull);
+  if (isMapValue(value)) return value.entries.some(([key, item]) => containsNull(key) || containsNull(item));
+  return false;
 }
 
 function coercePrimitive(value: unknown, type: TrinoType, enforceCharacterBounds: boolean): TrinoValue {
@@ -604,14 +643,20 @@ export function subscriptValue(base: TrinoValue, index: TrinoValue): TrinoValue 
     const values = isArrayValue(base) ? base.values : base.values;
     const position = integerIndex(index);
     if (position < 1 || position > values.length) {
-      throw new Error('Subscript ' + position + ' is out of bounds for value with ' + values.length + ' elements');
+      const message = isRowValue(base)
+        ? `Subscript index out of bounds: ${position}, max value is ${values.length}`
+        : position === 0 ? 'SQL array indices start at 1'
+          : position < 0 ? `Array subscript is negative: ${position}`
+            : `Array subscript must be less than or equal to array length: ${position} > ${values.length}`;
+      throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', message);
     }
     return values[position - 1] ?? null;
   }
   if (isMapValue(base)) {
+    if (containsVariantNaN(index)) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Key not present in map');
     const key = trinoValueKey(index);
     const entry = base.entries.find(([candidate]) => trinoValueKey(candidate) === key);
-    if (entry === undefined) throw new Error('MAP subscript key is not present');
+    if (entry === undefined) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Key not present in map');
     return entry[1];
   }
   throw new Error('Subscript requires an ARRAY, MAP, or ROW value');
@@ -631,8 +676,24 @@ export function trinoValueKey(value: TrinoValue): string {
   return JSON.stringify(valueKeyParts(value));
 }
 
+export function containsVariantNaN(value: TrinoValue): boolean {
+  if (isVariantValue(value)) return variantContainsNaN(value);
+  if (isArrayValue(value) || isRowValue(value)) return value.values.some(containsVariantNaN);
+  if (isMapValue(value)) return value.entries.some(([key, item]) => containsVariantNaN(key) || containsVariantNaN(item));
+  return false;
+}
+
+export function trinoGroupingValueKey(value: TrinoValue, occurrence: number): string {
+  const key = trinoValueKey(value);
+  return containsVariantNaN(value) ? JSON.stringify(['nonreflexive', occurrence, key]) : key;
+}
+
 function valueKeyParts(value: TrinoValue): unknown {
   if (value === null) return ['null'];
+  if (isBingTileValue(value)) return ['bingtile', value.x, value.y, value.zoom];
+  if (isColorValue(value)) return ['color', value.value];
+  if (isVariantValue(value)) return ['variant', variantKey(value)];
+  if (isGeometryValue(value)) return [value.type, Buffer.from(geometryBytes(value)).toString('hex')];
   if (isNumberValue(value)) return ['numeric', numberCanonicalString(value)];
   if (isDecimalValue(value)) return ['numeric', decimalCanonicalString(value)];
   if (isIntervalValue(value)) return ['interval', intervalTypeParameters(value.type)!.family, String(value.value)];

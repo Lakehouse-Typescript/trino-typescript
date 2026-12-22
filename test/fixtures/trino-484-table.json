@@ -1,0 +1,186 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "WITH t(x, y) AS (VALUES (2, 'b'), (1, 'a')) TABLE t ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2), u(x) AS (VALUES 2, 3) TABLE t UNION TABLE u ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2), u(x) AS (VALUES 2, 3) TABLE t INTERSECT ALL TABLE u ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2), u(x) AS (VALUES 2, 3) TABLE t EXCEPT ALL TABLE u ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) SELECT q.x FROM (TABLE t) q ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) SELECT 2 IN (TABLE t) AS found",
+      "columns": [
+        {
+          "name": "found",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1) SELECT (TABLE t) AS value",
+      "columns": [
+        {
+          "name": "value",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2), u AS (TABLE t) SELECT * FROM u ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) TABLE t UNION ALL CORRESPONDING SELECT 3 AS x ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) SELECT EXISTS (TABLE t) AS found",
+      "columns": [
+        {
+          "name": "found",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) TABLE t ORDER BY x DESC LIMIT 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    }
+  ]
+}

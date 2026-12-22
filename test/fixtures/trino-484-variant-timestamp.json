@@ -1,0 +1,453 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-01 01:02:03.123456' AS variant) = CAST(TIMESTAMP '2024-01-01 01:02:03.123456000' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-01 01:02:03.123456' AS variant) = CAST(TIMESTAMP '2024-01-01 01:02:03.123456001' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '2024-01-01 01:02:03.123456' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456000' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A457520F0A63B5F9"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '2024-01-01 01:02:03.123456' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456000' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) = CAST(TIMESTAMP '1969-12-31 23:59:59.999999000' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant) = CAST(TIMESTAMP '1969-12-31 23:59:59.999999001' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999000' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F2C487BFB6424A29"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '1969-12-31 23:59:59.999999' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999000' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1970-01-01 00:00:00.000000' AS variant) = CAST(TIMESTAMP '1970-01-01 00:00:00.000000000' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1970-01-01 00:00:00.000000' AS variant) = CAST(TIMESTAMP '1970-01-01 00:00:00.000000001' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '1970-01-01 00:00:00.000000' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000000' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "1B65F65656C43FA7"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '1970-01-01 00:00:00.000000' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000000' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-02-29 12:00:00.000001' AS variant) = CAST(TIMESTAMP '2024-02-29 12:00:00.000001000' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-02-29 12:00:00.000001' AS variant) = CAST(TIMESTAMP '2024-02-29 12:00:00.000001001' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '2024-02-29 12:00:00.000001' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001000' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "49EDFD33511FA115"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '2024-02-29 12:00:00.000001' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001000' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001001' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-01 01:02:03.123456 UTC' AS variant) = CAST(TIMESTAMP '2024-01-01 01:02:03.123456000 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-01-01 01:02:03.123456 UTC' AS variant) = CAST(TIMESTAMP '2024-01-01 01:02:03.123456001 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '2024-01-01 01:02:03.123456 UTC' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456000 UTC' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "D7D24FE723591179"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '2024-01-01 01:02:03.123456 UTC' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456000 UTC' AS variant)),(CAST(TIMESTAMP '2024-01-01 01:02:03.123456001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999 UTC' AS variant) = CAST(TIMESTAMP '1969-12-31 23:59:59.999999000 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1969-12-31 23:59:59.999999 UTC' AS variant) = CAST(TIMESTAMP '1969-12-31 23:59:59.999999001 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '1969-12-31 23:59:59.999999 UTC' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999000 UTC' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "5C79F4C7B8025F46"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '1969-12-31 23:59:59.999999 UTC' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999000 UTC' AS variant)),(CAST(TIMESTAMP '1969-12-31 23:59:59.999999001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1970-01-01 00:00:00.000000 UTC' AS variant) = CAST(TIMESTAMP '1970-01-01 00:00:00.000000000 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '1970-01-01 00:00:00.000000 UTC' AS variant) = CAST(TIMESTAMP '1970-01-01 00:00:00.000000001 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '1970-01-01 00:00:00.000000 UTC' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000000 UTC' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "FDCCC8CD614B65AB"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '1970-01-01 00:00:00.000000 UTC' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000000 UTC' AS variant)),(CAST(TIMESTAMP '1970-01-01 00:00:00.000000001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-02-29 12:00:00.000001 UTC' AS variant) = CAST(TIMESTAMP '2024-02-29 12:00:00.000001000 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(TIMESTAMP '2024-02-29 12:00:00.000001 UTC' AS variant) = CAST(TIMESTAMP '2024-02-29 12:00:00.000001001 UTC' AS variant) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(v)) AS v FROM (VALUES (CAST(TIMESTAMP '2024-02-29 12:00:00.000001 UTC' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001000 UTC' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "125F570C3105E91F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v) AS v FROM (VALUES (CAST(TIMESTAMP '2024-02-29 12:00:00.000001 UTC' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001000 UTC' AS variant)),(CAST(TIMESTAMP '2024-02-29 12:00:00.000001001 UTC' AS variant))) t(v)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    }
+  ]
+}

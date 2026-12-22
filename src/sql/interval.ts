@@ -1,3 +1,4 @@
+import { TrinoSqlError } from './errors.js';
 import type { IntervalTrinoType, IntervalValue, TemporalValue, TrinoType, TrinoValue } from '../types.js';
 import { isDecimalValue, isIntervalValue, isNumberValue, isTemporalValue } from '../types.js';
 import { decimalToString } from './decimal.js';
@@ -328,7 +329,7 @@ export function intervalArithmetic(
   }
   const [numerator, denominator] = numericRatio(numeric);
   if (operator === '/') {
-    if (numerator === 0n) throw new Error('Division by zero');
+    if (numerator === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
     return fitInterval(roundRatio(interval.value * denominator, numerator), resultType, false);
   }
   if (operator === '*') {
@@ -380,7 +381,9 @@ function addIntervalToTemporal(temporal: TemporalValue, interval: IntervalValue,
     return addMonths(temporal, amount);
   }
   if (temporalParameters.kind === 'date') {
-    if (amount % picosPerDay !== 0n) throw new Error('DATE arithmetic requires a whole number of days');
+    if (amount % picosPerDay !== 0n) {
+      throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'DATE arithmetic requires a whole number of days');
+    }
   }
   const resultType = temporalParameters.kind === 'date'
     ? temporal.type
@@ -663,7 +666,7 @@ function isNumeric(value: TrinoValue): boolean {
 }
 
 function roundRatio(numerator: bigint, denominator: bigint): bigint {
-  if (denominator === 0n) throw new Error('Division by zero');
+  if (denominator === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
   if (denominator < 0n) return roundRatio(-numerator, -denominator);
   const quotient = numerator / denominator;
   const remainder = numerator % denominator;

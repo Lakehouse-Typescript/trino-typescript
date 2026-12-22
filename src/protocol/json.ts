@@ -20,10 +20,14 @@ const intervalTag = '$trinoInterval';
 const jsonTag = '$trinoJson';
 const complexTag = '$trinoComplex';
 const charTag = '$trinoChar';
+const floatTag = '$trinoFloat';
 
 export function stringifyProtocolJson(value: unknown): string {
   return JSON.stringify(value, (_key, current: unknown) => {
     if (typeof current === 'bigint') return { [bigintTag]: current.toString() };
+    if (typeof current === 'number' && (!Number.isFinite(current) || Object.is(current, -0))) {
+      return { [floatTag]: Object.is(current, -0) ? '-0' : String(current) };
+    }
     if (current instanceof Map) return { [mapTag]: [...current.entries()] };
     if (current instanceof Uint8Array) {
       return { [bytesTag]: Buffer.from(current).toString('base64') };
@@ -37,13 +41,13 @@ export function stringifyProtocolJson(value: unknown): string {
     if (isJsonValue(current)) return { [jsonTag]: jsonFormat(current) };
     if (isCharValue(current)) return { [charTag]: { type: current.type, value: current.value } };
     if (isArrayValue(current)) {
-      return { [complexTag]: { kind: 'array', type: current.type, values: current.values } };
+      return { [complexTag]: { tag: 'array', type: current.type, values: current.values } };
     }
     if (isMapValue(current)) {
-      return { [complexTag]: { kind: 'map', type: current.type, entries: current.entries } };
+      return { [complexTag]: { tag: 'map', type: current.type, entries: current.entries } };
     }
     if (isRowValue(current)) {
-      return { [complexTag]: { kind: 'row', type: current.type, values: current.values } };
+      return { [complexTag]: { tag: 'row', type: current.type, values: current.values } };
     }
     return current;
   });
@@ -51,6 +55,13 @@ export function stringifyProtocolJson(value: unknown): string {
 
 export function parseProtocolJson<T>(value: string): T {
   return JSON.parse(value, (_key, current: unknown) => {
+    if (current !== null && typeof current === 'object' && Object.keys(current).length === 1 && floatTag in current) {
+      const value = (current as Record<string, unknown>)[floatTag];
+      if (value === '-0') return -0;
+      if (value === 'NaN') return NaN;
+      if (value === 'Infinity') return Infinity;
+      if (value === '-Infinity') return -Infinity;
+    }
     if (
       current !== null
       && typeof current === 'object'
@@ -89,21 +100,22 @@ export function parseProtocolJson<T>(value: string): T {
       && complexTag in current
     ) {
       const complex = (current as Record<string, unknown>)[complexTag] as Record<string, unknown>;
-      if (complex.kind === 'array' && typeof complex.type === 'string' && Array.isArray(complex.values)) {
+      const kind = complex.tag ?? complex.kind;
+      if (kind === 'array' && typeof complex.type === 'string' && Array.isArray(complex.values)) {
         return {
           kind: 'array',
           type: complex.type as ArrayValue['type'],
           values: complex.values as ArrayValue['values'],
         } satisfies ArrayValue;
       }
-      if (complex.kind === 'map' && typeof complex.type === 'string' && Array.isArray(complex.entries)) {
+      if (kind === 'map' && typeof complex.type === 'string' && Array.isArray(complex.entries)) {
         return {
           kind: 'map',
           type: complex.type as MapValue['type'],
           entries: complex.entries as MapValue['entries'],
         } satisfies MapValue;
       }
-      if (complex.kind === 'row' && typeof complex.type === 'string' && Array.isArray(complex.values)) {
+      if (kind === 'row' && typeof complex.type === 'string' && Array.isArray(complex.values)) {
         return {
           kind: 'row',
           type: complex.type as RowValue['type'],

@@ -318,7 +318,13 @@ function writeJson(
   headers: Record<string, string> = {},
 ): void {
   response.writeHead(statusCode, { 'content-type': 'application/json; charset=utf-8', ...headers });
-  response.end(JSON.stringify(body));
+  response.end(JSON.stringify(body, (_key, value: unknown) => {
+    if (typeof value === 'bigint' || (typeof value === 'number' && Object.is(value, -0))) {
+      const json = JSON as typeof JSON & { rawJSON(text: string): unknown };
+      return json.rawJSON(typeof value === 'bigint' ? value.toString() : '-0.0');
+    }
+    return value;
+  }));
 }
 
 function header(request: IncomingMessage, name: string): string | undefined {

@@ -28,6 +28,7 @@ import { intervalToString } from './interval.js';
 import { numberCanonicalString } from './number.js';
 import { formatTemporalValue } from './temporal.js';
 import { SqlParseError } from './lexer.js';
+import { TrinoSqlError } from './errors.js';
 
 export type JoinDistributionType = 'AUTOMATIC' | 'BROADCAST' | 'PARTITIONED';
 export type JoinReorderingStrategy = 'AUTOMATIC' | 'ELIMINATE_CROSS_JOINS' | 'NONE';
@@ -71,6 +72,28 @@ export function parseMaxReorderedJoins(value: string): number {
   return maximum;
 }
 
+export function parsePartitionCount(value: string, property: string): number {
+  const normalized = value.trim();
+  const count = Number(normalized);
+  const maximum = property === 'fault_tolerant_execution_max_partition_count' ? 1000 : 2147483647;
+  if (!/^[+-]?\d+$/.test(normalized) || !Number.isSafeInteger(count) || count < -2147483648 || count > 2147483647) {
+    throw new TrinoSqlError('INVALID_SESSION_PROPERTY', "Invalid value '" + value + "' for session property " + property);
+  }
+  if (count < 1) throw new TrinoSqlError('INVALID_SESSION_PROPERTY', property + ' must be equal or greater than 1');
+  if (count > maximum) throw new TrinoSqlError('INVALID_SESSION_PROPERTY', property + ' must be equal or less than ' + maximum);
+  return count;
+}
+
+export function spatialPartitionCount(properties: Readonly<Record<string, string>>): number {
+  const entries = Object.entries(properties);
+  const get = (name: string): string | undefined => entries.find(([key]) => normalizeName(key) === name)?.[1];
+  const hash = get('max_hash_partition_count');
+  const faultTolerant = get('fault_tolerant_execution_max_partition_count');
+  const hashCount = hash === undefined ? 100 : parsePartitionCount(hash, 'max_hash_partition_count');
+  const faultTolerantCount = faultTolerant === undefined ? 50 : parsePartitionCount(faultTolerant, 'fault_tolerant_execution_max_partition_count');
+  return get('retry_policy')?.toUpperCase() === 'TASK' ? faultTolerantCount : hashCount;
+}
+
 export function parseDataSizeBytes(value: string): number {
   const match = /^(\d+(?:\.\d+)?)\s*([A-Z]+)$/i.exec(value.trim());
   const multiplier = match?.[2] === undefined ? undefined : dataSizeMultipliers[match[2].toUpperCase()];
@@ -109,6 +132,9 @@ export function applyQuerySessionProperties(
       throw new SqlParseError(error instanceof Error ? error.message : String(error), 0);
     }
     const serialized = sessionPropertyValue(value);
+    if (normalizedName === 'max_hash_partition_count' || normalizedName === 'fault_tolerant_execution_max_partition_count') {
+      parsePartitionCount(serialized, normalizedName);
+    }
     const existingName = Object.keys(properties)
       .find((name) => normalizeName(name) === normalizedName);
     if (existingName !== undefined) delete properties[existingName];

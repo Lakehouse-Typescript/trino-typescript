@@ -1,4 +1,4 @@
-import type { JsonNode, JsonValue, TrinoValue } from '../types.js';
+import type { JsonNode, JsonValue, TrinoType, TrinoValue } from '../types.js';
 import {
   isArrayValue,
   isCharValue,
@@ -24,6 +24,9 @@ import {
 } from './number.js';
 import { trimCharPadding } from './characters.js';
 import { formatTemporalValue } from './temporal.js';
+import { TrinoSqlError } from './errors.js';
+import { parseComplexType } from './complex.js';
+import { formatFloatingPointKey } from './floating-point.js';
 
 export function parseJsonText(text: string): JsonValue {
   return { kind: 'json', value: new JsonParser(text).parse() };
@@ -41,8 +44,8 @@ export function jsonNodeKey(value: JsonNode): string {
   return JSON.stringify(jsonNodeKeyParts(value));
 }
 
-export function jsonValueFromSqlValue(value: TrinoValue): JsonValue {
-  return { kind: 'json', value: nodeFromSqlValue(value) };
+export function jsonValueFromSqlValue(value: TrinoValue, type?: TrinoType): JsonValue {
+  return { kind: 'json', value: nodeFromSqlValue(value, type) };
 }
 
 export function jsonNodeToPlainValue(value: JsonNode): unknown {
@@ -57,7 +60,12 @@ export function jsonNodeToPlainValue(value: JsonNode): unknown {
 }
 
 export function jsonPathValue(value: JsonNode, path: string): JsonNode | undefined {
-  const steps = parseJsonPath(path);
+  let steps: readonly JsonPathStep[];
+  try {
+    steps = parseJsonPath(path);
+  } catch {
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Invalid JSON path: '${path}'`);
+  }
   let current: JsonNode | undefined = value;
   for (const step of steps) {
     if (current === undefined) return undefined;
@@ -857,7 +865,7 @@ function canonicalNumber(text: string): string {
   return `${sign}${digits}e${-scale}`;
 }
 
-function nodeFromSqlValue(value: TrinoValue): JsonNode {
+function nodeFromSqlValue(value: TrinoValue, type?: TrinoType): JsonNode {
   if (value === null) return { kind: 'null' };
   if (isJsonValue(value)) return value.value;
   if (isCharValue(value)) return { kind: 'string', value: trimCharPadding(value.value) };
@@ -865,6 +873,10 @@ function nodeFromSqlValue(value: TrinoValue): JsonNode {
   if (typeof value === 'string') return { kind: 'string', value };
   if (typeof value === 'bigint') return { kind: 'number', text: value.toString() };
   if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return { kind: 'string', value: String(value) };
+    if (type === 'real' || type === 'double') {
+      return { kind: 'number', text: formatFloatingPointKey(value, type === 'real') };
+    }
     const text = JSON.stringify(value);
     if (text === undefined) throw new Error('Cannot cast a non-finite number to JSON');
     return { kind: 'number', text };
@@ -876,16 +888,39 @@ function nodeFromSqlValue(value: TrinoValue): JsonNode {
   }
   if (isTemporalValue(value)) return { kind: 'string', value: formatTemporalValue(value) };
   if (isIntervalValue(value)) return { kind: 'string', value: intervalToString(value) };
-  if (isArrayValue(value)) return { kind: 'array', values: value.values.map(nodeFromSqlValue) };
-  if (isRowValue(value)) return { kind: 'array', values: value.values.map(nodeFromSqlValue) };
-  if (isMapValue(value)) {
+  if (isArrayValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    return {
+      kind: 'array',
+      values: value.values.map((item) => nodeFromSqlValue(item, descriptor?.kind === 'array' ? descriptor.elementType : undefined)),
+    };
+  }
+  if (isRowValue(value)) {
+    const descriptor = parseComplexType(value.type);
     return {
       kind: 'object',
-      entries: value.entries.map(([key, item]) => {
-        const text = typeof key === 'string' ? key : isCharValue(key) ? trimCharPadding(key.value) : undefined;
-        if (text === undefined) throw new Error('JSON object keys must be VARCHAR values');
-        return { key: text, value: nodeFromSqlValue(item) };
+      entries: value.values.map((item, index) => {
+        const field = descriptor?.kind === 'row' ? descriptor.fields[index] : undefined;
+        return { key: field?.name ?? '', value: nodeFromSqlValue(item, field?.type) };
       }),
+    };
+  }
+  if (isMapValue(value)) {
+    const descriptor = parseComplexType(value.type);
+    const keyType = descriptor?.kind === 'map' ? descriptor.keyType : undefined;
+    const valueType = descriptor?.kind === 'map' ? descriptor.valueType : undefined;
+    const entries = value.entries.map(([key, item]) => {
+      const text = typeof key === 'string' ? key
+        : isCharValue(key) ? trimCharPadding(key.value)
+          : typeof key === 'bigint' || typeof key === 'boolean' ? String(key)
+            : typeof key === 'number' ? formatFloatingPointKey(key, keyType === 'real')
+              : isDecimalValue(key) ? decimalToString(key) : undefined;
+      if (text === undefined) throw new Error('Unsupported JSON object key type');
+      return { key: text, value: nodeFromSqlValue(item, valueType) };
+    });
+    return {
+      kind: 'object',
+      entries: entries.sort((left, right) => left.key < right.key ? -1 : left.key > right.key ? 1 : 0),
     };
   }
   if (value instanceof Uint8Array) throw new Error('Cannot cast VARBINARY to JSON');
@@ -1083,7 +1118,8 @@ class JsonParser {
       if (formatted === undefined) this.fail('Exponent-form JSON number is out of range');
       text = formatted;
     }
-    return { kind: 'number', text };
+    return { kind: 'number', text, ...(/[eE]/.test(match[0]) ? { floating: true as const,
+      ...(Object.is(Number(match[0]), -0) ? { negativeZero: true as const } : {}) } : {}) };
   }
 
   private parseKeyword<T extends JsonNode>(keyword: string, value: T): T {

@@ -1,0 +1,279 @@
+{
+  "referenceVersion": "484",
+  "types": [
+    "tinyint",
+    "smallint",
+    "integer",
+    "bigint",
+    "real",
+    "double",
+    "decimal(8,2)",
+    "number",
+    "boolean",
+    "varchar",
+    "char(3)",
+    "json",
+    "uuid",
+    "varbinary",
+    "date",
+    "time(3)",
+    "time(3) with time zone",
+    "timestamp(3)",
+    "timestamp(3) with time zone",
+    "interval day to second",
+    "interval year to month",
+    "array(integer)",
+    "array(varchar)",
+    "map(integer,integer)",
+    "row(integer)"
+  ],
+  "allowed": {
+    "tinyint": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "smallint": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "integer": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "bigint": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "real": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "double": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "decimal(8,2)": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "number": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "varchar",
+      "json"
+    ],
+    "boolean": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json"
+    ],
+    "varchar": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "char(3)",
+      "json",
+      "uuid",
+      "varbinary",
+      "date",
+      "time(3)",
+      "time(3) with time zone",
+      "timestamp(3)",
+      "timestamp(3) with time zone",
+      "interval day to second",
+      "interval year to month"
+    ],
+    "char(3)": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "number",
+      "boolean",
+      "varchar",
+      "char(3)",
+      "varbinary",
+      "date",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "json": [
+      "tinyint",
+      "smallint",
+      "integer",
+      "bigint",
+      "real",
+      "double",
+      "decimal(8,2)",
+      "number",
+      "boolean",
+      "varchar",
+      "json",
+      "date",
+      "time(3)",
+      "array(integer)",
+      "array(varchar)",
+      "map(integer,integer)",
+      "row(integer)"
+    ],
+    "uuid": [
+      "varchar",
+      "uuid",
+      "varbinary"
+    ],
+    "varbinary": [
+      "uuid",
+      "varbinary"
+    ],
+    "date": [
+      "varchar",
+      "json",
+      "date",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "time(3)": [
+      "varchar",
+      "time(3)",
+      "time(3) with time zone",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "time(3) with time zone": [
+      "varchar",
+      "time(3)",
+      "time(3) with time zone",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "timestamp(3)": [
+      "varchar",
+      "json",
+      "date",
+      "time(3)",
+      "time(3) with time zone",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "timestamp(3) with time zone": [
+      "varchar",
+      "date",
+      "time(3)",
+      "time(3) with time zone",
+      "timestamp(3)",
+      "timestamp(3) with time zone"
+    ],
+    "interval day to second": [
+      "varchar",
+      "interval day to second"
+    ],
+    "interval year to month": [
+      "varchar",
+      "interval year to month"
+    ],
+    "array(integer)": [
+      "json",
+      "array(integer)",
+      "array(varchar)"
+    ],
+    "array(varchar)": [
+      "json",
+      "array(integer)",
+      "array(varchar)"
+    ],
+    "map(integer,integer)": [
+      "json",
+      "map(integer,integer)"
+    ],
+    "row(integer)": [
+      "json",
+      "row(integer)"
+    ]
+  }
+}

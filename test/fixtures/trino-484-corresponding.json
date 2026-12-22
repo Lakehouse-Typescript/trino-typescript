@@ -1,0 +1,646 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) UNION ALL CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ],
+        [
+          1,
+          "a"
+        ],
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          null,
+          "n"
+        ],
+        [
+          null,
+          "n"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) UNION ALL CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "1.0",
+          "a"
+        ],
+        [
+          "2.0",
+          "b"
+        ],
+        [
+          "2.0",
+          "b"
+        ],
+        [
+          "3.0",
+          "c"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b UNION ALL CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) UNION DISTINCT CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          null,
+          "n"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) UNION DISTINCT CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "1.0",
+          "a"
+        ],
+        [
+          "2.0",
+          "b"
+        ],
+        [
+          "3.0",
+          "c"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b UNION DISTINCT CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) INTERSECT ALL CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          null,
+          "n"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) INTERSECT ALL CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "2.0",
+          "b"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b INTERSECT ALL CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) INTERSECT DISTINCT CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          null,
+          "n"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) INTERSECT DISTINCT CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "2.0",
+          "b"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b INTERSECT DISTINCT CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) EXCEPT ALL CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) EXCEPT ALL CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "1.0",
+          "a"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b EXCEPT ALL CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a'), (1, 'a'), (2, 'b'), (CAST(NULL AS integer), 'n')) t(id, name) EXCEPT DISTINCT CORRESPONDING SELECT * FROM (VALUES ('a', 1), ('b', 2), ('b', 2), ('n', CAST(NULL AS integer))) t(name, id) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "sql": "SELECT * FROM (VALUES (1, 'a', 7), (2, 'b', 8)) t(id, name, extra) EXCEPT DISTINCT CORRESPONDING SELECT * FROM (VALUES ('b', 2.0, true), ('c', 3.0, false)) t(name, id, other) ORDER BY 1 NULLS LAST, 2",
+      "columns": [
+        {
+          "name": "id",
+          "type": "decimal(11, 1)"
+        },
+        {
+          "name": "name",
+          "type": "varchar(1)"
+        }
+      ],
+      "rows": [
+        [
+          "1.0",
+          "a"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b EXCEPT DISTINCT CORRESPONDING SELECT 2 AS b, 9 AS c ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "sql": "SELECT 1 UNION ALL CORRESPONDING SELECT 2",
+      "error": "MISSING_COLUMN_NAME",
+      "errorCode": 55,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 UNION ALL CORRESPONDING SELECT 3 AS a, 4",
+      "error": "MISSING_COLUMN_NAME",
+      "errorCode": 55,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS a UNION ALL CORRESPONDING SELECT 3 AS a",
+      "error": "AMBIGUOUS_NAME",
+      "errorCode": 62,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS x, 3 AS x UNION ALL CORRESPONDING SELECT 4 AS a",
+      "error": "AMBIGUOUS_NAME",
+      "errorCode": 62,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a UNION ALL CORRESPONDING SELECT 2 AS b, 3 AS b",
+      "error": "AMBIGUOUS_NAME",
+      "errorCode": 62,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a UNION ALL CORRESPONDING SELECT 2 AS b",
+      "error": "MISMATCHED_COLUMN_ALIASES",
+      "errorCode": 61,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a UNION ALL CORRESPONDING BY (a) SELECT 2 AS a",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS _col0 UNION ALL CORRESPONDING SELECT 2 AS _col0 ORDER BY 1",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS \"A\", 2 AS b UNION ALL CORRESPONDING SELECT 3 AS B, 4 AS a ORDER BY 1",
+      "columns": [
+        {
+          "name": "A",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (VALUES 1) UNION ALL CORRESPONDING SELECT * FROM (VALUES 2)",
+      "error": "MISSING_COLUMN_NAME",
+      "errorCode": 55,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "VALUES 1 UNION ALL CORRESPONDING VALUES 2",
+      "error": "MISSING_COLUMN_NAME",
+      "errorCode": 55,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH a AS (SELECT 1) SELECT * FROM a UNION ALL CORRESPONDING SELECT 2 AS _col0",
+      "error": "MISSING_COLUMN_NAME",
+      "errorCode": 55,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH a(x) AS (VALUES 1), b(y, x) AS (VALUES (2, 3)) SELECT * FROM a UNION ALL CORRESPONDING SELECT * FROM b ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b UNION ALL CORRESPONDING SELECT 3 AS b, 4 AS a UNION ALL CORRESPONDING SELECT 5 AS a, 6 AS b ORDER BY 1",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS b UNION ALL CORRESPONDING SELECT 3 AS b, 4 AS a INTERSECT CORRESPONDING SELECT 4 AS a, 3 AS b",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "(SELECT 1 AS a, 2 AS b UNION ALL CORRESPONDING SELECT 3 AS b, 4 AS a) UNION ALL CORRESPONDING SELECT 5 AS b ORDER BY 1",
+      "columns": [
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a UNION ALL CORRESPONDING SELECT CAST(2 AS varchar) AS a",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT 1 AS a, 2 AS unused UNION ALL CORRESPONDING SELECT 3 AS a, 4 AS extra ORDER BY a",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT * FROM (SELECT 1 AS a, 2 AS b) q UNION ALL CORRESPONDING SELECT * FROM (SELECT 3 AS b, 4 AS a) p ORDER BY 1",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        },
+        {
+          "name": "b",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a UNION CORRESPONDING SELECT 1 AS a",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT 1 AS a UNION CORRESPONDING SELECT 2 AS a UNION SELECT 3 AS a ORDER BY 1",
+      "columns": [
+        {
+          "name": "a",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    }
+  ]
+}

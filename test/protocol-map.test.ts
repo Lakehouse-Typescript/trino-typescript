@@ -13,5 +13,5 @@ test('client protocol encodes MAP values as JSON objects', async () => {
     { user: 'test-user', catalog: 'memory', schema: 'default', properties: {} },
   );
 
-  assert.deepEqual(JSON.parse(JSON.stringify(page.data)), [[{ first: '1', second: '2' }]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.data)), [[{ first: 1, second: 2 }]]);
 });

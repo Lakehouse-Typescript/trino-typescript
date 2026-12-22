@@ -1,0 +1,2006 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT tdigest_agg(x) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAA8D8AAAAAAABZQAAAAAAAAPA/AQAAAAAAAAAAAPA/AAAAAAAA8D8="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAAAEAAAAAAAABZQAAAAAAAAABAAgAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAADwPwAAAAAAAPA/"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAACEAAAAAAAABZQAAAAAAAAAhAAwAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAIQAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAAFEAAAAAAAABZQAAAAAAAABRABQAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAIQAAAAAAAABBAAAAAAAAAFEAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(tdigest_agg(x)) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "tdigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F000000000000F03F0000000000005940000000000000F03F01000000000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F00000000000000400000000000005940000000000000004002000000000000000000F03F0000000000000040000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F00000000000008400000000000005940000000000000084003000000000000000000F03F00000000000000400000000000000840000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F00000000000014400000000000005940000000000000144005000000000000000000F03F0000000000000040000000000000084000000000000010400000000000001440000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F0000000000002440000000000000594000000000000024400A000000000000000000F03F000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001C40000000000000204000000000000022400000000000002440000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F00000000000049400000000000005940000000000000494026000000000000000000F03F000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001C40000000000000204000000000000022400000000000002440000000000000264000000000000028400000000000002A400000000000002D40000000000080304000000000008032400000000000803440000000000080364000000000008038400000000000803A400000000000803C400000000000803E400000000000404040000000000040414000000000004042400000000000004340000000000080434000000000000044400000000000804440000000000000454000000000008045400000000000004640000000000080464000000000000047400000000000804740000000000000484000000000008048400000000000004940000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000004000000000000000400000000000000040000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F0000000000005940000000000000594000000000000059402A000000000000000000F03F000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001C4000000000000020400000000000002240000000000000244000000000000027400000000000002B400000000000002F400000000000003240000000000000354000000000008038400000000000803C4000000000008040400000000000004340000000000080454000000000000048400000000000804A400000000000004D400000000000804F4000000000000051400000000000205240000000000020534000000000000054400000000000C0544000000000006055400000000000E0554000000000006056400000000000C056400000000000005740000000000040574000000000008057400000000000C057400000000000005840000000000040584000000000008058400000000000C058400000000000005940000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F0000000000000040000000000000004000000000000000400000000000000840000000000000084000000000000010400000000000001040000000000000144000000000000014400000000000001440000000000000144000000000000014400000000000001440000000000000144000000000000014400000000000001040000000000000104000000000000008400000000000000840000000000000004000000000000000400000000000000040000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F0000000000408F4000000000000059400000000000408F4032000000000000000000F03F000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001C40000000000000214000000000000025400000000000002A40000000000080304000000000000035400000000000003B4000000000008041400000000000C046400000000000C04D400000000000605340000000000020594000000000004060400000000000E064400000000000906A400000000000B870400000000000C0744000000000005079400000000000407E400000000000A081400000000000FC834000000000001C86400000000000F4874000000000008089400000000000C48A400000000000C88B400000000000948C400000000000308D400000000000A88D400000000000048E4000000000004C8E400000000000848E400000000000B08E400000000000D08E400000000000E88E400000000000FC8E400000000000088F400000000000108F400000000000188F400000000000208F400000000000288F400000000000308F400000000000388F400000000000408F40000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000004000000000000000400000000000000840000000000000104000000000000014400000000000001C4000000000000022400000000000002840000000000000304000000000000034400000000000003A400000000000804040000000000080444000000000000049400000000000004E400000000000405140000000000040534000000000004054400000000000C05340000000000000524000000000000050400000000000004B40000000000080464000000000000042400000000000003D40000000000000364000000000000031400000000000002A400000000000002440000000000000204000000000000018400000000000001440000000000000084000000000000008400000000000000040000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x) AS varbinary)) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F000000000088B3400000000000005940000000000088B3403A000000000000000000F03F000000000000004000000000000008400000000000001040000000000000144000000000000018400000000000001E4000000000000024400000000000002B40000000000080314000000000000036400000000000003C40000000000000424000000000004047400000000000004E4000000000006053400000000000205940000000000050604000000000001065400000000000F06A40000000000010714000000000005875400000000000B07B4000000000001C824000000000004087400000000000C48D400000000000F49240000000000016984000000000003A9E4000000000005EA240000000000047A5400000000000F5A74000000000005AAA4000000000007CAC40000000000088AE40000000008015B0400000000080D3B040000000008084B14000000000000AB24000000000006DB2400000000080BAB2400000000080F3B24000000000001DB34000000000003BB340000000008050B340000000000060B34000000000006BB340000000000073B340000000000079B34000000000007DB34000000000807FB340000000008081B340000000000083B340000000000084B340000000000085B340000000000086B340000000000087B340000000000088B340000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000004000000000000008400000000000001040000000000000104000000000000014400000000000001C40000000000000224000000000000028400000000000002E4000000000000034400000000000003A40000000000000414000000000000045400000000000004A400000000000804F4000000000008052400000000000206040000000000000624000000000002067400000000000006D40000000000010724000000000000077400000000000207A400000000000F079400000000000A074400000000000407640000000000010704000000000001072400000000000606D40000000000000674000000000008068400000000000C063400000000000405B400000000000405640000000000080504000000000000048400000000000804140000000000000394000000000000032400000000000002A4000000000000022400000000000001C400000000000001440000000000000084000000000000000400000000000000040000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F000000000000F03F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0e0) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          5.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          10.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          50.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          100.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1000.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1e0) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          5000.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          6.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          25.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          50.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          500.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2500.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            2.0,
+            3.0,
+            3.0,
+            3.0,
+            3.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            5.0,
+            5.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            2.0,
+            3.0,
+            6.0,
+            8.0,
+            10.0,
+            10.0,
+            10.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            6.0,
+            13.0,
+            25.5,
+            38.0,
+            46.0,
+            50.0,
+            50.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            2.0,
+            10.0,
+            25.5,
+            50.5,
+            75.5,
+            91.0,
+            100.0,
+            100.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            10.5,
+            100.5,
+            250.5,
+            500.5,
+            750.5,
+            900.5,
+            990.5,
+            1000.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            50.5,
+            500.5,
+            1250.5,
+            2500.5,
+            3750.5,
+            4500.5,
+            4950.5,
+            5000.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), CAST(ARRAY[] AS array(double))) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          1.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 3)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          3.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          6.0
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 50)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          25.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          50.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          500.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest), 0.5e0) AS v FROM UNNEST(sequence(1, 5000)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          2500.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x, w) AS v FROM (VALUES (1e0,1e0),(2e0,2e0),(3e0,3e0),(4e0,4e0),(5e0,5e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAAFEAAAAAAAABZQAAAAAAAAC5ABQAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAIQAAAAAAAABBAAAAAAAAAFEAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x, w) AS v FROM (VALUES (1e0,1.5e0),(2e0,2.5e0),(3e0,3.5e0),(NULL,4e0),(5e0,NULL)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAACEAAAAAAAABZQAAAAAAAAB5AAwAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAIQAAAAAAAAPg/AAAAAAAABEAAAAAAAAAMQA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x, w) AS v FROM (VALUES (-10e0,2e0),(-10e0,2e0),(0e0,20e0),(10e0,2e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAACTAAAAAAAAAJEAAAAAAAABZQAAAAAAAADpABAAAAAAAAAAAACTAAAAAAAAAJMAAAAAAAAAAAAAAAAAAACRAAAAAAAAAAEAAAAAAAAAAQAAAAAAAADRAAAAAAAAAAEA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x, w) AS v FROM (VALUES (1e0,1000e0),(2e0,1000e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAAAEAAAAAAAABZQAAAAAAAQJ9AAgAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAECPQAAAAAAAQI9A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x, w) AS varbinary)) AS v FROM (VALUES (1e0,1e0),(2e0,2e0),(3e0,3e0),(4e0,4e0),(5e0,5e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F000000000000144000000000000059400000000000002E4005000000000000000000F03F0000000000000040000000000000084000000000000010400000000000001440000000000000F03F0000000000000040000000000000084000000000000010400000000000001440"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x, w) AS varbinary)) AS v FROM (VALUES (1e0,1.5e0),(2e0,2.5e0),(3e0,3.5e0),(NULL,4e0),(5e0,NULL)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F000000000000084000000000000059400000000000001E4003000000000000000000F03F00000000000000400000000000000840000000000000F83F00000000000004400000000000000C40"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x, w) AS varbinary)) AS v FROM (VALUES (-10e0,2e0),(-10e0,2e0),(0e0,20e0),(10e0,2e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0000000000000024C0000000000000244000000000000059400000000000003A400400000000000000000024C000000000000024C0000000000000000000000000000024400000000000000040000000000000004000000000000034400000000000000040"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(tdigest_agg(x, w) AS varbinary)) AS v FROM (VALUES (1e0,1000e0),(2e0,1000e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00000000000000F03F000000000000004000000000000059400000000000409F4002000000000000000000F03F00000000000000400000000000408F400000000000408F40"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x, w), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM (VALUES (1e0,1e0),(2e0,2e0),(3e0,3e0),(4e0,4e0),(5e0,5e0)) t(x,w)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.5,
+            2.7,
+            3.857142857142857,
+            4.722222222222222,
+            5.0,
+            5.0,
+            5.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x, w), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM (VALUES (1e0,1.5e0),(2e0,2.5e0),(3e0,3.5e0),(NULL,4e0),(5e0,NULL)) t(x,w)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.5625,
+            2.3333333333333335,
+            2.9583333333333335,
+            3.0,
+            3.0,
+            3.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x, w), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM (VALUES (-10e0,2e0),(-10e0,2e0),(0e0,20e0),(10e0,2e0)) t(x,w)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            -10.0,
+            -10.0,
+            -10.0,
+            -6.818181818181818,
+            -0.9090909090909101,
+            5.0,
+            8.545454545454547,
+            10.0,
+            10.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x, w), ARRAY[0e0, 0.01e0, 0.1e0, 0.25e0, 0.5e0, 0.75e0, 0.9e0, 0.99e0, 1e0]) AS v FROM (VALUES (1e0,1000e0),(2e0,1000e0)) t(x,w)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.5,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x) AS v FROM (VALUES CAST(NULL AS double), CAST(NULL AS double)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(x, w) AS v FROM (VALUES (1e0,CAST(NULL AS double)),(NULL,2e0)) t(x,w)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 0.5e0) AS v FROM (VALUES CAST(NULL AS double)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg('a') AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg() AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(1e0, 0e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(1e0, -1e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(1e0, 0.5e0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(1e0, nan()) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(1e0, infinity()) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(nan()) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(infinity()) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT tdigest_agg(-infinity()) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(X'00' AS tdigest) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(X'01' AS tdigest) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('abc' AS tdigest) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), -0.1e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), 1.1e0) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), nan()) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          "NaN"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(x), CAST(NULL AS double)) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.9e0, 0.1e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.5e0, nan()]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            3.0,
+            "NaN"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[nan(), 0.5e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0e0, CAST(NULL AS double), 1e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            1.0,
+            5.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.5e0, CAST(NULL AS double)]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[-0.1e0, 0.5e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.5e0, 1.1e0]) AS v FROM UNNEST(sequence(1, 5)) t(x)",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(1, 0.5e0) AS v",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(1e0), 0.5e0) AS v",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(1e0), 'x') AS v",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT merge(x) AS v FROM UNNEST(ARRAY[CAST(NULL AS tdigest)]) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT merge(x) AS v FROM (SELECT tdigest_agg(x) x FROM UNNEST(sequence(1, 20)) t(x) GROUP BY x % 4) t",
+      "columns": [
+        {
+          "name": "v",
+          "type": "tdigest"
+        }
+      ],
+      "rows": [
+        [
+          "AAAAAAAAAPA/AAAAAAAANEAAAAAAAABZQAAAAAAAADRAFAAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAIQAAAAAAAABBAAAAAAAAAFEAAAAAAAAAYQAAAAAAAABxAAAAAAAAAIEAAAAAAAAAiQAAAAAAAACRAAAAAAAAAJkAAAAAAAAAoQAAAAAAAACpAAAAAAAAALEAAAAAAAAAuQAAAAAAAADBAAAAAAAAAMUAAAAAAAAAyQAAAAAAAADNAAAAAAAAANEAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(merge(d), ARRAY[0e0, 0.25e0, 0.5e0, 0.75e0, 1e0]) AS v FROM (SELECT tdigest_agg(x) d FROM UNNEST(sequence(1, 20)) t(x) GROUP BY x % 4) t",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            6.0,
+            11.0,
+            16.0,
+            20.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT value_at_quantile(merge(d), 0.5e0) AS v FROM (SELECT tdigest_agg(x) d FROM UNNEST(sequence(1, 1000)) t(x) GROUP BY x % 4) t",
+      "absoluteTolerance": 0.5,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          500.09494833524684
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(tdigest_agg(x) AS varbinary))) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 10)) t(x)) t",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "4A0382B5357F05D6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.01e0, 0.1e0, 0.5e0, 0.9e0, 0.99e0]) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 10)) t(x)) t",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            10.0,
+            20.0,
+            57.0,
+            94.0,
+            94.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(tdigest_agg(x) AS varbinary))) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 100)) t(x)) t",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "44D4DF0F98AD2608"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.01e0, 0.1e0, 0.5e0, 0.9e0, 0.99e0]) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 100)) t(x)) t",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            2.0,
+            10.0,
+            50.5,
+            91.0,
+            100.0
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(tdigest_agg(x) AS varbinary))) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 1000)) t(x)) t",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "40D13C9EDCD07E0E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.01e0, 0.1e0, 0.5e0, 0.9e0, 0.99e0]) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 1000)) t(x)) t",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            1.0,
+            9.73076923076923,
+            50.01314853883419,
+            90.44446493330875,
+            99.6
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(tdigest_agg(x) AS varbinary))) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 5000)) t(x)) t",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E0E66FC76F8E3F2C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(x), ARRAY[0.01e0, 0.1e0, 0.5e0, 0.9e0, 0.99e0]) AS v FROM (SELECT (x * 37) % 101 AS x FROM UNNEST(sequence(1, 5000)) t(x)) t",
+      "absoluteTolerance": 1e-12,
+      "relativeTolerance": 1e-14,
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(double)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            0.5726495726495727,
+            9.630240924387266,
+            50.01073998746607,
+            90.40445945491815,
+            99.56912442396313
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(NUMBER '1') AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT value_at_quantile(tdigest_agg(1e0), NUMBER '0.5') AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT values_at_quantiles(tdigest_agg(1e0), ARRAY[NUMBER '0.5']) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(CAST(tdigest_agg(x) AS tdigest) AS varbinary))) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0EC70721ABA40C3B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(CAST(CAST(tdigest_agg(x) AS varbinary) AS tdigest) AS varbinary))) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0EC70721ABA40C3B"
+        ]
+      ]
+    }
+  ]
+}

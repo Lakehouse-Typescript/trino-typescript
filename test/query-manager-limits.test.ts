@@ -20,6 +20,6 @@ test('query manager bounds active query retention', async () => {
 
   assert.equal(manager.cancel(active.queryId), true);
   const next = await manager.submit('SELECT 2', session);
-  assert.deepEqual(next.data, [['2']]);
+  assert.deepEqual(next.data, [[2]]);
   assert.equal(manager.getState(active.queryId), undefined);
 });

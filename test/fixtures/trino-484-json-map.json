@@ -1,0 +1,1046 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT is_json_scalar('null')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('null'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('true')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('true'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('false')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('false'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('1')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('1'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('1.5')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('1.5'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('\"x\"')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('\"x\"'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('[]')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('[]'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('{}')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('{}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('[1,2]')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('[1,2]'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('{\"x\":1}')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('{\"x\":1}'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar(''))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('bad')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('bad'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('1 2')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('1 2'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('true false')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('true false'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(' [1] ')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar(' [1] '))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('null ')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('null '))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('\"unterminated')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('\"unterminated'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar('[1,]')",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT try(is_json_scalar('[1,]'))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON 'null')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON 'true')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON '1')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON '\"x\"')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON '[]')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(JSON '{}')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(CAST(NULL AS JSON))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(CAST(NULL AS varchar))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(true)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "true"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(false)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "false"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(1)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(-1234567890123456789)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-1234567890123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(1.25e0)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.25"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(nan())",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"NaN\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(infinity())",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"Infinity\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(DECIMAL '1.2300')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.2300"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(NUMBER '123.456')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "123.456"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar('a\\b😀')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"a\\\\b😀\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(CAST('abc' AS char(5)))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"abc  \""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(DATE '2024-01-02')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2024-01-02\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(TIME '03:04:05.123')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"03:04:05.123\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(TIMESTAMP '2024-01-02 03:04:05.123')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2024-01-02 03:04:05.123\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(TIMESTAMP '2024-01-02 03:04:05.123 +05:30')",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "\"2024-01-02 03:04:05.123 +05:30\""
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT json_scalar(JSON '1')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT json_scalar(X'01')",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT json_scalar(ARRAY[1])",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT json_scalar(INTERVAL '1' DAY)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries(NULL)",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(unknown, array(unknown))"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(CAST(NULL AS array(row(integer,varchar))))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(integer, array(varchar))"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(unknown, array(unknown))"
+        }
+      ],
+      "rows": [
+        [
+          {}
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(1,'a'),ROW(2,'b'),ROW(1,'c'),ROW(1,NULL)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(integer, array(varchar(1)))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": [
+              "a",
+              "c",
+              null
+            ],
+            "2": [
+              "b"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW('a',1),ROW('b',2),ROW('a',3)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(varchar(1), array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "a": [
+              1,
+              3
+            ],
+            "b": [
+              2
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(1,1),NULL])",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(CAST(NULL AS integer),1)])",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(1,NULL),ROW(1,NULL)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(integer, array(unknown))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": [
+              null,
+              null
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(1,2,3)])",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[1,2])",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(ARRAY[1,2],1),ROW(ARRAY[1,2],2)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(array(integer), array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "[1, 2]": [
+              1,
+              2
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[ROW(ROW(1,CAST(NULL AS integer)),1),ROW(ROW(1,CAST(NULL AS integer)),2)])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(row(integer, integer), array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "[1, null]": [
+              1,
+              2
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_from_entries(ARRAY[CAST(ROW(1,'x') AS row(k integer,v varchar)),CAST(ROW(1,'y') AS row(k integer,v varchar))])",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "map(integer, array(varchar))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": [
+              "x",
+              "y"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT is_json_scalar()",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT is_json_scalar(1)",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT json_scalar()",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_from_entries()",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

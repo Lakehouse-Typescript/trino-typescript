@@ -16,7 +16,7 @@ export type ComplexTrinoType = ArrayTrinoType | MapTrinoType | RowTrinoType;
 export type JsonNode =
   | { readonly kind: 'null' }
   | { readonly kind: 'boolean'; readonly value: boolean }
-  | { readonly kind: 'number'; readonly text: string }
+  | { readonly kind: 'number'; readonly text: string; readonly floating?: true; readonly negativeZero?: true }
   | { readonly kind: 'string'; readonly value: string }
   | { readonly kind: 'array'; readonly values: readonly JsonNode[] }
   | { readonly kind: 'object'; readonly entries: readonly { readonly key: string; readonly value: JsonNode }[] };
@@ -27,6 +27,15 @@ export interface JsonValue {
 }
 
 export type IntegerTrinoType = 'tinyint' | 'smallint' | 'integer' | 'bigint';
+export type QuantileValueType = 'bigint' | 'real' | 'double';
+export type QuantileDigestType = `qdigest(${QuantileValueType})`;
+
+export function quantileDigestValueType(type: string): QuantileValueType | undefined {
+  if (type === 'qdigest(bigint)') return 'bigint';
+  if (type === 'qdigest(real)') return 'real';
+  if (type === 'qdigest(double)') return 'double';
+  return undefined;
+}
 
 export type TrinoType =
   | IntegerTrinoType
@@ -38,6 +47,17 @@ export type TrinoType =
   | 'json'
   | 'uuid'
   | 'varbinary'
+  | 'hyperloglog'
+  | 'p4hyperloglog'
+  | 'tdigest'
+  | 'setdigest'
+  | 'geometry'
+  | 'sphericalgeography'
+  | 'bingtile'
+  | 'kdbtree'
+  | 'color'
+  | 'variant'
+  | QuantileDigestType
   | 'unknown'
   | DecimalTrinoType
   | TemporalTrinoType
@@ -98,6 +118,48 @@ export interface IntervalValue {
   readonly value: bigint;
 }
 
+export interface GeometryValue {
+  readonly kind: 'geometry';
+  readonly type: 'geometry' | 'sphericalgeography';
+  readonly text: string;
+  readonly srid: number;
+}
+
+export interface BingTileValue {
+  readonly kind: 'bingtile';
+  readonly x: number;
+  readonly y: number;
+  readonly zoom: number;
+}
+
+export interface VariantValue {
+  readonly kind: 'variant';
+  readonly metadata: string;
+  readonly value: string;
+}
+
+export interface ColorValue {
+  readonly kind: 'color';
+  readonly value: number;
+}
+
+export interface KdbRectangle {
+  readonly xmin: number;
+  readonly ymin: number;
+  readonly xmax: number;
+  readonly ymax: number;
+}
+
+export type KdbNode = { readonly extent: KdbRectangle } & (
+  | { readonly leafId: number }
+  | { readonly left: KdbNode; readonly right: KdbNode }
+);
+
+export interface KdbTreeValue {
+  readonly kind: 'kdbtree';
+  readonly root: KdbNode;
+}
+
 export interface ArrayValue {
   readonly kind: 'array';
   readonly type: ArrayTrinoType;
@@ -117,7 +179,7 @@ export interface RowValue {
 }
 
 export type TrinoValue = string | number | boolean | bigint | Uint8Array | DecimalValue | NumberValue
-  | TemporalValue | CharValue | IntervalValue | ArrayValue | MapValue | RowValue | JsonValue | null;
+  | TemporalValue | CharValue | IntervalValue | GeometryValue | BingTileValue | KdbTreeValue | ColorValue | VariantValue | ArrayValue | MapValue | RowValue | JsonValue | null;
 
 export type Row = Readonly<Record<string, TrinoValue>>;
 
@@ -158,6 +220,7 @@ export interface ConnectorSplit {
 
 export interface SessionContext {
   readonly user: string;
+  readonly groups?: readonly string[];
   readonly originalUser?: string;
   readonly catalog?: string;
   readonly schema?: string;
@@ -197,7 +260,10 @@ export interface ConnectorSession {
 export interface QueryEvaluationContext {
   readonly queryStartTime: number;
   readonly timeZone: string;
+  readonly spatialPartitionCount?: number;
+  readonly language?: string;
   readonly user?: string;
+  readonly groups?: readonly string[];
   readonly currentRole?: string;
   readonly catalog?: string;
   readonly schema?: string;
@@ -310,6 +376,34 @@ export function isTemporalValue(value: unknown): value is TemporalValue {
     && (candidate.timeZone === undefined || typeof candidate.timeZone === 'string');
 }
 
+export function isGeometryValue(value: unknown): value is GeometryValue {
+  if (value === null || typeof value !== 'object') return false;
+  const candidate = value as Partial<GeometryValue>;
+  return candidate.kind === 'geometry' && (candidate.type === 'geometry' || candidate.type === 'sphericalgeography')
+    && typeof candidate.text === 'string' && Number.isInteger(candidate.srid);
+}
+
+export function isBingTileValue(value: unknown): value is BingTileValue {
+  if (value === null || typeof value !== 'object') return false;
+  const tile = value as Partial<BingTileValue>;
+  return tile.kind === 'bingtile' && Number.isInteger(tile.x) && Number.isInteger(tile.y) && Number.isInteger(tile.zoom);
+}
+
+export function isVariantValue(value: unknown): value is VariantValue {
+  return value !== null && typeof value === 'object' && (value as Partial<VariantValue>).kind === 'variant'
+    && typeof (value as Partial<VariantValue>).metadata === 'string' && typeof (value as Partial<VariantValue>).value === 'string';
+}
+
+export function isColorValue(value: unknown): value is ColorValue {
+  return value !== null && typeof value === 'object' && (value as Partial<ColorValue>).kind === 'color'
+    && Number.isInteger((value as Partial<ColorValue>).value);
+}
+
+export function isKdbTreeValue(value: unknown): value is KdbTreeValue {
+  return value !== null && typeof value === 'object' && (value as Partial<KdbTreeValue>).kind === 'kdbtree'
+    && typeof (value as Partial<KdbTreeValue>).root === 'object' && (value as Partial<KdbTreeValue>).root !== null;
+}
+
 export function isIntervalValue(value: unknown): value is IntervalValue {
   if (value === null || typeof value !== 'object') return false;
   const candidate = value as Partial<IntervalValue>;
@@ -361,6 +455,11 @@ export function inferType(value: TrinoValue): TrinoType {
   if (isNumberValue(value)) return 'number';
   if (isCharValue(value)) return value.type;
   if (isTemporalValue(value)) return value.type;
+  if (isGeometryValue(value)) return value.type;
+  if (isBingTileValue(value)) return 'bingtile';
+  if (isKdbTreeValue(value)) return 'kdbtree';
+  if (isColorValue(value)) return 'color';
+  if (isVariantValue(value)) return 'variant';
   if (isIntervalValue(value)) return value.type;
   if (isJsonValue(value)) return 'json';
   if (isArrayValue(value) || isMapValue(value) || isRowValue(value)) return value.type;

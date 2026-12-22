@@ -702,6 +702,7 @@ export interface Connector extends Partial<RoleOperations>, Partial<RoleAccessCo
     table: TableHandle,
     version: TrinoValue,
     session?: ConnectorSession,
+    options?: { readonly useCurrentSchema?: boolean },
   ): TableHandle | Promise<TableHandle>;
   getTableForTimestamp?(
     table: TableHandle,

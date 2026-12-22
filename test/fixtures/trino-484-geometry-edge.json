@@ -1,0 +1,1243 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000007000000000000000200000000017FF80000000000007FF8000000000000000000000200000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[]},{\"type\":\"LineString\",\"coordinates\":[]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT ZEMPTY, POINT Z (1 2 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000007000000000000000200000000017FF80000000000007FF800000000000000000000013FF00000000000004000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT EMPTY, POINT (1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[]},{\"type\":\"Point\",\"coordinates\":[1,2]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), POINT (4 5))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (1 2 3), POINT Z (4 5 NaN))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), POINT (4 5))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT (1 2), POINT (4 5))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), POINT (4 5))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (1 2 3), POINT Z (4 5 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), POINT (4 5))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00A0000007000000000000000200800000013FF0000000000000400000000000000040080000000000000080000001401000000000000040140000000000007FF8000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), POINT (4 5))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[1,2,3]},{\"type\":\"Point\",\"coordinates\":[4,5]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (4 5), POINT Z (1 2 3))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (4 5 NaN), POINT Z (1 2 3))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (4 5), POINT Z (1 2 3))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT (4 5), POINT (1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (4 5), POINT Z (1 2 3))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (4 5 0), POINT Z (1 2 3))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (4 5), POINT Z (1 2 3))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00A000000700000000000000020080000001401000000000000040140000000000007FF800000000000000800000013FF000000000000040000000000000004008000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT (4 5), POINT Z (1 2 3))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[4,5]},{\"type\":\"Point\",\"coordinates\":[1,2,3]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), LINESTRING EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (1 2 3), LINESTRING ZEMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT (1 2), LINESTRING EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION Z (POINT Z (1 2 3), LINESTRING ZEMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), LINESTRING EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00A0000007000000000000000200800000013FF000000000000040000000000000004008000000000000008000000200000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('GEOMETRYCOLLECTION (POINT Z (1 2 3), LINESTRING EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"Point\",\"coordinates\":[1,2,3]},{\"type\":\"LineString\",\"coordinates\":[]}]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTIPOINT (EMPTY, (1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT (EMPTY, (1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTIPOINT (EMPTY, (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT (EMPTY, (1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTIPOINT (EMPTY, (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT Z (EMPTY, (1 2 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTIPOINT (EMPTY, (1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000004000000000000000200000000017FF80000000000007FF800000000000000000000013FF00000000000004000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTIPOINT (EMPTY, (1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPoint\",\"coordinates\":[,[1,2]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTIPOINT (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTIPOINT (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTIPOINT (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTIPOINT (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000004000000000000000200000000017FF80000000000007FF800000000000000000000017FF80000000000007FF8000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTIPOINT (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPoint\",\"coordinates\":[,]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTILINESTRING (EMPTY, (0 0, 1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING (EMPTY, (0 0, 1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTILINESTRING (EMPTY, (0 0, 1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING (EMPTY, (0 0, 1 2))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTILINESTRING (EMPTY, (0 0, 1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING Z (EMPTY, (0 0 0, 1 2 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTILINESTRING (EMPTY, (0 0, 1 2))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00200000050000000000000002000000000200000000000000000200000002000000000000000000000000000000003FF00000000000004000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTILINESTRING (EMPTY, (0 0, 1 2))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiLineString\",\"coordinates\":[,[[0.0,0.0],[1,2]]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTILINESTRING (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTILINESTRING (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTILINESTRING (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTILINESTRING (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00200000050000000000000002000000000200000000000000000200000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTILINESTRING (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiLineString\",\"coordinates\":[,]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON Z (EMPTY, ((0 0 0, 1 0 0, 1 1 0, 0 0 0)))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000006000000000000000200000000030000000000000000030000000100000004000000000000000000000000000000003FF000000000000000000000000000003FF00000000000003FF000000000000000000000000000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTIPOLYGON (EMPTY, ((0 0, 1 0, 1 1, 0 0)))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPolygon\",\"coordinates\":[[],[[[0.0,0.0],[1,0.0],[1,1],[0.0,0.0]]]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTIPOLYGON (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTIPOLYGON (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTIPOLYGON (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOLYGON (EMPTY, EMPTY)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTIPOLYGON (EMPTY, EMPTY)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00200000060000000000000002000000000300000000000000000300000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTIPOLYGON (EMPTY, EMPTY)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPolygon\",\"coordinates\":[[],[]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('MULTIPOINT Z ((1 2 3), (4 5 NaN))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT Z ((1 2 3), (4 5 NaN))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('MULTIPOINT Z ((1 2 3), (4 5 NaN))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT ((1 2), (4 5))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('MULTIPOINT Z ((1 2 3), (4 5 NaN))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT Z ((1 2 3), (4 5 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('MULTIPOINT Z ((1 2 3), (4 5 NaN))'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00A0000004000000000000000200800000013FF0000000000000400000000000000040080000000000000080000001401000000000000040140000000000007FF8000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('MULTIPOINT Z ((1 2 3), (4 5 NaN))')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"MultiPoint\",\"coordinates\":[[1,2,3],[4,5]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('LINESTRING Z (0 0 1, 2 3 NaN)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING Z (0 0 1, 2 3 NaN)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('LINESTRING Z (0 0 1, 2 3 NaN)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING (0 0, 2 3)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('LINESTRING Z (0 0 1, 2 3 NaN)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING Z (0 0 1, 2 3 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('LINESTRING Z (0 0 1, 2 3 NaN)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00A00000020000000000000002000000000000000000000000000000003FF0000000000000400000000000000040080000000000007FF8000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('LINESTRING Z (0 0 1, 2 3 NaN)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"LineString\",\"coordinates\":[[0.0,0.0,1],[2,3]]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('POINT (-0.0 0.0)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('POINT (-0.0 0.0)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (-0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('POINT (-0.0 0.0)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (-0 0 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('POINT (-0.0 0.0)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "00200000010000000080000000000000000000000000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('POINT (-0.0 0.0)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[-0.0,0.0]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('POINT (1e-20 1e20)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 100000000000000000000)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('POINT (1e-20 1e20)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 100000000000000000000)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('POINT (1e-20 1e20)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (0 100000000000000000000 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('POINT (1e-20 1e20)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000001000000003BC79CA10C9242234415AF1D78B58C40"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('POINT (1e-20 1e20)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[1.0E-20,1.0E20]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_GeometryFromText('POINT (0.0000000000000000001234567 -123456789012345.67)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -123456789012345.67)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force2D(ST_GeometryFromText('POINT (0.0000000000000000001234567 -123456789012345.67)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (0 -123456789012345.67)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsText(ST_Force3D(ST_GeometryFromText('POINT (0.0000000000000000001234567 -123456789012345.67)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (0 -123456789012345.67 0)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(ST_AsEWKB(ST_GeometryFromText('POINT (0.0000000000000000001234567 -123456789012345.67)'))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0020000001000000003C02380FF0189925C2DC12218377DE6B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_geojson_geometry(ST_GeometryFromText('POINT (0.0000000000000000001234567 -123456789012345.67)')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "{\"type\":\"Point\",\"coordinates\":[1.234567E-19,-1.2345678901234567E14]}"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Point(1,2) = ST_Point(1,2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Point(1,2) = ST_Point(3,4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Point(1,2,4326) = ST_Point(1,2,3857) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_GeometryFromText('POINT (1.0 2.0)') = ST_Point(1,2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_GeometryFromText('LINESTRING (0 0, 1 1)') = ST_GeometryFromText('LINESTRING (1 1, 0 0)') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT g) AS v FROM (VALUES (ST_Point(1,2)),(ST_Point(3,4)),(ST_Point(1,2))) t(g)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(g)) AS v FROM (VALUES (ST_Point(1,2)),(ST_Point(3,4)),(ST_Point(1,2))) t(g)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3EB88B4F29DF16A6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(checksum(g)) AS v FROM (VALUES (ST_Point(1,2,4326)),(ST_Point(3,4,4326))) t(g)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "4D91954016C58B02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_Point(1,2) < ST_Point(3,4) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

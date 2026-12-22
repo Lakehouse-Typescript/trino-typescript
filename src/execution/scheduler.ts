@@ -180,7 +180,7 @@ function* createTasks(
     };
     return;
   }
-  if (plan.source.kind === 'join' || plan.source.kind === 'subquery'
+  if (plan.source.kind === 'join' || plan.source.kind === 'subquery' || plan.source.kind === 'sample'
     || plan.source.kind === 'unnest' || plan.source.kind === 'jsonTable'
     || plan.source.kind === 'tableFunction' || plan.source.kind === 'matchRecognize') {
     throw new Error('Coordinator relation sources must be executed one relation at a time');

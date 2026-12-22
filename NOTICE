@@ -1,0 +1,144 @@
+Trino TypeScript
+
+The built-in function metadata in src/sql/builtin-function-catalog.ts is
+captured from Trino 484, licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/tree/484
+
+Spatial functions and the EPSG catalog in src/data/epsg-catalog.bin follow
+Trino 484, licensed under the Apache License, Version 2.0. The catalog is
+distributed with its upstream license and notice in src/data.
+https://github.com/trinodb/trino/tree/484/lib/trino-geospatial-epsg
+
+The Mercator projections in src/sql/mercator.ts and the Transverse Mercator
+series in src/sql/transverse-mercator.ts follow
+Apache Spatial Information System 1.6, licensed under the Apache License,
+Version 2.0.
+https://github.com/apache/sis/tree/1.6/endorsed/src/org.apache.sis.referencing
+
+The generated Snowball stemmers in src/vendor/snowball.js come from
+Snowball 2.2.0, licensed under the BSD 3-Clause License. The license is in
+src/data/SNOWBALL-LICENSE.txt.
+https://github.com/snowballstem/snowball/tree/v2.2.0
+
+Geometry operations use JSTS 2.12.1 under the Eclipse Distribution License.
+The license is in src/data/JSTS-LICENSE.txt.
+https://github.com/bjornharrtell/jsts
+
+KML parsing in src/sql/kml.ts follows the JTS KMLReader, copyright 2016
+Vivid Solutions, under the Eclipse Distribution License. The license is in
+src/data/JSTS-LICENSE.txt.
+https://github.com/locationtech/jts/blob/master/modules/core/src/main/java/org/locationtech/jts/io/kml/KMLReader.java
+
+Hadoop shape decoding in src/sql/hadoop-shape.ts follows Trino 484's
+EsriShapeReader, licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/blob/484/lib/trino-geospatial-toolkit/src/main/java/io/trino/geospatial/serde/EsriShapeReader.java
+
+Coordinate projection uses Proj4js, licensed under the MIT License.
+https://github.com/proj4js/proj4js
+
+The HLL bias correction tables in src/execution/hll-bias-data.ts are derived
+from Airlift 451, licensed under the Apache License, Version 2.0.
+https://github.com/airlift/airlift/blob/451/stats/src/main/java/io/airlift/stats/cardinality/BiasCorrection.java
+
+The T-Digest implementation in src/execution/tdigest.ts is based on
+Airlift 451, licensed under the Apache License, Version 2.0.
+https://github.com/airlift/airlift/blob/451/stats/src/main/java/io/airlift/stats/TDigest.java
+
+The Q-Digest implementation in src/execution/quantile-digest.ts follows
+Airlift 451, licensed under the Apache License, Version 2.0.
+https://github.com/airlift/airlift/blob/451/stats/src/main/java/io/airlift/stats/QuantileDigest.java
+
+HyperLogLog serialization and estimation in src/execution/hyperloglog.ts
+follow Airlift 451, licensed under the Apache License, Version 2.0.
+https://github.com/airlift/airlift/tree/451/stats/src/main/java/io/airlift/stats/cardinality
+
+SetDigest behavior and the time-zone keys in src/sql/trino-zone-keys.ts follow
+Trino 484, licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/tree/484/core
+
+The numeric histogram implementation follows Trino 484's
+NumericHistogram, licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/blob/484/core/trino-main/src/main/java/io/trino/operator/aggregation/NumericHistogram.java
+
+The statistical functions in src/sql/statistics.ts use numerical methods and
+coefficients from Apache Commons Math 3.6.1, licensed under the Apache License,
+Version 2.0.
+https://github.com/apache/commons-math/tree/MATH_3_6_1
+
+The frequent-value implementation follows stream-lib's StreamSummary,
+Copyright 2011 Clearspring Technologies, Inc., licensed under the Apache
+License, Version 2.0.
+https://github.com/addthis/stream-lib/blob/master/src/main/java/com/clearspring/analytics/stream/StreamSummary.java
+
+The paired-array sorting implementation follows fastutil 8.5.19,
+licensed under the Apache License, Version 2.0.
+https://github.com/vigna/fastutil
+
+The range frame cursor in src/execution/window.ts follows Trino 484's
+RangeFraming, licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/blob/484/core/trino-main/src/main/java/io/trino/operator/window/RangeFraming.java
+
+URL and text function behavior in src/sql/url-functions.ts and
+src/sql/text-functions.ts follows Trino 484's UrlFunctions and StringFunctions,
+licensed under the Apache License, Version 2.0.
+https://github.com/trinodb/trino/tree/484/core/trino-main/src/main/java/io/trino/operator/scalar
+
+Data-size parsing, casts, and JSON conversion follow Trino 484's
+DataSizeFunctions, type operators, and JsonUtil, licensed under the Apache
+License, Version 2.0.
+https://github.com/trinodb/trino/tree/484/core/trino-main/src/main/java/io/trino
+
+UTF-8 repair in src/sql/text-functions.ts follows Airlift SliceUtf8, licensed
+under the Apache License, Version 2.0.
+https://github.com/airlift/slice/blob/master/src/main/java/io/airlift/slice/SliceUtf8.java
+
+SQL format behavior in src/sql/format-functions.ts follows Trino 484's
+FormatFunction and FormatNumberFunction, licensed under the Apache License,
+Version 2.0.
+https://github.com/trinodb/trino/tree/484/core/trino-main/src/main/java/io/trino/operator/scalar
+
+Locale and time-zone display data in src/sql/format-locale-data.ts is generated
+from OpenJDK 25 locale and time-zone resources. The Unicode CLDR data is covered
+by the following license.
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2025 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+SPDX-License-Identifier: Unicode-3.0

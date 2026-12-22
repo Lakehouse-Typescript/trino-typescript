@@ -1,0 +1,2998 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT color('black') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "black"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('red') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "red"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('green') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "green"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('yellow') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "yellow"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('blue') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "blue"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('magenta') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "magenta"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('cyan') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "cyan"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('white') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "white"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('RED') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "red"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('rEd') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "red"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#000') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#fff') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#aBc') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#123') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#F0A') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff00aa"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color('orange') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color('#ff0000') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color('#12g') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(' red') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color('red ') AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT rgb(0,0,0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(255,255,255) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(255,0,0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(0,255,0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(0,0,255) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#0000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(1,2,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#010203"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(-1,0,0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT rgb(0,256,0) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT rgb(0,0,-1) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT rgb(1000,1000,1000) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0500"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff8000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#80ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#05ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#f00'),color('#0f0')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#0000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#0000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#0300ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#4000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#8000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#bf00ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#fc00ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff00ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff00ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff00ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#00f'),color('#f0f')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#0000ff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#122335"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#294159"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#4a6580"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#758ea6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#a8b9ca"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#030303"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#404040"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#808080"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#bfbfbf"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#fcfcfc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#fcfcfc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#bfbfbf"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#808080"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#404040"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#030303"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00fff7"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ff40"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#80ff00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ffbf00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0800"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#ff0000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#0ff'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#00ffff"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#8888aa"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#8888aa"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#8788aa"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#7183a6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#5c8aa2"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#479d9d"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#349979"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#339977"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(2e0,color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#339977"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#339977"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#88a'),color('#397')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#8888aa"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(-1e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(1e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(2e0,color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(infinity(),color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('red'),color('#fff')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(-1e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.01e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.25e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.5e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.75e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0.99e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(1e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(2e0,color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(DOUBLE 'NaN',color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(infinity(),color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(-infinity(),color('#fff'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(-1e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(0e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#112233"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#192e42"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(3e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#2f4861"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(5e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#4a6580"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(10e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(11e0,0e0,10e0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#aabbcc"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render('abc',color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(18)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199mabc\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render('ä🙂',color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(17)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199mä🙂\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(CAST('a' AS char(5)),color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(20)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199ma\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(CAST('abc' AS varchar),color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199mabc\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(42,color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(35)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m42\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(-9223372036854775808,color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(35)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m-9223372036854775808\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(1e0,color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m1.0\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(1.5e0,color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m1.5\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(CAST(0.1 AS real),color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m0.10000000149011612\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(DOUBLE 'NaN',color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199mNaN\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(infinity(),color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199mInfinity\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(-infinity(),color('#f0a')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(41)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;199m-Infinity\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(true) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(16)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;2m✓\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(false) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(16)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;1m✗\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(CAST(NULL AS boolean)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(16)"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0e0,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0e0,3,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0e0,3,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0e0,3,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;16m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,1,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;16m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,1,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;16m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,1,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(1e0,2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;46m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,2,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;152m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,2,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;196m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,2,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(0.6e0,5) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;214m█\u001b[38;5;226m█\u001b[0m  "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.6e0,5,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;24m█\u001b[38;5;67m█\u001b[0m  "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.6e0,5,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;51m█\u001b[38;5;46m█\u001b[0m  "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.6e0,5,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(-1e0,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-1e0,3,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-1e0,3,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-1e0,3,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m   "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(2e0,3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;226m█\u001b[38;5;46m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(2e0,3,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;67m█\u001b[38;5;152m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(2e0,3,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;46m█\u001b[38;5;196m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(2e0,3,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(DOUBLE 'NaN',4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(DOUBLE 'NaN',4,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(DOUBLE 'NaN',4,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(DOUBLE 'NaN',4,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(infinity(),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;214m█\u001b[38;5;154m█\u001b[38;5;46m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(infinity(),4,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;60m█\u001b[38;5;109m█\u001b[38;5;152m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(infinity(),4,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;49m█\u001b[38;5;154m█\u001b[38;5;196m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(infinity(),4,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(-infinity(),4) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-infinity(),4,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-infinity(),4,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(-infinity(),4,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,0,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,0,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,0,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,-2) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,-2,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,-2,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,-2,color('red'),color('blue')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.5e0,8) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;202m█\u001b[38;5;214m█\u001b[38;5;226m█\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.5e0,8,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;23m█\u001b[38;5;60m█\u001b[38;5;66m█\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.5e0,8,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;39m█\u001b[38;5;51m█\u001b[38;5;47m█\u001b[0m    "
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(0.5e0,8,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(1e0,16) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;196m█\u001b[38;5;196m█\u001b[38;5;202m█\u001b[38;5;208m█\u001b[38;5;214m█\u001b[38;5;214m█\u001b[38;5;220m█\u001b[38;5;226m█\u001b[38;5;226m█\u001b[38;5;190m█\u001b[38;5;154m█\u001b[38;5;154m█\u001b[38;5;118m█\u001b[38;5;82m█\u001b[38;5;46m█\u001b[38;5;46m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,16,color('#123'),color('#abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;17m█\u001b[38;5;17m█\u001b[38;5;23m█\u001b[38;5;23m█\u001b[38;5;60m█\u001b[38;5;60m█\u001b[38;5;66m█\u001b[38;5;66m█\u001b[38;5;67m█\u001b[38;5;103m█\u001b[38;5;109m█\u001b[38;5;109m█\u001b[38;5;110m█\u001b[38;5;146m█\u001b[38;5;152m█\u001b[38;5;152m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,16,color('#00f'),color('#f00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;21m█\u001b[38;5;27m█\u001b[38;5;39m█\u001b[38;5;45m█\u001b[38;5;51m█\u001b[38;5;49m█\u001b[38;5;48m█\u001b[38;5;46m█\u001b[38;5;46m█\u001b[38;5;118m█\u001b[38;5;154m█\u001b[38;5;226m█\u001b[38;5;220m█\u001b[38;5;214m█\u001b[38;5;202m█\u001b[38;5;196m█\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT bar(1e0,16,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(color('red')),typeof(rgb(1,2,3)),typeof(render('abc',color('red'))),typeof(render(42,color('red'))),typeof(render(1e0,color('red'))),typeof(render(true)),typeof(bar(0.5e0,3))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        },
+        {
+          "name": "_col1",
+          "type": "varchar"
+        },
+        {
+          "name": "_col2",
+          "type": "varchar"
+        },
+        {
+          "name": "_col3",
+          "type": "varchar"
+        },
+        {
+          "name": "_col4",
+          "type": "varchar"
+        },
+        {
+          "name": "_col5",
+          "type": "varchar"
+        },
+        {
+          "name": "_col6",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "color",
+          "color",
+          "varchar(18)",
+          "varchar(35)",
+          "varchar(41)",
+          "varchar(16)",
+          "varchar"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(render(CAST('a' AS char(5)),color('red'))),typeof(render(CAST('abc' AS varchar),color('red'))),typeof(render(1.5,color('red')))",
+      "columns": [
+        {
+          "name": "_col0",
+          "type": "varchar"
+        },
+        {
+          "name": "_col1",
+          "type": "varchar"
+        },
+        {
+          "name": "_col2",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "varchar(20)",
+          "varchar",
+          "varchar(41)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('red')=color('#f00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('RED')=color('red') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(255,0,0)=color('#f00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('red') IS DISTINCT FROM color('blue') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('#fff') IN (color('#fff'),color('#000')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color('red') < color('blue') AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST('red' AS color) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(color('red') AS varchar) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(color('red') AS color) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "red"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(NULL,color('red')) AS v",
+      "error": "AMBIGUOUS_FUNCTION_CALL",
+      "errorCode": 32,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT typeof(render(NULL)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "varchar(16)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(NULL) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(NULL,0,0) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(CAST('red' AS char(5))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "red"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,color('#fff'),color('red')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(0e0,1e0,1e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT color(1e0,1e0,1e0,color('#000'),color('#fff')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "color"
+        }
+      ],
+      "rows": [
+        [
+          "#000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT render(CAST('a' AS char(5)),color('red')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar(20)"
+        }
+      ],
+      "rows": [
+        [
+          "\u001b[38;5;1ma\u001b[0m"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT rgb(1.0,2,3) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT color(123) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT render(true,color('red')) AS v",
+      "error": "FUNCTION_NOT_FOUND",
+      "errorCode": 6,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT bar(0.5e0,3,color('red'),color('blue')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array[color('red'),rgb(1,2,3),color('#abc')] AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(color)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "red",
+            "#010203",
+            "#aabbcc"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map(array[color('red'),color('blue')],array[1,2]) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(color, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "red": 1,
+            "blue": 2
+          }
+        ]
+      ]
+    }
+  ]
+}

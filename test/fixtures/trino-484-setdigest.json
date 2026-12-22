@@ -1,0 +1,2645 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT make_set_digest(1) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgANEAAAgAAABAAAASsQF+7cDRAABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(1)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(1) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2F34AF7C1F18B81A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(BIGINT '-1') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQLLkoAAgAAABAAAAc+26Gnqy5KABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(BIGINT '-1')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(BIGINT '-1') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "454834FE7C6D0A3C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(BIGINT '9223372036854775807') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwut2bAAgAAABAAAA1GnW2svrdmwBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(BIGINT '9223372036854775807')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(BIGINT '9223372036854775807') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8BC2E815B4E7A07F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(BIGINT '-9223372036854775808') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwJ0VAQAgAAABAAAAJzJZtP6dFQEBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(BIGINT '-9223372036854775808')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(BIGINT '-9223372036854775808') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "37C34CEEF61D03D3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(CAST(1 AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAAbyEEAAgAAABAAAA6Dh/mhu8hBABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CAST(1 AS real))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(1 AS real)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "660E8ADE34E92BD6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(CAST(-1.25 AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgRR3+gAgAAABAAAA4rzvCJUUd/oBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CAST(-1.25 AS real))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(-1.25 AS real)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A7415741448E1AAC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(CAST(nan() AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQIJk0AAgAAABAAAAdlSqrmeCZNABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CAST(nan() AS real))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(nan() AS real)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "23201215816480E1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(CAST(infinity() AS real)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAg8Tq6gAgAAABAAAAthfVJIfE6uoBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CAST(infinity() AS real))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(infinity() AS real)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6844B7AB477C5074"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(DECIMAL '1.2') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAAP3bUwAgAAABAAAAGRXG7Cn921MBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(DECIMAL '1.2')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(DECIMAL '1.2') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "04DD69D49338CCD1"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(DECIMAL '-123456789012345678') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwYPA+QAgAAABAAAAKEhkhdmDwPkBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(DECIMAL '-123456789012345678')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(DECIMAL '-123456789012345678') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "EDF0A0483D9F7C96"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(DECIMAL '1234567890123456789') AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(DECIMAL '1234567890123456789')) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(DECIMAL '1234567890123456789') AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest('abc') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAAD+WtAAgAAABAAAAZ3itPz8/lrQBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest('abc')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest('abc') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "14B494F31CAABCF6"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest('') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAJgAAAAAgAAABAAAAAAAAAAAAAAABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest('')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest('') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6E4964354B5F23A3"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(CHAR 'ab  ') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwBGLkwAgAAABAAAALhvtFuoRi5MBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CHAR 'ab  ')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CHAR 'ab  ') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "8B9DFC6ABEFD2089"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(X'010203FF') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgwetngAgAAABAAAAHYUju4QHrZ4BAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(X'010203FF')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(X'010203FF') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B6DD938A8CDEF640"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(UUID '12345678-1234-5678-1234-567812345678') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgBXaGwAgAAABAAAAmuvkoLkV2hsBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(UUID '12345678-1234-5678-1234-567812345678')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(UUID '12345678-1234-5678-1234-567812345678') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "080BB8919689E26B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(DATE '1969-12-31') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQLLkoAAgAAABAAAAc+26Gnqy5KABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(DATE '1969-12-31')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(DATE '1969-12-31') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "454834FE7C6D0A3C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(DATE '2024-02-29') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgQwpwQAgAAABAAAAoLOdjZwMKcEBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(DATE '2024-02-29')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(DATE '2024-02-29') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "ED9F525864547E4B"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIME '12:30:00.123456789012') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQLSsNQAgAAABAAAAOG/aB2+0rDUBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIME '12:30:00.123456789012')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIME '12:30:00.123456789012') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "B949F57BEF0FABC4"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIME '12:30:00.123456789+02:00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQBkknwAgAAABAAAA8PCmv2wZJJ8BAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIME '12:30:00.123456789+02:00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIME '12:30:00.123456789+02:00') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "85AEE0B2198808FE"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIME '00:15:00-05:30') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgDEw0gAgAAABAAAAPKHOf6oxMNIBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIME '00:15:00-05:30')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIME '00:15:00-05:30') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "DF80CFFC005118AF"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '1969-12-31 23:59:59.123456') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAQegO0wAgAAABAAAAaWLSe1LoDtMBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '1969-12-31 23:59:59.123456')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '1969-12-31 23:59:59.123456') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "187DB48E586F6F85"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123456') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwHu6bwAgAAABAAAAPadnLPR7um8BAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123456')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123456') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "6E11DC55E57A132C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 UTC') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAg4EzjwAgAAABAAAA2EpzI4aBM48BAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 UTC')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 UTC') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "24681947E9CF19A0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 +02:00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgOIWcAAgAAABAAAApl4NIaPiFnABAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 +02:00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 +02:00') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "ED34DB09F45A3C8C"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 Europe/Berlin') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwdPsuQAgAAABAAAAco2GItPT7LkBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 Europe/Berlin')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '2024-02-29 12:34:56.123 Europe/Berlin') AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "F57139B8FE3C339A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(INTERVAL '2' YEAR) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAwvfhlQAgAAABAAAAACcpzcr34ZUBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(INTERVAL '2' YEAR)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(INTERVAL '2' YEAR) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "4472070ED002F376"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(INTERVAL '1' DAY) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAgCMN+wAgAAABAAAASLcBqr0jDfsBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(INTERVAL '1' DAY)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(INTERVAL '1' DAY) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "A846A94A554B9B1F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(INTERVAL '1.234' SECOND) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQgAAAACCwEAADbwFAAgAAABAAAAN1d1UD828BQBAA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(INTERVAL '1.234' SECOND)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(INTERVAL '1.234' SECOND) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "266A8F929EA5FADB"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(NULL) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(NULL)) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(NULL) AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(CAST(NULL AS bigint)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(CAST(NULL AS bigint))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(NULL AS bigint)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(1e0) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(1e0)) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(1e0) AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(true) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(true)) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(true) AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(NUMBER '1') AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(NUMBER '1')) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(NUMBER '1') AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(ARRAY[1]) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(ARRAY[1])) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(ARRAY[1]) AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(JSON '{\"a\":1}') AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(JSON '{\"a\":1}')) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(JSON '{\"a\":1}') AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123456789') AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123456789')) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123456789') AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT make_set_digest(TIME '12:00:00.123456789012+01:00') AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(TIME '12:00:00.123456789012+01:00')) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(TIME '12:00:00.123456789012+01:00') AS varbinary))) AS v",
+      "error": "FUNCTION_IMPLEMENTATION_MISSING",
+      "errorCode": 65546,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 1)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "2F34AF7C1F18B81A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "FB38487CFC6F4E9F"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          10
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 10)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "DBF2DDBBCC0601B8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          100
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          100
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 100)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "06B496FB332C6F71"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1000
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1008
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 1000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "3A794BF2172FC276"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 8191)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8191
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 8191)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8193
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 8191)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "37053327C29FE3A0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 8192)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8193
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 8192)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          8193
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 8192)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E8BDC7054E5E174A"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9751
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(make_set_digest(x) AS HyperLogLog)) AS v FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9751
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(x) AS varbinary))) AS v FROM UNNEST(sequence(1, 10000)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "741E07D7913FED6E"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(x) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "ARAAAAACCwMAgANEAABYPVuAIAjeACAAAAMAAACowHZsoCAI3krEBfu3A0QADItIsjlYPVsCAAIAAQA="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(x)) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-2447670524089286488": 2,
+            "19144387141682250": 2,
+            "6574508035858270988": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(make_set_digest(x)) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SetDigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(make_set_digest(x) AS varbinary) AS varbinary)) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0110000000020B03008003440000583D5B802008DE0020000003000000A8C0766CA02008DE4AC405FBB70344000C8B48B239583D5B020002000100"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(CAST(make_set_digest(x) AS varbinary) AS SetDigest)) AS v FROM (VALUES (1),(1),(2),(3),(NULL),(2)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(x) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "ARgAAAACCwUAJgAAAEGxbRVBqZh6QFVVhYPqzeUAIAAABQAAAIl4WfZlVVWFhiLr6YTqzeUAAAAAAAAAAFxU4IdVsW0V7tHTsVepmHoCAAEAAQABAAEA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(x)) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-8839064797231613815": 2,
+            "-1887594812217286010": 1,
+            "0": 1,
+            "1544085228167910492": 1,
+            "8833996863197925870": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(make_set_digest(x)) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SetDigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(make_set_digest(x) AS varbinary) AS varbinary)) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "0118000000020B05002600000041B16D1541A9987A4055558583EACDE50020000005000000897859F6655555858622EBE984EACDE500000000000000005C54E08755B16D15EED1D3B157A9987A02000100010001000100"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(CAST(make_set_digest(x) AS varbinary) AS SetDigest)) AS v FROM (VALUES ('a'),('b'),('a'),(''),(NULL),('\u00e1'),('\ud83d\ude00')) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(x) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AQwAAAACCwIAAbyEEEDgyqEAIAAAAgAAAOmr9Qd94Mqh6Dh/mhu8hBABAAIA"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(x)) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-6788366660698526743": 1,
+            "1190283028274821352": 2
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(x)) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(make_set_digest(x)) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "SetDigest"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(CAST(CAST(make_set_digest(x) AS varbinary) AS varbinary)) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "010C000000020B020001BC841040E0CAA10020000002000000E9ABF5077DE0CAA1E8387F9A1BBC841001000200"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(CAST(make_set_digest(x) AS varbinary) AS SetDigest)) AS v FROM (VALUES (CAST(1 AS real)),(CAST(-1 AS real)),(CAST(1 AS real))) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT jaccard_index(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 2,x,NULL)) b FROM UNNEST(sequence(1,5)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT jaccard_index(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 50,x,NULL)) b FROM UNNEST(sequence(1,100)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.52
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT jaccard_index(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 5000,x,NULL)) b FROM UNNEST(sequence(1,10000)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.508
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT intersection_cardinality(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 2,x,NULL)) b FROM UNNEST(sequence(1,5)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT intersection_cardinality(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 50,x,NULL)) b FROM UNNEST(sequence(1,100)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          50
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT intersection_cardinality(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 5000,x,NULL)) b FROM UNNEST(sequence(1,10000)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          4954
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge_set_digest(a)) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 2,x,NULL)) b FROM UNNEST(sequence(1,5)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge_set_digest(a)) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 50,x,NULL)) b FROM UNNEST(sequence(1,100)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          100
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge_set_digest(a)) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 5000,x,NULL)) b FROM UNNEST(sequence(1,10000)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          9751
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(merge_set_digest(a)) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 2,x,NULL)) b FROM UNNEST(sequence(1,5)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-5469109305088493887": 1,
+            "-2447670524089286488": 1,
+            "19144387141682250": 1,
+            "1140754268591781659": 1,
+            "6574508035858270988": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(merge_set_digest(a)) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x > 50,x,NULL)) b FROM UNNEST(sequence(1,100)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-9138372532685772196": 1,
+            "-9083018992873953420": 1,
+            "-8506549583165189513": 1,
+            "-8472726019075949522": 1,
+            "-8307823612604131229": 1,
+            "-8080901820455884631": 1,
+            "-7932095745551608394": 1,
+            "-7761612923909006066": 1,
+            "-7707570752722046241": 1,
+            "-7677362923690376556": 1,
+            "-7646558241900910848": 1,
+            "-7573570930997640699": 1,
+            "-7124488244232218890": 1,
+            "-6385336500991348837": 1,
+            "-6265458622703517790": 1,
+            "-6156911354369672905": 1,
+            "-5911158468843871648": 1,
+            "-5747902172985786786": 1,
+            "-5469109305088493887": 1,
+            "-5386845239960892563": 1,
+            "-5283633198602748424": 1,
+            "-4905293918834361847": 1,
+            "-4703402725358334107": 1,
+            "-4619358708424372477": 1,
+            "-4057263059116552905": 1,
+            "-3905549428801893277": 1,
+            "-3433482305795552933": 1,
+            "-3418089505095854077": 1,
+            "-2797191694947954462": 1,
+            "-2644909656485161152": 1,
+            "-2488905394596193992": 1,
+            "-2447670524089286488": 1,
+            "-1864054237880812014": 1,
+            "-1386248358234837301": 1,
+            "-1304524799098857643": 1,
+            "-988009533404794416": 1,
+            "-951345356867676722": 1,
+            "-915514239917980488": 1,
+            "-911134836670528574": 1,
+            "-726112654050112976": 1,
+            "-680053161069530424": 1,
+            "-626870480859737908": 1,
+            "-597500567851129988": 1,
+            "-291349482629313953": 1,
+            "19144387141682250": 1,
+            "427949997657001748": 1,
+            "489182038263080531": 1,
+            "499215482249792686": 1,
+            "641277249333815638": 1,
+            "672846225436742626": 1,
+            "919910883813899122": 1,
+            "975476889234500306": 1,
+            "1124604896147251649": 1,
+            "1140754268591781659": 1,
+            "1162931075824556106": 1,
+            "1188408943198976886": 1,
+            "1310323436750511730": 1,
+            "1960224177162737638": 1,
+            "1971045994765404990": 1,
+            "2119811275938371936": 1,
+            "2381242607670022347": 1,
+            "2704544907266259254": 1,
+            "2888406824536476357": 1,
+            "3142168285388756658": 1,
+            "3219587993722591683": 1,
+            "3364976344623468955": 1,
+            "3451539123265862845": 1,
+            "3522142095546486706": 1,
+            "3716316036491871878": 1,
+            "3763344789242828709": 1,
+            "4084310932303037160": 1,
+            "4145513480871534457": 1,
+            "4504144555822109909": 1,
+            "4591123107351313123": 1,
+            "4955217642639782800": 1,
+            "4983989585745723617": 1,
+            "5186861661643207330": 1,
+            "5280010883824946474": 1,
+            "5709434379692440779": 1,
+            "6042701681555543321": 1,
+            "6460243332156640896": 1,
+            "6574508035858270988": 1,
+            "6608589818509758639": 1,
+            "6744771937519612123": 1,
+            "6760770937716708660": 1,
+            "6974599283679916245": 1,
+            "7006380056689914403": 1,
+            "7082503822079796894": 1,
+            "7111356770860875532": 1,
+            "7399772101290207019": 1,
+            "7405536318712562730": 1,
+            "7721044280913111608": 1,
+            "7825808191475606643": 1,
+            "7898644744956980589": 1,
+            "8007231521224067585": 1,
+            "8224341485168961206": 1,
+            "8349353095166695771": 1,
+            "8819491721451160857": 1,
+            "8940878955068248290": 1,
+            "8977306348904429599": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(CAST(X'00' AS SetDigest)) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(X'00' AS SetDigest) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          "AA=="
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(X'00' AS SetDigest) AS HyperLogLog) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT hash_counts(CAST(X'00' AS SetDigest)) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT merge_set_digest(CAST(NULL AS SetDigest)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT make_set_digest(x) AS v FROM (VALUES CAST(NULL AS bigint)) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "SetDigest"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge_set_digest(d)) AS v FROM (SELECT make_set_digest(x) d FROM UNNEST(sequence(1,1000)) t(x) GROUP BY x%4) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1000
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT typeof(CAST(make_set_digest(1) AS HyperLogLog)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "HyperLogLog"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT jaccard_index(a,b) AS v FROM (SELECT make_set_digest(x) a,make_set_digest(IF(x > 2,x,NULL)) b FROM UNNEST(sequence(1,5)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.3333333333333333
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 US/Eastern') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "US/Eastern"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 US/Eastern')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1641360709963098179": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 America/New_York') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "America/New_York"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 America/New_York')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "4684532120155271740": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 Asia/Kolkata') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "Asia/Kolkata"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 Asia/Kolkata')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-4808994093885770550": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 Asia/Calcutta') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "Asia/Calcutta"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 Asia/Calcutta')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-8399216936747229846": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 Europe/Berlin') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "Europe/Berlin"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 Europe/Berlin')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-4322380234166441968": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 Etc/UTC') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 Etc/UTC')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "7445763951992624557": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 +05:30') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "+05:30"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 +05:30')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "-6794804828115368532": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT timezone(TIMESTAMP '2024-01-01 12:00:00.123 -08:00') AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "-08:00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT hash_counts(make_set_digest(TIMESTAMP '2024-01-01 12:00:00.123 -08:00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(bigint, smallint)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2102220565809435132": 1
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT jaccard_index(a,b) AS v FROM (SELECT make_set_digest(x) a, make_set_digest(IF(x>1,x,NULL)) b FROM UNNEST(sequence(1,3)) t(x)) s",
+      "columns": [
+        {
+          "name": "v",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          0.5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(make_set_digest(s)) AS v FROM (SELECT approx_set(x) s FROM UNNEST(sequence(1,10)) t(x)) q",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT to_hex(xxhash64(CAST(make_set_digest(CAST(X'0102' AS SetDigest)) AS varbinary))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "E3B23954570961BD"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT cardinality(merge_set_digest(d)) AS v FROM (VALUES (CAST(NULL AS SetDigest))) t(d)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}

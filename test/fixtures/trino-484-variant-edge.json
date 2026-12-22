@@ -1,0 +1,1696 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'',X'')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'',X'') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'',X'00')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'',X'00') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'01',X'00')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'01',X'00') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'0100',X'00')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'0100',X'00') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'020000',X'00')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'020000',X'00') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'FC')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'FC') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'14')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'14') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'1401')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'1401') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'00FF')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'00FF') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AP8="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'02')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'02') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'010000',X'03')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'010000',X'03') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'1101000000',X'00')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'1101000000',X'00') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "AA=="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'1101000000',X'02')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          false
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT decode_variant(X'1101000000',X'02') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT variant_is_null(decode_variant(X'400000000000',X'04')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT decode_variant(X'400000000000',X'04') AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "FAAAAAA="
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0.0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0.0' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0.00' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0.00' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAAAA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0e0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0e0' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAACA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0.0e0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0.0e0' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAACA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-0e-10' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-0.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-0e-10' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAACA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '0.00000001' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E-8"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '0.00000001' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HDqMMOKOeUU+"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1.2300' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.23"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.2300' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HK5H4XoUrvM/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1.0000' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1.0000' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAAPA/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '10000000.0' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E7"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '10000000.0' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAADQEmNB"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1e3' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1000.0"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1e3' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HAAAAAAAQI9A"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1e20' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E20"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1e20' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HECMtXgdrxVE"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '1e-10' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "1.0E-10"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '1e-10' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "HLu919nffNs9"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '99999999999999999999999999999999999999' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "99999999999999999999999999999999999999"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '99999999999999999999999999999999999999' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "KAD/////PyKKCXrEhlqoTDtL"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '999999999999999999999999999999999999999' AS variant) AS json) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '999999999999999999999999999999999999999' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '170141183460469231731687303715884105727' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "170141183460469231731687303715884105727"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '170141183460469231731687303715884105727' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "KAD///////////////////9/"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '170141183460469231731687303715884105728' AS variant) AS json) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(JSON '170141183460469231731687303715884105728' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '-170141183460469231731687303715884105728' AS variant) AS json) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "json"
+        }
+      ],
+      "rows": [
+        [
+          "-170141183460469231731687303715884105728"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(JSON '-170141183460469231731687303715884105728' AS variant) AS v",
+      "clientCapabilities": [
+        "VARIANT_BINARY"
+      ],
+      "columns": [
+        {
+          "name": "v",
+          "type": "variant"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "metadata": "AQAA",
+            "value": "KAAAAAAAAAAAAAAAAAAAAACA"
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS array(varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS array(varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS array(varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS array(varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS array(varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS array(row(x varchar(3)))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS array(row(x varchar(3)))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS array(row(x varchar(3)))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS array(row(x varchar(3)))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS array(row(x varchar(3)))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS array(map(varchar(3),integer))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "array(map(varchar(3), integer))"
+        }
+      ],
+      "rows": [
+        [
+          []
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS array(map(varchar(3),integer))) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS array(map(varchar(3),integer))) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS array(map(varchar(3),integer))) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS array(map(varchar(3),integer))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS map(varchar(3),integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS map(varchar(3),integer)) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "map(varchar(3), integer)"
+        }
+      ],
+      "rows": [
+        [
+          {}
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS map(varchar(3),integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS map(varchar(3),integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS map(varchar(3),integer)) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS map(varchar,varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS map(varchar,varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS map(varchar,varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS map(varchar,varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS map(varchar,varchar(3))) AS v",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS row(x varchar(3))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS row(x varchar(3))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x varchar(3))"
+        }
+      ],
+      "rows": [
+        [
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS row(x varchar(3))) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS row(x varchar(3))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x varchar(3))"
+        }
+      ],
+      "rows": [
+        [
+          [
+            "é漢🙂"
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS row(x varchar(3))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[]' AS variant) AS row(x array(varchar(3)))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{}' AS variant) AS row(x array(varchar(3)))) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "row(x array(varchar(3)))"
+        }
+      ],
+      "rows": [
+        [
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"abcdef\"}' AS variant) AS row(x array(varchar(3)))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '{\"x\":\"é漢🙂\"}' AS variant) AS row(x array(varchar(3)))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(JSON '[\"abcdef\"]' AS variant) AS row(x array(varchar(3)))) AS v",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(DATE '2020-01-02' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIME '23:59:59.999999' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "1970-01-01 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.999500000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "1970-01-01 00:00:00.000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '1969-12-31 23:59:59.999500' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "1969-12-31 23:59:59.999500000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "01:04:06.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 01:04:06.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 01:04:05.999999999"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 01:04:06.000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.999999999 +02:00' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 01:04:05.999999999 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "time(3)"
+        }
+      ],
+      "rows": [
+        [
+          "03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST(TIMESTAMP '2020-01-02 03:04:05.123456789 UTC' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456789 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "date"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 00:00:00.000000000 UTC"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS date) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS time(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "error": "INVALID_CAST_ARGUMENT",
+      "errorCode": 9,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS timestamp(3)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS timestamp(9)) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9)"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456000"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS timestamp(3) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(3) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123 +02:00"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT CAST(CAST('2020-01-02 03:04:05.123456 +02:00' AS variant) AS timestamp(9) with time zone) AS v",
+      "timeZone": "Europe/Berlin",
+      "columns": [
+        {
+          "name": "v",
+          "type": "timestamp(9) with time zone"
+        }
+      ],
+      "rows": [
+        [
+          "2020-01-02 03:04:05.123456000 +02:00"
+        ]
+      ]
+    }
+  ]
+}

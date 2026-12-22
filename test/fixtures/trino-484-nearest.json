@@ -1,0 +1,1402 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y < l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH r.y < l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH r.y < l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH r.y < l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH l.x < r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH l.x < r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH l.x < r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH l.x < r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y <= l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH r.y <= l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH r.y <= l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH r.y <= l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH l.x <= r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH l.x <= r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH l.x <= r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH l.x <= r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y > l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH r.y > l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH r.y > l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH r.y > l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH l.x > r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH l.x > r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH l.x > r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH l.x > r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y >= l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH r.y >= l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH r.y >= l.x) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH r.y >= l.x) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH l.x >= r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l INNER JOIN NEAREST (FROM r MATCH l.x >= r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l LEFT JOIN NEAREST (FROM r MATCH l.x >= r.y) ON TRUE ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          0,
+          null
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 0, 1, 2, 3, 4, CAST(NULL AS integer)), r(y) AS (VALUES 1, 3, 5, CAST(NULL AS integer)) SELECT l.x, r.y FROM l, NEAREST (FROM r MATCH l.x >= r.y) ORDER BY 1 NULLS LAST, 2 NULLS LAST",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2, 3), r(y) AS (VALUES 1, 2, 3) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r WHERE r.y <> l.x MATCH r.y <= l.x) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3, 5) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y <= 4) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3, 5) SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH 4 <= r.y) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2, 3), r(y) AS (VALUES 1, 3, 5) SELECT a.x, z.y FROM l a LEFT JOIN NEAREST (FROM r MATCH r.y + 1 <= a.x * 2) z ON TRUE ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3) SELECT a.x, z.zed FROM l a CROSS JOIN NEAREST (FROM r MATCH r.y <= a.x) z(zed) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "zed",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3) SELECT a.x, r.y FROM l a CROSS JOIN NEAREST (FROM r WHERE r.y IN (SELECT 1) MATCH r.y <= a.x) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3) SELECT a.x, r.y FROM l a CROSS JOIN NEAREST (FROM r WHERE r.y <= ALL (SELECT 1) MATCH r.y <= a.x) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3) SELECT a.x, r.y FROM l a CROSS JOIN NEAREST (FROM r MATCH r.y <= a.x + (SELECT 1)) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3), s(z) AS (VALUES 1, 2) SELECT l.x, r.y, s.z FROM l CROSS JOIN NEAREST (FROM r CROSS JOIN s WHERE s.z = l.x MATCH r.y <= l.x + 1) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        },
+        {
+          "name": "z",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3), s(z) AS (VALUES 1, 2) SELECT l.x, r.y, s.z FROM l CROSS JOIN NEAREST (FROM r MATCH r.y >= l.x) CROSS JOIN NEAREST (FROM s MATCH s.z <= r.y) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        },
+        {
+          "name": "z",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          2,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1, 2), r(y) AS (VALUES 1, 3) SELECT q.x, q.y FROM (SELECT l.x, r.y FROM l CROSS JOIN NEAREST (FROM r MATCH r.y <= l.x)) q ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l CROSS JOIN NEAREST (FROM r MATCH r.y = l.x)",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l CROSS JOIN NEAREST (FROM r MATCH r.y <= r.y + l.x)",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l CROSS JOIN NEAREST (FROM r MATCH l.x <= 2)",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l RIGHT JOIN NEAREST (FROM r MATCH r.y <= l.x) ON TRUE",
+      "error": "INVALID_COLUMN_REFERENCE",
+      "errorCode": 63,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l JOIN NEAREST (FROM r MATCH r.y <= l.x) ON FALSE",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l JOIN NEAREST (FROM r MATCH r.y <= l.x) USING (x)",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH r(y) AS (VALUES 1, 3) SELECT * FROM NEAREST (FROM r MATCH r.y <= 2)",
+      "error": "NOT_SUPPORTED",
+      "errorCode": 13,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH l(x) AS (VALUES 1), r(y) AS (VALUES 1, 3) SELECT * FROM l CROSS JOIN NEAREST (FROM r WHERE 2 MATCH r.y <= l.x)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

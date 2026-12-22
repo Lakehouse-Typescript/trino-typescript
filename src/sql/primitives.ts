@@ -1,3 +1,4 @@
+import { TrinoSqlError } from './errors.js';
 import type { IntegerTrinoType } from '../types.js';
 
 export function checkedInteger(value: bigint, type: IntegerTrinoType): bigint {
@@ -5,7 +6,7 @@ export function checkedInteger(value: bigint, type: IntegerTrinoType): bigint {
   const minimum = -(1n << (bits - 1n));
   const maximum = (1n << (bits - 1n)) - 1n;
   if (value < minimum || value > maximum) {
-    throw new Error('Value is out of range for ' + type);
+    throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Value is out of range for ' + type);
   }
   return value;
 }

@@ -1,0 +1,381 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2,3</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (1 2 3)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2 3,4</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>  -73.5,40.25,10 \n  1,2 </coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT Z (-73.5 40.25 10)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<k:Point xmlns:k=\"http://www.opengis.net/kml/2.2\"><k:coordinates>1,2</k:coordinates></k:Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point xmlns=\"http://www.opengis.net/kml/2.2\"><altitudeMode>absolute</altitudeMode><coordinates>1,2</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates><![CDATA[1,2]]></coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<LineString><coordinates>0,0 1,2 3,4</coordinates></LineString>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING (0 0, 1 2, 3 4)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<LineString><coordinates>0,0,1 1,2 3,4,5</coordinates></LineString>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "LINESTRING Z (0 0 1, 1 2 NaN, 3 4 5)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Polygon><outerBoundaryIs><LinearRing><coordinates>0,0 0,4 4,4 4,0 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((0 0, 0 4, 4 4, 4 0, 0 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Polygon><outerBoundaryIs><LinearRing><coordinates>0,0 0,4 4,4 4,0 0,0</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>1,1 2,1 2,2 1,2 1,1</coordinates></LinearRing></innerBoundaryIs></Polygon>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((0 0, 0 4, 4 4, 4 0, 0 0), (1 1, 2 1, 2 2, 1 2, 1 1))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry><Point><coordinates>1,2</coordinates></Point><Point><coordinates>3,4</coordinates></Point></MultiGeometry>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTIPOINT ((1 2), (3 4))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry><LineString><coordinates>0,0 1,1</coordinates></LineString><LineString><coordinates>2,2 3,3</coordinates></LineString></MultiGeometry>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "MULTILINESTRING ((0 0, 1 1), (2 2, 3 3))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry><Point><coordinates>1,2</coordinates></Point><LineString><coordinates>2,2 3,3</coordinates></LineString></MultiGeometry>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "GEOMETRYCOLLECTION (POINT (1 2), LINESTRING (2 2, 3 3))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry><Point><coordinates>1,2</coordinates></Point></MultiGeometry>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (1 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry><name>test</name></MultiGeometry>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<MultiGeometry/>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point/>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates/></Point>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates> </coordinates></Point>')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1</coordinates></Point>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,</coordinates></Point>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>,2</coordinates></Point>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2,3,4</coordinates></Point>')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>bad,2</coordinates></Point>')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>NaN,2</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (NaN 2)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2</coordinates><coordinates>3,4</coordinates></Point>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POINT (3 4)"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<LineString><coordinates>1,2</coordinates></LineString>')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Polygon/>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Polygon><outerBoundaryIs><coordinates>0,0 1,0 1,1 0,1</coordinates></outerBoundaryIs></Polygon>')) AS v",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Polygon><outerBoundaryIs><coordinates>0,0 1,0 1,1 0,0</coordinates></outerBoundaryIs></Polygon>')) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "varchar"
+        }
+      ],
+      "rows": [
+        [
+          "POLYGON ((0 0, 1 0, 1 1, 0 0))"
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2</coordinates>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<Point><coordinates>1,2<foo/></coordinates></Point>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('<kml><Point><coordinates>1,2</coordinates></Point></kml>')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('not xml')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT ST_AsEWKT(ST_GeomFromKML('')) AS v",
+      "error": "INVALID_FUNCTION_ARGUMENT",
+      "errorCode": 7,
+      "errorType": "USER_ERROR"
+    }
+  ]
+}

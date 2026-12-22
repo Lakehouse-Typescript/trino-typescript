@@ -1,3 +1,4 @@
+import { TrinoSqlError } from './errors.js';
 const MAX_STRING_FUNCTION_SIZE = 2_147_483_647n;
 
 export function padSqlString(
@@ -7,9 +8,9 @@ export function padSqlString(
   side: 'left' | 'right',
 ): string {
   if (targetLength < 0n || targetLength > MAX_STRING_FUNCTION_SIZE) {
-    throw new Error('Target length must be in the range [0..2147483647]');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Target length must be in the range [0..2147483647]');
   }
-  if (padding.length === 0) throw new Error('Padding string must not be empty');
+  if (padding.length === 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Padding string must not be empty');
 
   const characters = [...source];
   const target = Number(targetLength);
@@ -26,9 +27,9 @@ export function padSqlString(
 }
 
 export function splitSqlString(source: string, delimiter: string, limit: bigint): readonly string[] {
-  if (limit <= 0n) throw new Error('Limit must be positive');
-  if (limit > MAX_STRING_FUNCTION_SIZE) throw new Error('Limit is too large');
-  if (delimiter.length === 0) throw new Error('The delimiter may not be the empty string');
+  if (limit <= 0n) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Limit must be positive');
+  if (limit > MAX_STRING_FUNCTION_SIZE) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Limit is too large');
+  if (delimiter.length === 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'The delimiter may not be the empty string');
 
   const parts: string[] = [];
   const maximumParts = Number(limit);
@@ -44,7 +45,7 @@ export function splitSqlString(source: string, delimiter: string, limit: bigint)
 }
 
 export function splitSqlStringPart(source: string, delimiter: string, index: bigint): string | null {
-  if (index <= 0n) throw new Error('Index must be greater than zero');
+  if (index <= 0n) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Index must be greater than zero');
   if (delimiter.length === 0) {
     const characters = [...source];
     return index > BigInt(characters.length) ? null : characters[Number(index - 1n)] ?? null;

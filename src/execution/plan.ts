@@ -22,11 +22,13 @@ import { isTemporalValue } from '../types.js';
 import type {
   Expression,
   FromRelation,
+  GroupingElement,
   JsonTableColumn,
   JsonTableReference,
   NamedWindowDefinition,
   MatchRecognizeReference,
   MatchRecognizeSubset,
+  NearestReference,
   PivotReference,
   RowPattern,
   TableFunctionArgument,
@@ -44,13 +46,15 @@ import type {
   WithQuery,
 } from '../sql/ast.js';
 import { aggregateCallChildren, mapAggregateCallChildren } from '../sql/ast.js';
-import { containsAggregate, expressionKey, expressionName, expressionType, queryKey, resolveInlineFunctionDefinition } from '../sql/evaluator.js';
+import { isAggregateFunction as isAggregateCallName, validAggregateArity } from '../sql/aggregates.js';
+import { TrinoSqlError } from '../sql/errors.js';
+import { containsAggregate, evaluate, expressionKey, expressionName, expressionType, isComparableType, isOrderableType, queryKey, resolveInlineFunctionDefinition } from '../sql/evaluator.js';
 import type { AggregateSpec, Projection } from './task.js';
-import { commonIntegerType, decimalType, decimalTypeParameters, integerDecimalPrecision, isCharacterType, isIntegerType } from '../types.js';
+import { commonCharacterType, commonIntegerType, decimalType, decimalTypeParameters, integerDecimalPrecision, isCharacterType, isIntegerType } from '../types.js';
 import { decimalCommonType } from '../sql/decimal.js';
 import { commonTemporalType, temporalTypeParameters } from '../sql/temporal.js';
 import { commonComplexType, parseComplexType } from '../sql/complex.js';
-import { commonIntervalType } from '../sql/interval.js';
+import { commonIntervalType, intervalTypeParameters } from '../sql/interval.js';
 import {
   applyQuerySessionProperties,
   parseDataSizeBytes,
@@ -121,6 +125,13 @@ export interface UnnestSource {
   readonly keys: readonly string[];
 }
 
+export interface SampleSource {
+  readonly kind: 'sample';
+  readonly input: RelationSource;
+  readonly method: 'BERNOULLI' | 'SYSTEM';
+  readonly ratio: number;
+}
+
 export interface JsonTableSource {
   readonly kind: 'jsonTable';
   readonly relationIndex: number;
@@ -189,7 +200,7 @@ export interface MatchRecognizeSource {
   readonly columns: readonly Column[];
 }
 
-export type RelationSource = ScanSource | SubquerySource | UnnestSource | JsonTableSource | TableFunctionSource | MatchRecognizeSource | JoinSource;
+export type RelationSource = ScanSource | SubquerySource | UnnestSource | SampleSource | JsonTableSource | TableFunctionSource | MatchRecognizeSource | JoinSource;
 export type PlanSource = { readonly kind: 'single' } | RelationSource;
 
 export interface SelectPlan {
@@ -200,10 +211,12 @@ export interface SelectPlan {
   readonly joinReorderingStrategy?: JoinReorderingStrategy;
   readonly maxReorderedJoins?: number;
   readonly source: PlanSource;
+  readonly requiresCoordinator: boolean;
   readonly projections: readonly Projection[];
   readonly workerProjections: readonly Projection[];
   readonly inputColumns: readonly Column[];
   readonly outputColumns: readonly QueryColumn[];
+  readonly anonymousColumns?: readonly number[];
   readonly aggregate: boolean;
   readonly aggregateSpecs: readonly AggregateSpec[];
   readonly groupBy: readonly Expression[];
@@ -240,6 +253,8 @@ export interface SetOperationPlan {
   readonly left: QueryPlan;
   readonly right: QueryPlan;
   readonly outputColumns: readonly QueryColumn[];
+  readonly leftIndexes?: readonly number[];
+  readonly rightIndexes?: readonly number[];
 }
 
 export interface RecursiveInputPlan {
@@ -579,29 +594,26 @@ function expressionChildren(expression: Expression): readonly Expression[] {
   }
 }
 
-function validateWindowFunction(expression: WindowFunctionExpression): void {
+function validateWindowFunction(
+  expression: WindowFunctionExpression,
+  columns: readonly Column[],
+  subqueryTypes: ReadonlyMap<string, TrinoType>,
+): void {
   const name = expression.name.toLowerCase();
+  if (name === 'grouping') throw new TrinoSqlError('SYNTAX_ERROR', 'GROUPING cannot be used as a window function');
   const ranking = new Set(['row_number', 'rank', 'dense_rank', 'percent_rank', 'cume_dist', 'ntile']);
   const value = new Set(['lead', 'lag', 'first_value', 'last_value', 'nth_value']);
-  const aggregates = new Set([
-    'count', 'count_if', 'sum', 'avg', 'min', 'max', 'bool_and', 'bool_or', 'every',
-    'arbitrary', 'any_value', 'array_agg',
-  ]);
-  if (!ranking.has(name) && !value.has(name) && !aggregates.has(name)) {
+  const aggregate = isAggregateCallName(name);
+  if (!ranking.has(name) && !value.has(name) && !aggregate) {
     throw new Error(`Window function ${expression.name} is not supported`);
   }
-  if ((expression.aggregateFilter !== undefined || expression.aggregateOrderBy !== undefined) && !aggregates.has(name)) {
+  if ((expression.aggregateFilter !== undefined || expression.aggregateOrderBy !== undefined) && !aggregate) {
     throw new Error(`${expression.name} does not support aggregate FILTER or ORDER BY clauses`);
   }
-  if (expression.distinct === true && !aggregates.has(name)) {
+  if (expression.distinct === true && !aggregate) {
     throw new Error(`${expression.name} does not support DISTINCT`);
   }
-  if (expression.aggregateOrderBy !== undefined && name !== 'array_agg') {
-    throw new Error(`ORDER BY inside ${name} is not supported`);
-  }
-  if (expression.aggregateOrderBy !== undefined) {
-    throw new Error('ORDER BY inside an aggregate is not supported for window functions');
-  }
+  if (expression.aggregateFilter !== undefined) throw new TrinoSqlError('NOT_SUPPORTED', 'FILTER is not supported for window functions');
   if (collectWindowExpressions(aggregateCallChildren(expression)).length > 0
     || (expression.over.kind === 'specification'
       && collectWindowExpressions(windowSpecificationExpressions(expression.over.specification)).length > 0)) {
@@ -618,13 +630,28 @@ function validateWindowFunction(expression: WindowFunctionExpression): void {
           ? expression.arguments.length === 2
           : name === 'count'
             ? expression.arguments.length <= 1
-            : expression.arguments.length === 1;
+            : aggregate ? validAggregateArity(name, expression.arguments.length) : expression.arguments.length === 1;
   if (!arityValid) throw new Error(`${name} has an invalid number of arguments`);
   if (expression.nullTreatment !== undefined && !value.has(name)) {
     throw new Error(`${expression.name} does not support IGNORE NULLS or RESPECT NULLS`);
   }
   const specification = expression.over.kind === 'specification' ? expression.over.specification : undefined;
   if (specification === undefined) throw new Error('Window specification was not resolved');
+  for (const partition of specification.partitionBy) {
+    const type = expressionType(partition, columns, subqueryTypes);
+    if (!isComparableType(type)) {
+      throw new TrinoSqlError('TYPE_MISMATCH', `${type} is not comparable, and therefore cannot be used in window function PARTITION BY`);
+    }
+    if (!isOrderableType(type)) {
+      throw new TrinoSqlError('TYPE_MISMATCH', `${type} is not orderable, and therefore cannot be used in window function PARTITION BY`);
+    }
+  }
+  for (const item of specification.orderBy) {
+    const type = expressionType(item.expression, columns, subqueryTypes);
+    if (!isOrderableType(type)) {
+      throw new TrinoSqlError('TYPE_MISMATCH', `${type} is not orderable, and therefore cannot be used in window function ORDER BY`);
+    }
+  }
   if ((ranking.has(name) || name === 'lead' || name === 'lag') && specification.frame !== undefined) {
     throw new Error(`${name} does not allow a window frame`);
   }
@@ -641,7 +668,7 @@ function validateWindowFunction(expression: WindowFunctionExpression): void {
       throw new Error('RANGE window frame offsets require exactly one ORDER BY expression');
     }
   }
-  if (specification.frame !== undefined) validateWindowFrame(specification.frame);
+  if (specification.frame !== undefined) validateWindowFrame(specification, columns, subqueryTypes);
 }
 
 function validateWindowNesting(expression: Expression, insideAggregate = false): void {
@@ -662,20 +689,41 @@ function validateWindowNesting(expression: Expression, insideAggregate = false):
   for (const child of expressionChildren(expression)) validateWindowNesting(child, insideAggregate);
 }
 
-function validateWindowFrame(frame: NonNullable<WindowSpecification['frame']>): void {
+function validateWindowFrame(
+  specification: WindowSpecification,
+  columns: readonly Column[],
+  subqueryTypes: ReadonlyMap<string, TrinoType>,
+): void {
+  const frame = specification.frame!;
   if (frame.start.kind === 'UNBOUNDED FOLLOWING') {
-    throw new Error('A window frame cannot start with UNBOUNDED FOLLOWING');
+    throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'A window frame cannot start with UNBOUNDED FOLLOWING');
   }
   if (frame.end.kind === 'UNBOUNDED PRECEDING') {
-    throw new Error('A window frame cannot end with UNBOUNDED PRECEDING');
+    throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'A window frame cannot end with UNBOUNDED PRECEDING');
   }
   for (const bound of [frame.start, frame.end]) {
     if (bound.kind !== 'PRECEDING' && bound.kind !== 'FOLLOWING') continue;
-    if (bound.offset.kind !== 'literal') continue;
-    const offset = bound.offset.value;
-    if ((typeof offset !== 'number' && typeof offset !== 'bigint') || offset < 0) {
-      throw new Error('Window frame offsets must be non-negative numeric values');
+    const offsetType = expressionType(bound.offset, columns, subqueryTypes);
+    if (frame.unit !== 'RANGE') {
+      if (!isIntegerType(offsetType)) {
+        throw new TrinoSqlError('TYPE_MISMATCH', `Window frame ${frame.unit} offset must be an integer, got ${offsetType}`);
+      }
+      continue;
     }
+    const orderType = expressionType(specification.orderBy[0]!.expression, columns, subqueryTypes);
+    const numeric = (type: TrinoType): boolean => isIntegerType(type)
+      || type === 'real' || type === 'double' || decimalTypeParameters(type) !== undefined;
+    const temporal = temporalTypeParameters(orderType);
+    const interval = intervalTypeParameters(offsetType);
+    const orderInterval = intervalTypeParameters(orderType);
+    const compatible = numeric(orderType) && numeric(offsetType)
+      || temporal !== undefined && interval !== undefined
+        && (temporal.kind !== 'time' || interval.family === 'dayTime')
+      || orderInterval !== undefined && interval !== undefined && orderInterval.family === interval.family;
+    if (!compatible) {
+      throw new TrinoSqlError('TYPE_MISMATCH', `Window frame RANGE value type (${offsetType}) not compatible with sort item type (${orderType})`);
+    }
+    bound.resolvedRangeOperandTypes = [orderType, offsetType];
   }
   const rank = (bound: WindowFrameBound): number => {
     switch (bound.kind) {
@@ -686,16 +734,8 @@ function validateWindowFrame(frame: NonNullable<WindowSpecification['frame']>): 
       case 'UNBOUNDED FOLLOWING': return 4;
     }
   };
-  if (rank(frame.start) > rank(frame.end)) throw new Error('A window frame start cannot follow its end');
-  if ((frame.start.kind === 'PRECEDING' && frame.end.kind === 'PRECEDING')
-    || (frame.start.kind === 'FOLLOWING' && frame.end.kind === 'FOLLOWING')) {
-    const start = frame.start.offset.kind === 'literal' ? frame.start.offset.value : undefined;
-    const end = frame.end.offset.kind === 'literal' ? frame.end.offset.value : undefined;
-    if ((typeof start === 'number' || typeof start === 'bigint')
-      && (typeof end === 'number' || typeof end === 'bigint')) {
-      const invalid = frame.start.kind === 'PRECEDING' ? start < end : start > end;
-      if (invalid) throw new Error('A window frame start cannot follow its end');
-    }
+  if (rank(frame.start) > rank(frame.end)) {
+    throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'A window frame start cannot follow its end');
   }
 }
 
@@ -710,16 +750,62 @@ async function planQueryExpression(
   if (expression.kind === 'select') return planSelect(expression, catalogs, session, ctes, context, outerScopes);
   if (expression.kind === 'nestedQuery') return planQuery(expression.query, catalogs, session, ctes, context, outerScopes);
   if (expression.kind === 'values') return planValues(expression, catalogs, session, ctes, context, outerScopes);
+  if (expression.correspondingColumns !== undefined) {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'CORRESPONDING with columns is unsupported');
+  }
   const left = await planQueryExpression(expression.left, catalogs, session, ctes, context, outerScopes);
   const right = await planQueryExpression(expression.right, catalogs, session, ctes, context, outerScopes);
+  const alignment = expression.corresponding === true ? correspondingColumns(left, right) : undefined;
+  const leftColumns = alignment === undefined ? left.outputColumns : alignment.left.map((index) => left.outputColumns[index]!);
+  const rightColumns = alignment === undefined ? right.outputColumns : alignment.right.map((index) => right.outputColumns[index]!);
+  const outputColumns = reconcileSetColumns(expression.operator, leftColumns, rightColumns);
+  if (expression.operator !== 'UNION' || !expression.all) {
+    for (const column of outputColumns) {
+      if (!isComparableType(column.type)) {
+        throw new TrinoSqlError('TYPE_MISMATCH', `Type ${column.type} is not comparable and therefore cannot be used in ${expression.operator}`);
+      }
+    }
+  }
   return {
     kind: 'setOperation',
     operator: expression.operator,
     all: expression.all,
     left,
     right,
-    outputColumns: reconcileSetColumns(expression.operator, left.outputColumns, right.outputColumns),
+    outputColumns,
+    ...(alignment === undefined ? {} : { leftIndexes: alignment.left, rightIndexes: alignment.right }),
   };
+}
+
+function isAnonymousColumn(plan: QueryPlan, index: number): boolean {
+  if (plan.kind === 'select') return plan.anonymousColumns?.includes(index) === true;
+  if (plan.kind === 'values') return true;
+  if (plan.kind === 'postProcess') return isAnonymousColumn(plan.input, index);
+  if (plan.kind === 'recursive') return isAnonymousColumn(plan.seed, index);
+  if (plan.kind === 'setOperation') return isAnonymousColumn(plan.left, plan.leftIndexes?.[index] ?? index);
+  return false;
+}
+
+function correspondingColumns(left: QueryPlan, right: QueryPlan): { readonly left: readonly number[]; readonly right: readonly number[] } {
+  const indexNames = (plan: QueryPlan): Map<string, number> => {
+    const indexes = new Map<string, number>();
+    for (const [index, column] of plan.outputColumns.entries()) {
+      if (isAnonymousColumn(plan, index)) {
+        throw new TrinoSqlError('MISSING_COLUMN_NAME', 'Anonymous columns are not allowed in set operations with CORRESPONDING');
+      }
+      const name = normalizeName(column.name);
+      if (indexes.has(name)) {
+        throw new TrinoSqlError('AMBIGUOUS_NAME', `Duplicate columns found when using CORRESPONDING in set operations: ${name}`);
+      }
+      indexes.set(name, index);
+    }
+    return indexes;
+  };
+  const leftNames = indexNames(left);
+  const rightNames = indexNames(right);
+  const common = [...leftNames.keys()].filter((name) => rightNames.has(name));
+  if (common.length === 0) throw new TrinoSqlError('MISMATCHED_COLUMN_ALIASES', 'No corresponding columns');
+  return { left: common.map((name) => leftNames.get(name)!), right: common.map((name) => rightNames.get(name)!) };
 }
 
 async function planValues(
@@ -788,6 +874,9 @@ export async function planSelect(
   outerScopes: OuterBindingScopes = [],
   lateralScopes: OuterBindingScopes = [],
 ): Promise<SelectPlan> {
+  if (statement.groupingElements !== undefined) {
+    validateGroupingElements(statement.groupingElements, session);
+  }
   const joinDistributionType = parseJoinDistributionType(sessionProperty(session, 'join_distribution_type', 'AUTOMATIC'));
   const joinMaxBroadcastTableSizeBytes = parseDataSizeBytes(
     sessionProperty(session, 'join_max_broadcast_table_size', '100MB'),
@@ -828,9 +917,11 @@ export async function planSelect(
   const needsBinding = queryHasWindowFunctions
     || plannedSubqueries.size > 0
     || statement.groupingSets !== undefined
+    || statement.groupingElements !== undefined
     || source.kind === 'join'
     || source.kind === 'subquery'
     || source.kind === 'unnest'
+    || source.kind === 'sample'
     || source.kind === 'jsonTable'
     || source.kind === 'tableFunction'
     || source.kind === 'matchRecognize'
@@ -897,12 +988,20 @@ export async function planSelect(
       nullable: true,
     })))),
   ];
+  typeJoinConditions(source, expressionColumns, subqueryTypes);
   const projections: Projection[] = boundItems.map((item, index) => ({
     name: item.alias ?? expressionName(selectItems[index]!.expression, index),
     type: expressionType(item.expression, expressionColumns, subqueryTypes),
     expression: item.expression,
   }));
-  const simpleGroupBy = statement.groupingSets === undefined
+  if (statement.distinct) {
+    for (const projection of projections) {
+      if (!isComparableType(projection.type)) {
+        throw new TrinoSqlError('TYPE_MISMATCH', `DISTINCT can only be applied to comparable types (actual: ${projection.type})`);
+      }
+    }
+  }
+  const simpleGroupBy = statement.groupingSets === undefined && statement.groupingElements === undefined
     ? (statement.groupBy ?? []).map((expression) => bindExpression(
       resolveOrdinal(expression, projections, 'GROUP BY'),
       relationBindings,
@@ -910,15 +1009,49 @@ export async function planSelect(
       needsBinding,
     ))
     : [];
-  const groupingSets = statement.groupingSets?.map((set) => [...new Map(set.map((expression) => {
-    const bound = bindExpression(expression, relationBindings, outerScopes, needsBinding);
-    return [expressionKey(bound), bound] as const;
-  })).values()]);
-  if (groupingSets?.some((set) => set.some((expression) => expression.kind !== 'column'))) {
-    throw new Error('Complex GROUP BY operations require column names');
-  }
+  const resolvedGroupingElements = statement.groupingElements?.map((element): GroupingElement => {
+    if (element.kind === 'auto') {
+      const expressions = projections.map((projection) => projection.expression).filter((expression) => {
+        if (containsAggregationForAutoGrouping(expression)) return false;
+        if (containsWindowFunction(expression) || containsGroupingOperation(expression)) {
+          throw new TrinoSqlError('EXPRESSION_NOT_SCALAR', 'GROUP BY AUTO expressions must be scalar');
+        }
+        return true;
+      });
+      return { kind: 'simple', sets: [expressions] };
+    }
+    const sets = element.sets.map((set) => {
+      const expressions = set.map((expression) => {
+        const resolved = element.kind === 'simple' ? resolveOrdinal(expression, projections, 'GROUP BY') : expression;
+        const bound = bindExpression(resolved, relationBindings, outerScopes, needsBinding);
+        if (element.kind !== 'simple' && bound.kind !== 'column') {
+          throw new TrinoSqlError('INVALID_COLUMN_REFERENCE', 'GROUP BY expression must be a column reference');
+        }
+        return [expressionKey(bound), bound] as const;
+      });
+      return [...new Map(expressions).values()];
+    });
+    if (element.kind !== 'cube') return { ...element, sets };
+    return {
+      ...element,
+      sets: [...new Map(sets.map((set) => [JSON.stringify(set.map(expressionKey).sort()), set] as const)).values()],
+    };
+  });
+  if (resolvedGroupingElements !== undefined) validateGroupingElements(resolvedGroupingElements, session);
+  const expandedGroupingSets = resolvedGroupingElements === undefined
+    ? statement.groupingSets?.map((set) => set.map((expression) => bindExpression(expression, relationBindings, outerScopes, needsBinding)))
+    : expandGroupingElements(resolvedGroupingElements);
+  const groupingSets = expandedGroupingSets?.map((set) => [...new Map(
+    set.map((expression) => [expressionKey(expression), expression] as const),
+  ).values()]);
   const groupExpressions = [...simpleGroupBy, ...(groupingSets?.flat() ?? [])];
   const groupBy = [...new Map(groupExpressions.map((expression) => [expressionKey(expression), expression])).values()];
+  for (const expression of groupBy) {
+    const type = expressionType(expression, expressionColumns, subqueryTypes);
+    if (!isComparableType(type)) {
+      throw new TrinoSqlError('TYPE_MISMATCH', `${type} is not comparable, and therefore cannot be used in GROUP BY`);
+    }
+  }
   const distinctGroupingSets = statement.groupingSetsDistinct === true && groupingSets !== undefined
     ? [...new Map(groupingSets.map((set) => [
       JSON.stringify(set.map(expressionKey).sort()),
@@ -946,6 +1079,8 @@ export async function planSelect(
   const filter = statement.where === undefined
     ? undefined
     : bindExpression(statement.where, relationBindings, outerScopes, needsBinding);
+  if (filter !== undefined) expressionType(filter, expressionColumns, subqueryTypes);
+  if (having !== undefined) expressionType(having, expressionColumns, subqueryTypes);
   const windowExpressions = collectWindowExpressions([
     ...projections.map((projection) => projection.expression),
     ...orderBy.map((item) => item.expression),
@@ -966,7 +1101,7 @@ export async function planSelect(
   ]) {
     validateWindowNesting(expression);
   }
-  for (const expression of windowExpressions) validateWindowFunction(expression);
+  for (const expression of windowExpressions) validateWindowFunction(expression, expressionColumns, subqueryTypes);
   for (const expression of [
     ...projections.map((projection) => projection.expression),
     ...groupBy,
@@ -1061,10 +1196,13 @@ export async function planSelect(
     joinReorderingStrategy,
     maxReorderedJoins,
     source,
+    requiresCoordinator: needsBinding,
     projections,
     workerProjections,
     inputColumns: sourceColumns,
     outputColumns: projections.map(({ name, type }) => ({ name, type })),
+    anonymousColumns: selectItems.flatMap((item, index) =>
+      item.anonymous === true || (item.alias === undefined && item.expression.kind !== 'column') ? [index] : []),
     aggregate,
     aggregateSpecs,
     groupBy,
@@ -1087,6 +1225,21 @@ export async function planSelect(
     ...(statement.fetch === undefined ? {} : { fetch: statement.fetch }),
     distinct: statement.distinct,
   };
+}
+
+function typeJoinConditions(
+  source: PlanSource,
+  columns: readonly Column[],
+  subqueryTypes: ReadonlyMap<string, TrinoType>,
+): void {
+  if (source.kind === 'sample') {
+    typeJoinConditions(source.input, columns, subqueryTypes);
+    return;
+  }
+  if (source.kind !== 'join') return;
+  typeJoinConditions(source.left, columns, subqueryTypes);
+  typeJoinConditions(source.right, columns, subqueryTypes);
+  if (source.condition !== undefined) expressionType(source.condition, columns, subqueryTypes);
 }
 
 function sessionProperty(session: SessionContext, name: string, defaultValue: string): string {
@@ -1141,6 +1294,7 @@ function queryPlanNeedsOuterContext(plan: QueryPlan, nestedQueryDepth: number): 
 
 function sourceNeedsOuterContext(source: PlanSource, nestedQueryDepth: number): boolean {
   if (source.kind === 'single' || source.kind === 'scan' || source.kind === 'unnest') return false;
+  if (source.kind === 'sample') return sourceNeedsOuterContext(source.input, nestedQueryDepth);
   if (source.kind === 'matchRecognize') {
     return sourceNeedsOuterContext(source.input, nestedQueryDepth)
       || relationExpressions(source).some((expression) => collectOuterReferences([expression])
@@ -1305,6 +1459,7 @@ function collectExpressionSubqueries(
 
 function relationExpressions(source: PlanSource): readonly Expression[] {
   if (source.kind === 'unnest') return source.expressions;
+  if (source.kind === 'sample') return relationExpressions(source.input);
   if (source.kind === 'jsonTable') return jsonTableExpressions(source.specification);
   if (source.kind === 'matchRecognize') {
     return [
@@ -1340,6 +1495,7 @@ interface RelationColumnBinding {
   readonly type: TrinoType;
   readonly hidden?: boolean;
   readonly qualifiedOnly?: boolean;
+  readonly anonymous?: true;
 }
 
 interface RelationBinding {
@@ -1352,6 +1508,109 @@ interface ResolvedRelation {
   readonly columns: readonly Column[];
   readonly bindings: readonly RelationBinding[];
   readonly starColumns: readonly RelationColumnBinding[];
+}
+
+async function resolveNearestRelation(
+  relation: NearestReference,
+  leftBindings: readonly RelationBinding[],
+  catalogs: CatalogManager,
+  session: SessionContext,
+  context: PlanningContext,
+  ctes: CteScope,
+  outerScopes: OuterBindingScopes,
+): Promise<ResolvedRelation> {
+  // The FROM relation is independent of the left input. Only WHERE and MATCH can refer to it.
+  const input = await resolveRelation(relation.input, catalogs, session, context, ctes, outerScopes);
+  const scopes = [leftBindings, ...outerScopes];
+  const match = bindExpression(relation.match, input.bindings, scopes);
+  const where = relation.where === undefined ? undefined : bindExpression(relation.where, input.bindings, scopes);
+  const expressions = [match, ...(where === undefined ? [] : [where])];
+  if (expressions.some((expression) => containsAggregate(expression) || containsWindowFunction(expression)
+    || containsGroupingFunction(expression))) {
+    throw new TrinoSqlError('EXPRESSION_NOT_SCALAR', 'NEAREST predicates cannot contain aggregate, window, or grouping functions');
+  }
+  if (match.kind !== 'binary' || !['<', '<=', '>', '>='].includes(match.operator)) {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'NEAREST MATCH requires a comparison using <, <=, >, or >=');
+  }
+
+  const inputColumns = [...new Map(input.bindings.flatMap((binding) => binding.columns)
+    .map((column) => [column.key, column] as const)).values()];
+  const inputKeys = new Set(inputColumns.map((column) => column.key));
+  const referencesInput = (expression: Expression): boolean =>
+    expression.kind === 'column' && expression.outerDepth === undefined && inputKeys.has(expression.parts.at(-1) ?? '')
+    || expressionChildren(expression).some(referencesInput);
+  const leftIsInput = referencesInput(match.left);
+  const rightIsInput = referencesInput(match.right);
+  const candidate = leftIsInput ? match.left : match.right;
+  if (leftIsInput === rightIsInput || collectOuterReferences([candidate]).length > 0) {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'NEAREST MATCH must compare a FROM expression with a non-FROM expression');
+  }
+
+  const expressionSubqueries = await planExpressionSubqueries(expressions, catalogs, session, ctes, context, [input.bindings, ...scopes]);
+  if (expressionSubqueries.some((subquery) => subquery.correlated)) {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'Correlated subqueries are not supported in NEAREST predicates');
+  }
+  const subqueryTypes = new Map(expressionSubqueries.map((subquery) =>
+    [subquery.queryKey, subquery.plan.outputColumns[0]?.type ?? 'unknown'] as const));
+  const columns = inputColumns.map((column) => ({ name: column.key, type: column.type, nullable: true }));
+  expressionType(match, columns, subqueryTypes);
+  if (where !== undefined) {
+    const type = expressionType(where, columns, subqueryTypes);
+    if (type !== 'boolean' && type !== 'unknown') {
+      throw new TrinoSqlError('TYPE_MISMATCH', `NEAREST WHERE must evaluate to boolean, got ${type}`);
+    }
+  }
+  const candidateType = expressionType(candidate, columns, subqueryTypes);
+  if (!isOrderableType(candidateType)) {
+    throw new TrinoSqlError('TYPE_MISMATCH', `NEAREST MATCH requires an orderable type, got ${candidateType}`);
+  }
+  typeJoinConditions(input.source, columns, subqueryTypes);
+  const filter: Expression = where === undefined ? match : { kind: 'binary', operator: 'AND', left: where, right: match };
+  const projections: Projection[] = inputColumns.map((column) => ({
+    name: column.name, type: column.type, expression: { kind: 'column', parts: [column.key] },
+  }));
+  const descending = leftIsInput ? match.operator.startsWith('<') : match.operator.startsWith('>');
+  const plan: SelectPlan = {
+    kind: 'select',
+    ...(session.transactionId === undefined ? {} : { transactionId: session.transactionId }),
+    source: input.source,
+    requiresCoordinator: true,
+    projections,
+    workerProjections: [],
+    inputColumns: columns,
+    outputColumns: projections.map(({ name, type }) => ({ name, type })),
+    aggregate: false,
+    aggregateSpecs: [],
+    groupBy: [],
+    sortItems: [{ expression: candidate, direction: descending ? 'DESC' : 'ASC', nulls: 'LAST', rowIndex: projections.length }],
+    windowExpressions: [],
+    expressionSubqueries,
+    outerReferences: collectOuterReferences([filter, candidate, ...relationExpressions(input.source)]),
+    filter,
+    limit: 1,
+    distinct: false,
+  };
+
+  const relationIndex = context.nextRelation.value++;
+  const keys = inputColumns.map((_column, index) => `__r${relationIndex}_c${index}`);
+  const keyMap = new Map(inputColumns.map((column, index) => [column.key, keys[index]!]));
+  const remap = (column: RelationColumnBinding): RelationColumnBinding => ({ ...column, key: keyMap.get(column.key)! });
+  if (relation.columnAliases !== undefined && relation.columnAliases.length !== input.starColumns.length) {
+    throw new Error(`NEAREST has ${input.starColumns.length} columns but ${relation.columnAliases.length} aliases were provided`);
+  }
+  const starColumns = input.starColumns.map((column, index) => ({
+    ...remap(column), name: relation.columnAliases?.[index] ?? column.name,
+  }));
+  const bindings = relation.alias === undefined
+    ? input.bindings.map((binding) => ({ ...binding, columns: binding.columns.map(remap) }))
+    : [{ aliases: [relation.alias], columns: starColumns }];
+  const outputColumns = inputColumns.map((column) => ({ name: column.name, type: column.type, nullable: true }));
+  return {
+    source: { kind: 'subquery', plan, relationIndex, keys, columns: outputColumns, lateral: true },
+    columns: outputColumns.map((column, index) => ({ ...column, name: keys[index]! })),
+    bindings,
+    starColumns,
+  };
 }
 
 function markUsingColumnsQualifiedOnly(
@@ -1375,6 +1634,9 @@ async function resolvePivotRelation(
   outerScopes: OuterBindingScopes,
   lateralScopes: OuterBindingScopes,
 ): Promise<ResolvedRelation> {
+  if (relation.groupingElements?.some((element) => element.kind === 'auto')) {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'GROUP BY AUTO is not supported in PIVOT');
+  }
   if (relation.pivotColumns.length === 0) throw new Error('PIVOT requires at least one pivot column');
   if (relation.aggregations.length === 0) throw new Error('PIVOT requires at least one aggregation');
   if (relation.valueGroups.length === 0) throw new Error('PIVOT requires at least one value');
@@ -1412,7 +1674,8 @@ async function resolvePivotRelation(
   ).values()];
   const items: SelectItem[] = groupingExpressions.map((expression, index) => ({
     expression,
-    alias: expressionName(expression, index),
+    alias: expression.kind === 'column' && expression.quoted !== true
+      ? expressionName(expression, index).toUpperCase() : expressionName(expression, index),
   }));
 
   for (const valueGroup of relation.valueGroups) {
@@ -1444,6 +1707,7 @@ async function resolvePivotRelation(
     from: relation.input,
     ...(relation.groupBy === undefined ? {} : { groupBy: relation.groupBy }),
     ...(relation.groupingSets === undefined ? {} : { groupingSets: relation.groupingSets }),
+    ...(relation.groupingElements === undefined ? {} : { groupingElements: relation.groupingElements }),
     ...(relation.groupingSetsDistinct === undefined ? {} : { groupingSetsDistinct: relation.groupingSetsDistinct }),
   }, catalogs, session, ctes, context, outerScopes, lateralScopes);
   return resolveSubquery(plan, relation.alias ?? 'pivot', relation.columnAliases, context);
@@ -1536,6 +1800,11 @@ function containsNonDeterministicPivotValue(expression: Expression): boolean {
 function containsGroupingOperation(expression: Expression): boolean {
   if (expression.kind === 'call' && expression.name.toLowerCase() === 'grouping') return true;
   return expressionChildren(expression).some(containsGroupingOperation);
+}
+
+function containsAggregationForAutoGrouping(expression: Expression): boolean {
+  if (expression.kind === 'call' && expression.inlineFunctions === undefined && isAggregateCallName(expression.name)) return true;
+  return expressionChildren(expression).some(containsAggregationForAutoGrouping);
 }
 
 async function resolveMatchRecognizeRelation(
@@ -1846,6 +2115,38 @@ async function resolveRelation(
   outerScopes: OuterBindingScopes,
   lateralScopes: OuterBindingScopes = [],
 ): Promise<ResolvedRelation> {
+  if (relation.kind === 'sample') {
+    const hasReference = (expression: Expression): boolean =>
+      expression.kind === 'column' || expression.kind === 'scalarSubquery' || expression.kind === 'existsSubquery'
+      || expression.kind === 'inSubquery' || expression.kind === 'quantifiedComparison' && expression.source.kind === 'query'
+      || expressionChildren(expression).some(hasReference);
+    if (hasReference(relation.percentage)) {
+      throw new TrinoSqlError('EXPRESSION_NOT_CONSTANT', 'Sample percentage cannot contain column references');
+    }
+    const type = expressionType(relation.percentage, []);
+    if (type === 'unknown') throw new TrinoSqlError('INVALID_ARGUMENTS', 'Sample percentage cannot be NULL');
+    if (!isIntegerType(type) && type !== 'real' && type !== 'double' && type !== 'number'
+      && decimalTypeParameters(type) === undefined) {
+      throw new TrinoSqlError('TYPE_MISMATCH', 'Sample percentage should be a numeric expression');
+    }
+    const value = evaluate({
+      kind: 'call', name: 'cast', arguments: [relation.percentage], castType: 'double', resolvedCastSourceType: type,
+    }, {}, context.evaluationContext);
+    if (value === null) throw new TrinoSqlError('INVALID_ARGUMENTS', 'Sample percentage cannot be NULL');
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'sample ratio must be greater than or equal to 0');
+    }
+    if (value < 0 || value > 100) {
+      throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', value < 0
+        ? 'Sample percentage must be greater than or equal to 0'
+        : 'Sample percentage must be less than or equal to 100');
+    }
+    const input = await resolveRelation(relation.input, catalogs, session, context, ctes, outerScopes, lateralScopes);
+    return { ...input, source: { kind: 'sample', input: input.source, method: relation.method, ratio: value / 100 } };
+  }
+  if (relation.kind === 'nearest') {
+    throw new TrinoSqlError('NOT_SUPPORTED', 'NEAREST is only supported on the right side of a cross, inner, or left join');
+  }
   if (relation.kind === 'matchRecognize') {
     return resolveMatchRecognizeRelation(relation, catalogs, session, context, ctes, outerScopes, lateralScopes);
   }
@@ -1859,7 +2160,20 @@ async function resolveRelation(
   }
   if (relation.kind === 'join') {
     const left = await resolveRelation(relation.left, catalogs, session, context, ctes, outerScopes, lateralScopes);
-    const right = relation.right.kind === 'unnest'
+    if (relation.right.kind === 'nearest') {
+      if (relation.natural || relation.using !== undefined) {
+        throw new TrinoSqlError('NOT_SUPPORTED', 'JOIN USING or NATURAL JOIN involving NEAREST is not supported');
+      }
+      if ((relation.type === 'INNER' || relation.type === 'LEFT')
+        && (relation.condition?.kind !== 'literal' || relation.condition.value !== true)) {
+        throw new TrinoSqlError('NOT_SUPPORTED', `${relation.type} JOIN involving NEAREST requires ON TRUE`);
+      }
+    }
+    const right = relation.right.kind === 'nearest'
+      ? await resolveNearestRelation(
+        relation.right, left.bindings, catalogs, session, context, ctes, [...lateralScopes, ...outerScopes],
+      )
+      : relation.right.kind === 'unnest'
       ? resolveUnnestRelation(relation.right, left.bindings, outerScopes, context)
       : relation.right.kind === 'jsonTable'
         ? resolveJsonTableRelation(relation.right, left.bindings, outerScopes, context)
@@ -1886,6 +2200,13 @@ async function resolveRelation(
         outerScopes,
         [left.bindings, ...lateralScopes],
       );
+    if (relation.right.kind === 'nearest' && (relation.type === 'RIGHT' || relation.type === 'FULL')) {
+      const plan = right.source.kind === 'subquery' ? right.source.plan : undefined;
+      if (plan?.kind === 'select' && plan.outerReferences.some((reference) => reference.depth === 0)) {
+        throw new TrinoSqlError('INVALID_COLUMN_REFERENCE', `LATERAL reference not allowed in ${relation.type} JOIN`);
+      }
+      throw new TrinoSqlError('NOT_SUPPORTED', `${relation.type} JOIN involving NEAREST is not supported`);
+    }
     if (relation.right.kind === 'unnest' && (relation.type === 'RIGHT' || relation.type === 'FULL')) {
       throw new Error(`${relation.type} JOIN UNNEST is not supported`);
     }
@@ -1975,7 +2296,7 @@ async function resolveRelation(
         joinType: relation.type,
         left: left.source,
         right: right.source,
-        ...((relation.right.kind === 'join' || relation.right.kind === 'matchRecognize') && sourceNeedsOuterContext(right.source, 0)
+        ...((relation.right.kind === 'join' || relation.right.kind === 'matchRecognize' || relation.right.kind === 'sample') && sourceNeedsOuterContext(right.source, 0)
           ? { rightNeedsOuterContext: true }
           : {}),
         ...(condition === undefined ? {} : { condition }),
@@ -2004,7 +2325,7 @@ async function resolveRelation(
       context,
     relation.lateral === true ? [...lateralScopes, ...outerScopes] : [],
     );
-    return resolveSubquery(plan, relation.alias ?? 'lateral', relation.columnAliases, context, relation.lateral === true);
+    return resolveSubquery(plan, relation.alias, relation.columnAliases, context, relation.lateral === true);
   }
 
   if (relation.parts.length === 1) {
@@ -2101,6 +2422,7 @@ async function resolveRelation(
       currentTable,
       tableVersionValue(relation.version),
       connectorSession,
+      relation.useCurrentSchema === true ? { useCurrentSchema: true } : undefined,
     );
   } else if (relation.timestamp !== undefined) {
     const getTableForTimestamp = resolved.connector.getTableForTimestamp;
@@ -2414,8 +2736,10 @@ function toConnectorSession(session: SessionContext, catalog: string, schema: st
 }
 
 function relationContainsLateral(relation: FromRelation): boolean {
+  if (relation.kind === 'nearest') return true;
   if (relation.kind === 'jsonTable') return true;
   if (relation.kind === 'pivot') return relationContainsLateral(relation.input);
+  if (relation.kind === 'sample') return relationContainsLateral(relation.input);
   if (relation.kind === 'matchRecognize') return relationContainsLateral(relation.input);
   if (relation.kind === 'tableFunction') return true;
   if (relation.kind === 'subquery') return relation.lateral === true;
@@ -2425,13 +2749,13 @@ function relationContainsLateral(relation: FromRelation): boolean {
 
 function resolveSubquery(
   plan: QueryPlan,
-  alias: string,
+  alias: string | undefined,
   columnAliases: readonly string[] | undefined,
   context: PlanningContext,
   lateral = false,
 ): ResolvedRelation {
   if (columnAliases !== undefined && columnAliases.length !== plan.outputColumns.length) {
-    throw new Error(`Subquery ${alias} has ${plan.outputColumns.length} columns but ${columnAliases.length} aliases were provided`);
+    throw new Error(`Subquery ${alias ?? ''} has ${plan.outputColumns.length} columns but ${columnAliases.length} aliases were provided`);
   }
   const relationIndex = context.nextRelation.value++;
   const keys = plan.outputColumns.map((_column, index) => `__r${relationIndex}_c${index}`);
@@ -2441,8 +2765,11 @@ function resolveSubquery(
     nullable: true,
   }));
   const binding: RelationBinding = {
-    aliases: [alias],
-    columns: columns.map((column, index) => ({ name: column.name, key: keys[index]!, type: column.type })),
+    aliases: alias === undefined ? [] : [alias],
+    columns: columns.map((column, index) => ({
+      name: column.name, key: keys[index]!, type: column.type,
+      ...(columnAliases === undefined && isAnonymousColumn(plan, index) ? { anonymous: true } : {}),
+    })),
   };
   return {
     source: { kind: 'subquery', plan, relationIndex, keys, columns, ...(lateral ? { lateral: true } : {}) },
@@ -2469,7 +2796,7 @@ async function resolveLateralSubquery(
     context,
     [leftBindings, ...outerScopes],
   );
-  return resolveSubquery(plan, relation.alias ?? 'lateral', relation.columnAliases, context, true);
+  return resolveSubquery(plan, relation.alias, relation.columnAliases, context, true);
 }
 
 function resolveUnnestRelation(
@@ -2735,6 +3062,58 @@ function maxGroupingSets(session: SessionContext): number {
   return maximum;
 }
 
+function validateGroupingElements(
+  elements: readonly GroupingElement[],
+  session: SessionContext,
+): void {
+  const maximum = maxGroupingSets(session);
+  let count = 1;
+  for (const element of elements) {
+    const size = element.kind === 'cube' ? 2 ** element.sets.length
+      : element.kind === 'rollup' ? element.sets.length + 1 : element.sets.length;
+    if (size > 2_147_483_647 / count) {
+      throw new TrinoSqlError('TOO_MANY_GROUPING_SETS',
+        `GROUP BY has more than 2147483647 grouping sets but can contain at most ${maximum}`);
+    }
+    count *= size;
+    if (count > maximum) {
+      throw new TrinoSqlError('TOO_MANY_GROUPING_SETS',
+        `GROUP BY has ${count} grouping sets but can contain at most ${maximum}`);
+    }
+  }
+  const width = elements.reduce((total, element) => total + element.sets.reduce((size, set) => size + set.length, 0), 0);
+  if (count > 65_536 || count * Math.max(1, width) > 4_194_304) {
+    throw new TrinoSqlError('EXCEEDED_FUNCTION_MEMORY_LIMIT', 'GROUP BY exceeds the grouping-set materialization limit');
+  }
+}
+
+function expandGroupingElements(elements: readonly GroupingElement[]): readonly (readonly Expression[])[] {
+  let result: readonly (readonly Expression[])[] = [[]];
+  for (const element of elements) {
+    let sets: readonly (readonly Expression[])[];
+    if (element.kind === 'sets' || element.kind === 'simple') {
+      sets = element.sets;
+    } else if (element.kind === 'rollup') {
+      sets = Array.from({ length: element.sets.length + 1 }, (_unused, index) =>
+        element.sets.slice(0, element.sets.length - index).flat());
+    } else {
+      const expanded: (readonly Expression[])[] = [];
+      const visit = (index: number, prefix: readonly Expression[]): void => {
+        if (index === element.sets.length) {
+          expanded.push(prefix);
+          return;
+        }
+        visit(index + 1, [...prefix, ...element.sets[index]!]);
+        visit(index + 1, prefix);
+      };
+      visit(0, []);
+      sets = expanded;
+    }
+    result = result.flatMap((prefix) => sets.map((suffix) => [...prefix, ...suffix]));
+  }
+  return result;
+}
+
 function extendCteScope(
   queries: readonly WithQuery[] | undefined,
   parent: CteScope,
@@ -2782,7 +3161,7 @@ function reconcileSetColumns(
   right: readonly QueryColumn[],
 ): readonly QueryColumn[] {
   if (left.length !== right.length) {
-    throw new Error(`${operator} queries must return the same number of columns`);
+    throw new TrinoSqlError('TYPE_MISMATCH', `${operator} queries must return the same number of columns`);
   }
   return left.map((column, index) => {
     const other = right[index]!;
@@ -2794,6 +3173,10 @@ function commonSetType(left: TrinoType, right: TrinoType, operator: string): Tri
   if (left === right) return left;
   if (left === 'unknown') return right;
   if (right === 'unknown') return left;
+  if ((left === 'hyperloglog' || left === 'p4hyperloglog')
+    && (right === 'hyperloglog' || right === 'p4hyperloglog')) return 'hyperloglog';
+  const character = commonCharacterType([left, right]);
+  if (character !== undefined) return character;
   const temporal = commonTemporalType([left, right]);
   if (temporal !== undefined) return temporal;
   const interval = commonIntervalType([left, right]);
@@ -2804,14 +3187,14 @@ function commonSetType(left: TrinoType, right: TrinoType, operator: string): Tri
     const isExactNumeric = (type: TrinoType): boolean =>
       type === 'number' || isIntegerType(type) || decimalTypeParameters(type) !== undefined;
     if (!isExactNumeric(left) || !isExactNumeric(right)) {
-      throw new Error(`${operator} column types ${left} and ${right} cannot be combined`);
+      throw new TrinoSqlError('TYPE_MISMATCH', `${operator} column types ${left} and ${right} cannot be combined`);
     }
     return 'number';
   }
   const numeric = (type: TrinoType): boolean => isIntegerType(type)
     || type === 'real' || type === 'double' || decimalTypeParameters(type) !== undefined;
   if (!numeric(left) || !numeric(right)) {
-    throw new Error(`${operator} column types ${left} and ${right} cannot be combined`);
+    throw new TrinoSqlError('TYPE_MISMATCH', `${operator} column types ${left} and ${right} cannot be combined`);
   }
   if (left === 'double' || right === 'double') return 'double';
   if (left === 'real' || right === 'real') return 'real';
@@ -2826,7 +3209,7 @@ function commonSetType(left: TrinoType, right: TrinoType, operator: string): Tri
     const common = decimalTypeParameters(decimalCommonType(leftDecimal, rightDecimal));
     if (common !== undefined) return decimalType(common.precision, common.scale);
   }
-  throw new Error(`${operator} column types ${left} and ${right} cannot be combined`);
+  throw new TrinoSqlError('TYPE_MISMATCH', `${operator} column types ${left} and ${right} cannot be combined`);
 }
 
 function planOutputSort(orderBy: readonly SortItem[], columns: readonly QueryColumn[]): readonly OutputSortItem[] {
@@ -2895,6 +3278,7 @@ function expandStars(
           result.push({
             expression: { kind: 'column', parts: [column.key] },
             alias: column.name,
+            ...(column.anonymous === true ? { anonymous: true } : {}),
           });
         }
         continue;
@@ -2908,6 +3292,7 @@ function expandStars(
           result.push({
             expression: { kind: 'column', parts: [column.key] },
             alias: column.name,
+            ...(column.anonymous === true ? { anonymous: true } : {}),
           });
         }
       }
@@ -2958,9 +3343,10 @@ function bindExpression(
       if (localPathCandidates.length > 1) throw new Error('Column ' + expression.parts.join('.') + ' is ambiguous');
       if (localPathCandidates.length === 1 && localPathCandidates[0]!.fields.length > 0) {
         const candidate = localPathCandidates[0]!;
-        return bindLocal
-          ? applyFieldPath({ kind: 'column', parts: [candidate.column.key] }, candidate.fields)
-          : expression;
+        return applyFieldPath({
+          kind: 'column',
+          parts: [bindLocal ? candidate.column.key : candidate.column.name],
+        }, candidate.fields);
       }
       const name = expression.parts.at(-1);
       if (name === undefined) throw new Error('Column reference is empty');
@@ -3197,15 +3583,15 @@ function validateGroupingFunctions(
     switch (expression.kind) {
       case 'call':
         if (expression.name.toLowerCase() === 'grouping') {
-          if (!allowed) throw new Error('GROUPING is only allowed in SELECT, HAVING, and ORDER BY');
-          if (!groupingClausePresent) throw new Error('GROUPING requires a GROUP BY clause');
-          if (expression.over !== undefined) throw new Error('GROUPING cannot be used as a window function');
-          if (expression.arguments.length === 0 || expression.arguments.length > 63) {
-            throw new Error('GROUPING requires between 1 and 63 column arguments');
-          }
+          if (!allowed) throw new TrinoSqlError('EXPRESSION_NOT_SCALAR', 'GROUPING is only allowed in SELECT, HAVING, and ORDER BY');
+          if (!groupingClausePresent) throw new TrinoSqlError('MISSING_GROUP_BY', 'GROUPING requires a GROUP BY clause');
+          if (expression.over !== undefined) throw new TrinoSqlError('SYNTAX_ERROR', 'GROUPING cannot be used as a window function');
+          if (expression.arguments.length === 0) throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'GROUPING requires at least one column');
+          if (expression.arguments.length > 63) throw new TrinoSqlError('TOO_MANY_ARGUMENTS', 'GROUPING accepts at most 63 arguments');
           for (const argument of expression.arguments) {
-            if (argument.kind !== 'column' || !groupKeys.has(expressionKey(argument))) {
-              throw new Error('GROUPING arguments must be columns included in the GROUP BY clause');
+            if (argument.kind !== 'column') throw new TrinoSqlError('SYNTAX_ERROR', 'GROUPING arguments must be column names');
+            if (!groupKeys.has(expressionKey(argument))) {
+              throw new TrinoSqlError('INVALID_ARGUMENTS', 'GROUPING arguments must be columns included in the GROUP BY clause');
             }
           }
           return;
@@ -3326,7 +3712,7 @@ function validateCorrelatedSubqueryGrouping(
               .filter((column) => column.key === reference.key)
               .map((column) => column.name))];
             if (!names.some((name) => groupedColumns.has(normalizeName(name)))) {
-              throw new Error(`Column ${names.at(-1)} referenced by a correlated subquery must be grouped or aggregated`);
+              throw new TrinoSqlError('EXPRESSION_NOT_AGGREGATE', `Column ${names.at(-1)} referenced by a correlated subquery must be grouped or aggregated`);
             }
           }
         }
@@ -3421,10 +3807,13 @@ function validateExpressionGrouping(
     case 'column': {
       const name = normalizeName(expression.parts.at(-1) ?? '');
       if (expression.parts.length === 1 && lambdaParameterNames.some((parameter) => normalizeName(parameter) === name)) return;
-      if (!simpleGroupedColumns.has(name)) throw new Error(`Column ${expression.parts.join('.')} must be grouped or aggregated`);
+      if (!simpleGroupedColumns.has(name)) {
+        throw new TrinoSqlError('EXPRESSION_NOT_AGGREGATE', `Column ${expression.parts.join('.')} must be grouped or aggregated`);
+      }
       return;
     }
     case 'call':
+      if (expression.name.toLowerCase() === 'grouping') return;
       if (expression.lambdaParameters !== undefined) {
         const body = expression.arguments[0];
         if (body === undefined) throw new Error('Lambda body is missing');
@@ -3499,15 +3888,6 @@ function validateExpressionGrouping(
   }
 }
 
-const aggregateCallNames = new Set([
-  'count', 'count_if', 'sum', 'avg', 'min', 'max', 'bool_and', 'bool_or', 'every',
-  'arbitrary', 'any_value', 'array_agg',
-]);
-
-function isAggregateCallName(name: string): boolean {
-  return aggregateCallNames.has(name.toLowerCase());
-}
-
 function collectAggregateSpecs(
   expressions: readonly Expression[],
   columns: readonly Column[],
@@ -3550,9 +3930,7 @@ function collectAggregateCalls(
         return;
       }
       if (isAggregateCallName(name)) {
-        const argumentCountValid = name === 'count'
-          ? expression.arguments.length <= 1
-          : expression.arguments.length === 1;
+        const argumentCountValid = validAggregateArity(name, expression.arguments.length);
         if (!argumentCountValid) throw new Error(`${name} has an invalid number of arguments`);
         validateAggregateCallModifiers(expression, columns, subqueryTypes);
         if (aggregateCallChildren(expression).some(containsAggregate)) throw new Error('Aggregate functions cannot be nested');
@@ -3621,19 +3999,30 @@ function validateAggregateCallModifiers(
   subqueryTypes: ReadonlyMap<string, TrinoType>,
 ): void {
   const name = expression.name.toLowerCase();
-  if (expression.aggregateOrderBy !== undefined && name !== 'array_agg') {
-    throw new Error(`ORDER BY inside ${name} is not supported`);
+  if (name === 'reduce_agg' && expression.distinct === true) {
+    throw new TrinoSqlError('TYPE_MISMATCH', 'DISTINCT is not supported for reduce_agg');
   }
-  if (expression.over !== undefined && expression.aggregateOrderBy !== undefined) {
-    throw new Error('ORDER BY inside an aggregate is not supported for window functions');
+  if (expression.aggregateOrderBy !== undefined && expression.arguments.some((argument) => argument.kind === 'star')) {
+    throw new TrinoSqlError('SYNTAX_ERROR', 'ORDER BY is not allowed with *');
+  }
+  for (const item of expression.aggregateOrderBy ?? []) {
+    const type = expressionType(item.expression, columns, subqueryTypes);
+    if (!isOrderableType(type)) throw new TrinoSqlError('TYPE_MISMATCH', `ORDER BY requires an orderable type, got ${type}`);
   }
   if (expression.distinct === true) {
     const argument = expression.arguments[0];
     if (argument === undefined || argument.kind === 'star') {
       throw new Error(`${name} DISTINCT requires one non-* argument`);
     }
-    if (expression.aggregateOrderBy?.some((item) => expressionKey(item.expression) !== expressionKey(argument))) {
-      throw new Error('For aggregate function with DISTINCT, ORDER BY expressions must appear in arguments');
+    for (const item of expression.arguments) {
+      const type = expressionType(item, columns, subqueryTypes);
+      if (!isComparableType(type)) {
+        throw new TrinoSqlError('TYPE_MISMATCH', `DISTINCT can only be applied to comparable types (actual: ${type})`);
+      }
+    }
+    const argumentKeys = new Set(expression.arguments.map(expressionKey));
+    if (expression.aggregateOrderBy?.some((item) => !argumentKeys.has(expressionKey(item.expression)))) {
+      throw new TrinoSqlError('EXPRESSION_NOT_IN_DISTINCT', 'For aggregate function with DISTINCT, ORDER BY expressions must appear in arguments');
     }
   }
   if (expression.aggregateFilter !== undefined) {

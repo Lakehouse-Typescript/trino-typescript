@@ -1,3 +1,4 @@
+import { SqlParseError } from '../error-definitions.js';
 export type TokenKind = 'identifier' | 'quotedIdentifier' | 'number' | 'string' | 'symbol' | 'eof';
 
 export interface Token {
@@ -6,12 +7,7 @@ export interface Token {
   readonly position: number;
 }
 
-export class SqlParseError extends Error {
-  constructor(message: string, readonly position: number) {
-    super(`${message} at position ${position}`);
-    this.name = 'SqlParseError';
-  }
-}
+export { SqlParseError } from '../error-definitions.js';
 
 export function tokenize(sql: string): readonly Token[] {
   const tokens: Token[] = [];
@@ -33,6 +29,12 @@ export function tokenize(sql: string): readonly Token[] {
       continue;
     }
     const start = index;
+    if ((character === 'U' || character === 'u') && sql.startsWith("&'", index + 1)) {
+      const parsed = readUnicodeString(sql, index);
+      tokens.push({ kind: 'string', value: parsed.value, position: start });
+      index = parsed.next;
+      continue;
+    }
     if (character === "'") {
       const parsed = readQuoted(sql, index + 1, "'", "'");
       tokens.push({ kind: 'string', value: parsed.value, position: start });
@@ -71,6 +73,64 @@ export function tokenize(sql: string): readonly Token[] {
   }
   tokens.push({ kind: 'eof', value: '', position: sql.length });
   return tokens;
+}
+
+function readUnicodeString(sql: string, start: number): { value: string; next: number } {
+  const literal = readQuoted(sql, start + 3, "'", "'");
+  let next = literal.next;
+  let escape = '\\';
+  const clause = skipTrivia(sql, next);
+  if (/^UESCAPE(?![A-Za-z0-9_$])/i.test(sql.slice(clause))) {
+    const quote = skipTrivia(sql, clause + 'UESCAPE'.length);
+    if (sql[quote] !== "'") throw new SqlParseError('Expected Unicode escape character', quote);
+    const parsed = readQuoted(sql, quote + 1, "'", "'");
+    escape = parsed.value;
+    if (escape.length !== 1 || !/^[\x21-\x7e]$/.test(escape) || /[0-9a-f+"'"]/i.test(escape)) {
+      throw new SqlParseError('Invalid Unicode escape character: ' + escape, start);
+    }
+    next = parsed.next;
+  }
+  let value = '';
+  for (let index = 0; index < literal.value.length;) {
+    const character = literal.value[index++]!;
+    if (character !== escape) {
+      value += character;
+      continue;
+    }
+    if (literal.value[index] === escape) {
+      value += escape;
+      index++;
+      continue;
+    }
+    const extended = literal.value[index] === '+';
+    if (extended) index++;
+    const length = extended ? 6 : 4;
+    const digits = literal.value.slice(index, index + length);
+    if (digits.length !== length || !/^[0-9a-f]+$/i.test(digits)) {
+      throw new SqlParseError('Incomplete Unicode escape sequence', start);
+    }
+    const codePoint = Number.parseInt(digits, 16);
+    if (codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
+      throw new SqlParseError('Invalid escaped character: ' + digits, start);
+    }
+    value += String.fromCodePoint(codePoint);
+    index += length;
+  }
+  return { value, next };
+}
+
+function skipTrivia(sql: string, start: number): number {
+  let index = start;
+  while (index < sql.length) {
+    if (/\s/.test(sql[index] ?? '')) index++;
+    else if (sql.startsWith('--', index)) index = skipLine(sql, index + 2);
+    else if (sql.startsWith('/*', index)) {
+      const end = sql.indexOf('*/', index + 2);
+      if (end < 0) throw new SqlParseError('Unterminated block comment', index);
+      index = end + 2;
+    } else break;
+  }
+  return index;
 }
 
 export function replaceSqlParameterMarkers(sql: string, replacement: string): string {

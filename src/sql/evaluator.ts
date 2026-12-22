@@ -1,3 +1,13 @@
+import { isTryableError, TrinoSqlError } from './errors.js';
+import { canCastType, canDecodeJson, canEncodeJson } from './casts.js';
+import { variantFromSql, variantSubscript, variantToSql } from './variant-casts.js';
+import { variantIsNull, variantFromBinary } from './variant-codec.js';
+import { variantEquals } from './variant-key.js';
+import { parseDataSize } from './data-size.js';
+import { evaluateUrlFunction, isUrlFunction, urlFunctionType } from './url-functions.js';
+import { evaluateTextFunction, isTextFunction, textFunctionType } from './text-functions.js';
+import { formatFunctionType, formatNumber, formatSql } from './format-functions.js';
+import { isPairedStatistic, isSingleStatistic } from './aggregates.js';
 import type {
   Expression,
   JsonFunctionBehavior,
@@ -11,10 +21,13 @@ import type {
   InlineFunctionDefinition,
   InlineFunctionStatement,
   QueryStatement,
+  SortItem,
 } from './ast.js';
 import { aggregateCallChildren } from './ast.js';
 import type { ArrayValue, Column, DecimalValue, IntegerTrinoType, JsonNode, NumberValue, QueryEvaluationContext, Row, TemporalValue, TrinoType, TrinoValue } from '../types.js';
 import {
+  characterTypeParameters,
+  charType,
   commonCharacterType,
   commonIntegerType,
   decimalType,
@@ -22,9 +35,13 @@ import {
   integerDecimalPrecision,
   inferType,
   isArrayValue,
+  isBingTileValue,
+  isKdbTreeValue,
+  isColorValue,
   isCharValue,
   isCharacterType,
   isDecimalValue,
+  isGeometryValue,
   isIntegerType,
   isIntervalValue,
   isJsonValue,
@@ -32,9 +49,12 @@ import {
   isNumberValue,
   isRowValue,
   isTemporalValue,
+  isVariantValue,
   isVarcharType,
+  quantileDigestValueType,
+  varcharType,
 } from '../types.js';
-import { codePointLength, normalizeCharacterValue, trimCharPadding } from './characters.js';
+import { codePointLength, MAX_VARCHAR_LENGTH, normalizeCharacterValue, simpleUnicodeCase, trimCharPadding } from './characters.js';
 import { normalizeName } from '../connectors/connector.js';
 import {
   decimalArithmetic,
@@ -66,6 +86,18 @@ import {
   numberToString,
 } from './number.js';
 import { checkedInteger, compareBytes, normalizeUuid, uuidFromBytes } from './primitives.js';
+import { formatFloatingPointCast } from './floating-point.js';
+import { trinoCos, trinoExp, trinoLog, trinoLog10, trinoSin, trinoTan } from './transcendentals.js';
+import { statisticalFunction, wilsonInterval } from './statistics.js';
+import { HyperLogLog } from '../execution/hyperloglog.js';
+import { TDigest } from '../execution/tdigest.js';
+import { QuantileDigest, longToQuantile, quantileToLong } from '../execution/quantile-digest.js';
+import { evaluateSpatialFunction, isSpatialFunction, spatialFunctionType } from './geometry-functions.js';
+import { geometryBytes } from './geometry-io.js';
+import { parseKdbTree } from './kdb-tree.js';
+import { colorFunctionType, evaluateColorFunction, isColorFunction } from './color-functions.js';
+import { evaluateBingFunction, isBingFunction, bingFunctionType } from './bing-tiles.js';
+import { SetDigest, supportsSetDigestInput } from '../execution/set-digest.js';
 import { formatDateTime, parseDateTime } from './joda-datetime-functions.js';
 import { dateFormat, dateParse } from './mysql-date-functions.js';
 import { commonTemporalType, formatTemporalValue, isTemporalType, temporalAtTimeZone, temporalComparisonKey, temporalLocalValue, temporalTimeZone, temporalTimeZoneOffset, temporalType, temporalTypeParameters, temporalValue, temporalWithTimeZone } from './temporal.js';
@@ -115,6 +147,7 @@ import {
   arrayType,
   commonComplexType,
   compareComplexValues,
+  containsVariantNaN,
   coerceNestedValue,
   complexValueToString,
   mapType,
@@ -123,10 +156,12 @@ import {
   rowFieldType,
   rowType,
   subscriptValue,
+  trinoGroupingValueKey,
   trinoValueKey,
 } from './complex.js';
 import { padSqlString, splitSqlString, splitSqlStringPart } from './string-functions.js';
 import { bitwiseAggregateValues, evaluateBitwiseFunction, isBitwiseAggregate } from './bitwise.js';
+import { isAggregateFunction } from './aggregates.js';
 import {
   binaryFunctionType,
   binarySubstring,
@@ -145,11 +180,6 @@ import {
   regexpSplit,
 } from './regular-expression.js';
 
-const aggregateNames = new Set([
-  'count', 'count_if', 'sum', 'avg', 'min', 'max', 'bool_and', 'bool_or', 'every',
-  'arbitrary', 'any_value', 'array_agg', 'bitwise_and_agg', 'bitwise_or_agg', 'bitwise_xor_agg',
-]);
-
 const bitwiseShiftInputTypes = new WeakMap<Expression, IntegerTrinoType>();
 
 type LambdaFunctionExpression = Extract<Expression, { readonly kind: 'call' }> & {
@@ -157,6 +187,26 @@ type LambdaFunctionExpression = Extract<Expression, { readonly kind: 'call' }> &
   lambdaParameterTypes?: readonly TrinoType[];
   lambdaReturnType?: TrinoType;
 };
+
+export function evaluateSqlLambda(
+  expression: Expression | undefined,
+  values: readonly TrinoValue[],
+  context?: QueryEvaluationContext,
+): TrinoValue {
+  if (expression?.kind !== 'call' || expression.lambdaParameters === undefined
+    || expression.lambdaParameters.length !== values.length || expression.arguments[0] === undefined) {
+    throw new TrinoSqlError('INVALID_PARAMETER_USAGE', 'Invalid lambda expression');
+  }
+  const scope = Object.fromEntries(expression.lambdaParameters.map((name, index) => [name, values[index] ?? null]));
+  try {
+    return evaluate(expression.arguments[0], scope, context);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('cannot be resolved')) {
+      throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'Internal error');
+    }
+    throw error;
+  }
+}
 
 interface LambdaRuntime {
   readonly invoke: (lambda: LambdaFunctionExpression, values: readonly TrinoValue[]) => TrinoValue;
@@ -181,13 +231,14 @@ export function evaluate(
     case 'star':
       throw new Error('A * expression must be expanded during planning');
     case 'unary':
-      return evaluateUnary(expression.operator, evaluate(expression.expression, row, context));
+      return checkedIntegerResult(evaluateUnary(expression.operator, evaluate(expression.expression, row, context)), expression.resolvedIntegerType);
     case 'isNull': {
       const isNull = evaluate(expression.expression, row, context) === null;
       return expression.negated ? !isNull : isNull;
     }
     case 'isDistinctFrom':
-      return evaluateDistinctFrom(evaluate(expression.left, row, context), evaluate(expression.right, row, context), expression.negated);
+      return evaluateDistinctFrom(evaluate(expression.left, row, context), evaluate(expression.right, row, context),
+        expression.negated, expression.resolvedOperandTypes);
     case 'between':
       return evaluateBetween(
         evaluate(expression.value, row, context),
@@ -195,9 +246,11 @@ export function evaluate(
         evaluate(expression.upper, row, context),
         expression.negated,
         expression.symmetric,
+        expression.resolvedComparisonType,
       );
     case 'in':
-      return evaluateIn(expression.value, expression.values, expression.negated, (child) => evaluate(child, row, context));
+      return evaluateIn(expression.value, expression.values, expression.negated, (child) => evaluate(child, row, context),
+        expression.resolvedComparisonType);
     case 'inSubquery': {
       const rows = subqueryRows(row, queryKey(expression.query));
       if (rows.length === 0) return expression.negated;
@@ -206,6 +259,7 @@ export function evaluate(
         rows.map((values) => ({ kind: 'literal', value: values[0] ?? null })),
         expression.negated,
         (child) => evaluate(child, row, context),
+        expression.resolvedComparisonType,
       );
     }
     case 'quantifiedComparison': {
@@ -213,13 +267,13 @@ export function evaluate(
       const candidates = expression.source.kind === 'query'
         ? subqueryRows(row, queryKey(expression.source.query)).map((values) => values[0] ?? null)
         : expression.source.values.map((candidate) => evaluate(candidate, row, context));
-      return evaluateQuantifiedComparison(value, candidates, expression.operator, expression.quantifier);
+      return evaluateQuantifiedComparison(value, candidates, expression.operator, expression.quantifier, expression.resolvedComparisonType);
     }
     case 'existsSubquery':
       return subqueryRows(row, queryKey(expression.query)).length > 0;
     case 'scalarSubquery': {
       const rows = subqueryRows(row, queryKey(expression.query));
-      if (rows.length > 1) throw new Error('Scalar subquery returned more than one row');
+      if (rows.length > 1) throw new TrinoSqlError('SUBQUERY_MULTIPLE_ROWS', 'Scalar subquery returned more than one row');
       return rows[0]?.[0] ?? null;
     }
     case 'like':
@@ -230,19 +284,22 @@ export function evaluate(
         expression.negated,
       );
     case 'case':
-      return evaluateCase(expression, (child) => evaluate(child, row, context));
+      return evaluateCase(expression, (child) => evaluate(child, row, context), context);
     case 'binary':
-      return evaluateBinary(expression.operator, evaluate(expression.left, row, context), evaluate(expression.right, row, context));
+      return evaluateBinaryExpression(expression, (child) => evaluate(child, row, context));
     case 'call': {
       if (expression.lambdaParameters !== undefined) {
         throw new Error('Lambda expressions can only be passed to higher-order functions');
+      }
+      if (expression.name.toLowerCase() === 'typeof') {
+        return typeOfExpression(expression, row);
       }
       if (expression.castType !== undefined) {
         const value = expression.arguments[0];
         if (value === undefined) throw new Error('CAST requires one value');
         const input = evaluate(value, row, context);
         try {
-          return castValue(input, expression.castType, context);
+          return castValue(input, expression.castType, context, expression.resolvedCastSourceType);
         } catch (error) {
           if (expression.tryCast) return null;
           throw error;
@@ -263,13 +320,17 @@ export function evaluate(
       if (expression.resolvedInlineFunction === undefined && isAggregateFunction(expression.name)) {
         throw new Error(`Aggregate ${expression.name} requires a grouped query`);
       }
-      return evaluateCallExpression(
+      return checkedIntegerResult(coerceResult(evaluateCallExpression(
         expression.name,
         expression.arguments,
         (argument) => evaluate(argument, row, context),
         createLambdaRuntime(row, context),
         context,
-      );
+        expression.resolvedOperandTypes,
+        expression.resolvedInputType,
+        expression.resolvedResultType,
+        expression.resolvedArgumentTypes,
+      ), expression.resolvedResultType, context), expression.resolvedIntegerType);
     }
   }
 }
@@ -292,41 +353,44 @@ export function expressionType(
       return 'unknown';
     case 'isNull':
       return 'boolean';
-    case 'isDistinctFrom':
-      assertNumberCompatibility(
-        expressionType(expression.left, columns, subqueryTypes),
-        expressionType(expression.right, columns, subqueryTypes),
-        'IS DISTINCT FROM',
-      );
-      return 'boolean';
-    case 'between':
-      assertNumberCompatibility(
-        expressionType(expression.value, columns, subqueryTypes),
-        expressionType(expression.lower, columns, subqueryTypes),
-        'BETWEEN',
-      );
-      assertNumberCompatibility(
-        expressionType(expression.value, columns, subqueryTypes),
-        expressionType(expression.upper, columns, subqueryTypes),
-        'BETWEEN',
-      );
-      return 'boolean';
-    case 'in':
-      for (const candidate of expression.values) {
-        assertNumberCompatibility(
-          expressionType(expression.value, columns, subqueryTypes),
-          expressionType(candidate, columns, subqueryTypes),
-          'IN',
-        );
+    case 'isDistinctFrom': {
+      const left = expressionType(expression.left, columns, subqueryTypes);
+      const right = expressionType(expression.right, columns, subqueryTypes);
+      if (!isComparableType(left) || !isComparableType(right)) {
+        throw new TrinoSqlError('TYPE_MISMATCH', 'IS DISTINCT FROM requires comparable types');
       }
+      assertNumberCompatibility(left, right, 'IS DISTINCT FROM');
+      expression.resolvedOperandTypes = [left, right];
       return 'boolean';
-    case 'inSubquery':
-      assertNumberCompatibility(
-        expressionType(expression.value, columns, subqueryTypes),
-        subqueryTypes.get(queryKey(expression.query)) ?? 'unknown',
-        'IN',
-      );
+    }
+    case 'between': {
+      const types = [expression.value, expression.lower, expression.upper].map((item) => expressionType(item, columns, subqueryTypes));
+      assertNumberCompatibility(types[0]!, types[1]!, 'BETWEEN');
+      assertNumberCompatibility(types[0]!, types[2]!, 'BETWEEN');
+      const common = floatingComparisonType(types);
+      if (common !== undefined) expression.resolvedComparisonType = common;
       return 'boolean';
+    }
+    case 'in': {
+      const valueType = expressionType(expression.value, columns, subqueryTypes);
+      const types = [valueType];
+      for (const candidate of expression.values) {
+        const type = expressionType(candidate, columns, subqueryTypes);
+        assertNumberCompatibility(valueType, type, 'IN');
+        types.push(type);
+      }
+      const common = floatingComparisonType(types);
+      if (common !== undefined) expression.resolvedComparisonType = common;
+      return 'boolean';
+    }
+    case 'inSubquery': {
+      const valueType = expressionType(expression.value, columns, subqueryTypes);
+      const candidateType = subqueryTypes.get(queryKey(expression.query)) ?? 'unknown';
+      assertNumberCompatibility(valueType, candidateType, 'IN');
+      const common = floatingComparisonType([valueType, candidateType]);
+      if (common !== undefined) expression.resolvedComparisonType = common;
+      return 'boolean';
+    }
     case 'quantifiedComparison': {
       const valueType = expressionType(expression.value, columns, subqueryTypes);
       const candidateTypes = expression.source.kind === 'query'
@@ -335,6 +399,8 @@ export function expressionType(
       for (const candidateType of candidateTypes) {
         assertNumberCompatibility(valueType, candidateType, expression.operator);
       }
+      const common = floatingComparisonType([valueType, ...candidateTypes]);
+      if (common !== undefined) expression.resolvedComparisonType = common;
       return 'boolean';
     }
     case 'existsSubquery':
@@ -342,28 +408,47 @@ export function expressionType(
       return 'boolean';
     case 'scalarSubquery':
       return subqueryTypes.get(queryKey(expression.query)) ?? 'unknown';
-    case 'case':
+    case 'case': {
       if (expression.operand !== undefined) {
         const operandType = expressionType(expression.operand, columns, subqueryTypes);
+        const comparisonTypes = [operandType];
         for (const branch of expression.branches) {
-          assertNumberCompatibility(
-            operandType,
-            expressionType(branch.condition, columns, subqueryTypes),
-            'CASE',
-          );
+          const type = expressionType(branch.condition, columns, subqueryTypes);
+          assertNumberCompatibility(operandType, type, 'CASE');
+          comparisonTypes.push(type);
         }
+        const common = floatingComparisonType(comparisonTypes);
+        if (common !== undefined) expression.resolvedComparisonType = common;
       }
-      return commonResultType([
+      const result = commonResultType([
         ...expression.branches.map((branch) => expressionType(branch.result, columns, subqueryTypes)),
         ...(expression.elseExpression === undefined ? ['unknown' as const] : [expressionType(expression.elseExpression, columns, subqueryTypes)]),
       ]);
-    case 'unary':
-      return expression.operator === 'NOT' ? 'boolean' : expressionType(expression.expression, columns, subqueryTypes);
+      expression.resolvedResultType = result;
+      return result;
+    }
+    case 'unary': {
+      if (expression.operator === 'NOT') return 'boolean';
+      const type = expressionType(expression.expression, columns, subqueryTypes);
+      if (isIntegerType(type)) expression.resolvedIntegerType = type;
+      return type;
+    }
     case 'binary':
       if (['=', '<>', '!=', '<', '>', '<=', '>=', 'AND', 'OR'].includes(expression.operator)) {
         const leftType = expressionType(expression.left, columns, subqueryTypes);
         const rightType = expressionType(expression.right, columns, subqueryTypes);
+        if (['=', '<>', '!='].includes(expression.operator)
+          && (!isComparableType(leftType) || !isComparableType(rightType))) {
+          throw new TrinoSqlError('TYPE_MISMATCH', 'Comparison requires comparable types');
+        }
+        if (['<', '>', '<=', '>='].includes(expression.operator)
+          && (!isOrderableType(leftType) || !isOrderableType(rightType))) {
+          throw new TrinoSqlError('TYPE_MISMATCH', 'Comparison requires orderable types');
+        }
         assertNumberCompatibility(leftType, rightType, expression.operator);
+        if (expression.operator !== 'AND' && expression.operator !== 'OR') {
+          expression.resolvedOperandTypes = [leftType, rightType];
+        }
         return 'boolean';
       }
       if (expression.operator === '||') {
@@ -375,20 +460,31 @@ export function expressionType(
           if (leftType === 'varbinary' && rightType === 'varbinary') return 'varbinary';
           throw new Error('Binary concatenation requires two VARBINARY values');
         }
+        const leftCharacter = characterTypeParameters(leftType);
+        const rightCharacter = characterTypeParameters(rightType);
+        if (leftCharacter?.kind === 'char' && rightCharacter?.kind === 'char') {
+          return concatenatedCharacterType([leftType, rightType]);
+        }
         return 'varchar';
       }
       {
         const leftType = expressionType(expression.left, columns, subqueryTypes);
         const rightType = expressionType(expression.right, columns, subqueryTypes);
+        expression.resolvedOperandTypes = [leftType, rightType];
+        const nullDecimalType = decimalArithmeticWithUnknown(expression.operator, leftType, rightType);
+        if (nullDecimalType !== undefined) return nullDecimalType;
         if (leftType === 'unknown') return rightType;
         if (rightType === 'unknown') return leftType;
         const arithmeticType = arithmeticExpressionType(expression.operator, leftType, rightType);
         if (arithmeticType !== undefined) return arithmeticType;
         const common = commonNumericType([leftType, rightType]);
         if (common === undefined) {
-          throw new Error(`Operator ${expression.operator} cannot be applied to ${leftType} and ${rightType}`);
+          throw new TrinoSqlError('TYPE_MISMATCH', `Operator ${expression.operator} cannot be applied to ${leftType} and ${rightType}`);
         }
-        if (common === 'number' || common === 'double' || common === 'real' || isIntegerType(common)) return common;
+        if (common === 'number' || common === 'double' || common === 'real' || isIntegerType(common)) {
+          if (isIntegerType(common)) expression.resolvedIntegerType = common;
+          return common;
+        }
         const leftDecimal = numericParameters(leftType);
         const rightDecimal = numericParameters(rightType);
         if (leftDecimal !== undefined && rightDecimal !== undefined) {
@@ -404,7 +500,31 @@ export function expressionType(
       if (expression.lambdaParameters !== undefined) {
         throw new Error('Lambda expressions can only be passed to higher-order functions');
       }
+      if (expression.name.toLowerCase() === 'typeof') {
+        if (expression.arguments.length !== 1) throw new Error('typeof requires one argument');
+        expression.resolvedTypeOf = expressionType(expression.arguments[0]!, columns, subqueryTypes);
+        return 'varchar';
+      }
+      if (['approx_distinct', 'approx_set', 'make_set_digest', 'qdigest_agg', 'cardinality', 'checksum', 'truncate', 'round', 'json_scalar', 'value_at_quantile', 'values_at_quantiles', 'quantile_at_value'].includes(expression.name.toLowerCase()) && expression.arguments[0] !== undefined) {
+        expression.resolvedInputType = expressionType(expression.arguments[0], columns, subqueryTypes);
+      }
+      if (['format', 'format_number', 'concat_ws'].includes(expression.name.toLowerCase())
+        || isSpatialFunction(expression.name) || isBingFunction(expression.name) || isColorFunction(expression.name)) {
+        expression.resolvedArgumentTypes = expression.arguments.map((argument) => expressionType(argument, columns, subqueryTypes));
+      }
+      if (['mod', 'nullif'].includes(expression.name.toLowerCase()) && expression.arguments.length === 2) {
+        expression.resolvedOperandTypes = [
+          expressionType(expression.arguments[0]!, columns, subqueryTypes),
+          expressionType(expression.arguments[1]!, columns, subqueryTypes),
+        ];
+      }
       if (expression.castType !== undefined) {
+        if (expression.arguments[0] !== undefined) {
+          expression.resolvedCastSourceType = expressionType(expression.arguments[0], columns, subqueryTypes);
+          if (!canCastType(expression.resolvedCastSourceType, expression.castType)) {
+            throw new TrinoSqlError('TYPE_MISMATCH', `Cannot cast ${expression.resolvedCastSourceType} to ${expression.castType}`);
+          }
+        }
         if (expression.intervalQualifierCast === true) {
           const subtraction = expression.arguments[0];
           if (subtraction?.kind !== 'binary' || subtraction.operator !== '-') {
@@ -434,25 +554,32 @@ export function expressionType(
         const name = expression.name.toLowerCase();
         if (['row_number', 'rank', 'dense_rank', 'ntile', 'count'].includes(name)) return 'bigint';
         if (name === 'percent_rank' || name === 'cume_dist') return 'double';
-        if (aggregateNames.has(name)) return functionType(expression.name, expression.arguments, columns, subqueryTypes);
+        if (isAggregateFunction(name)) {
+          if (['approx_distinct', 'approx_set', 'make_set_digest', 'qdigest_agg', 'checksum'].includes(name) && expression.arguments[0] !== undefined) {
+            expression.resolvedInputType = expressionType(expression.arguments[0], columns, subqueryTypes);
+          }
+          const result = functionType(expression.name, expression.arguments, columns, subqueryTypes);
+          expression.resolvedResultType = result;
+          return result;
+        }
         return expression.arguments[0] === undefined
           ? 'unknown'
           : expressionType(expression.arguments[0], columns, subqueryTypes);
       }
-      return functionType(expression.name, expression.arguments, columns, subqueryTypes);
+      {
+        const type = functionType(expression.name, expression.arguments, columns, subqueryTypes);
+        const name = expression.name.toLowerCase();
+        if (['if', 'coalesce', 'greatest', 'least'].includes(name) || isPairedStatistic(name) || isSingleStatistic(name)) {
+          expression.resolvedResultType = type;
+        }
+        if (isIntegerType(type)) expression.resolvedIntegerType = type;
+        return type;
+      }
   }
 }
 
 export function expressionName(expression: Expression, index: number): string {
-  if (expression.kind === 'call' && expression.name.toLowerCase() === '__field__') {
-    const field = expression.arguments[1];
-    if (field?.kind === 'literal' && typeof field.value === 'string') return field.value;
-  }
-  if (expression.kind === 'call' && expression.name.toLowerCase() === '__at_time_zone__') return 'at_timezone';
-  if (expression.kind === 'call' && expression.name.toLowerCase() === '__at_local__') return 'at_local';
-  if (expression.kind === 'call' && expression.name.toLowerCase() === '__overlaps__') return 'overlaps';
-  if (expression.kind === 'column') return expression.parts.at(-1) ?? `_col${index + 1}`;
-  if (expression.kind === 'call' && expression.castType === undefined) return expression.name.toLowerCase();
+  if (expression.kind === 'column') return expression.parts.at(-1) ?? `_col${index}`;
   return `_col${index}`;
 }
 
@@ -513,7 +640,8 @@ export function evaluateGrouped(
     case 'star':
       throw new Error('A * expression must be used by an aggregate function');
     case 'unary':
-      return evaluateUnary(expression.operator, evaluateGrouped(expression.expression, rows, aggregateValues, groupedValues, context));
+      return checkedIntegerResult(evaluateUnary(expression.operator, evaluateGrouped(expression.expression, rows, aggregateValues, groupedValues, context)),
+        expression.resolvedIntegerType);
     case 'isNull': {
       const isNull = evaluateGrouped(expression.expression, rows, aggregateValues, groupedValues, context) === null;
       return expression.negated ? !isNull : isNull;
@@ -523,6 +651,7 @@ export function evaluateGrouped(
         evaluateGrouped(expression.left, rows, aggregateValues, groupedValues, context),
         evaluateGrouped(expression.right, rows, aggregateValues, groupedValues, context),
         expression.negated,
+        expression.resolvedOperandTypes,
       );
     case 'between':
       return evaluateBetween(
@@ -531,10 +660,11 @@ export function evaluateGrouped(
         evaluateGrouped(expression.upper, rows, aggregateValues, groupedValues, context),
         expression.negated,
         expression.symmetric,
+        expression.resolvedComparisonType,
       );
     case 'in':
       return evaluateIn(expression.value, expression.values, expression.negated, (child) =>
-        evaluateGrouped(child, rows, aggregateValues, groupedValues, context));
+        evaluateGrouped(child, rows, aggregateValues, groupedValues, context), expression.resolvedComparisonType);
     case 'inSubquery':
     case 'quantifiedComparison':
     case 'existsSubquery':
@@ -548,16 +678,16 @@ export function evaluateGrouped(
         expression.negated,
       );
     case 'case':
-      return evaluateCase(expression, (child) => evaluateGrouped(child, rows, aggregateValues, groupedValues, context));
+      return evaluateCase(expression, (child) => evaluateGrouped(child, rows, aggregateValues, groupedValues, context), context);
     case 'binary':
-      return evaluateBinary(
-        expression.operator,
-        evaluateGrouped(expression.left, rows, aggregateValues, groupedValues, context),
-        evaluateGrouped(expression.right, rows, aggregateValues, groupedValues, context),
-      );
+      return evaluateBinaryExpression(expression, (child) =>
+        evaluateGrouped(child, rows, aggregateValues, groupedValues, context));
     case 'call': {
       if (expression.lambdaParameters !== undefined) {
         throw new Error('Lambda expressions can only be passed to higher-order functions');
+      }
+      if (expression.name.toLowerCase() === 'typeof') {
+        return typeOfExpression(expression, rows[0] ?? {});
       }
       if (expression.over !== undefined) throw new Error('Window functions must be evaluated by the query engine');
       if (expression.castType !== undefined) {
@@ -565,7 +695,7 @@ export function evaluateGrouped(
         if (argument === undefined) throw new Error('CAST requires one value');
         const input = evaluateGrouped(argument, rows, aggregateValues, groupedValues, context);
         try {
-          return castValue(input, expression.castType, context);
+          return castValue(input, expression.castType, context, expression.resolvedCastSourceType);
         } catch (error) {
           if (expression.tryCast) return null;
           throw error;
@@ -587,19 +717,29 @@ export function evaluateGrouped(
         if (!aggregateValues.has(key)) throw new Error(`Aggregate ${expression.name} has no final state`);
         return aggregateValues.get(key) ?? null;
       }
-      return evaluateCallExpression(
+      return checkedIntegerResult(coerceResult(evaluateCallExpression(
         expression.name,
         expression.arguments,
         (argument) => evaluateGrouped(argument, rows, aggregateValues, groupedValues, context),
         createLambdaRuntime(rows[0] ?? {}, context),
         context,
-      );
+        expression.resolvedOperandTypes,
+        expression.resolvedInputType,
+        expression.resolvedResultType,
+        expression.resolvedArgumentTypes,
+      ), expression.resolvedResultType, context), expression.resolvedIntegerType);
     }
   }
 }
 
-function evaluateDistinctFrom(left: TrinoValue, right: TrinoValue, negated: boolean): boolean {
-  const equal = left === null
+function evaluateDistinctFrom(
+  left: TrinoValue,
+  right: TrinoValue,
+  negated: boolean,
+  operandTypes?: readonly [TrinoType, TrinoType],
+): boolean {
+  [left, right] = coerceNumericComparison(left, right, operandTypes);
+  const equal = left === right && isVariantValue(left) ? true : left === null
     ? right === null
     : right !== null && valuesIdentical(left, right);
   return negated ? equal : !equal;
@@ -611,7 +751,11 @@ function evaluateBetween(
   upper: TrinoValue,
   negated: boolean,
   symmetric: boolean,
+  comparisonType?: TrinoType,
 ): TrinoValue {
+  value = coerceComparisonValue(value, comparisonType);
+  lower = coerceComparisonValue(lower, comparisonType);
+  upper = coerceComparisonValue(upper, comparisonType);
   const ascending = and(
     evaluateBinary('>=', value, lower),
     evaluateBinary('<=', value, upper),
@@ -630,12 +774,13 @@ function evaluateIn(
   candidates: readonly Expression[],
   negated: boolean,
   evaluateChild: (expression: Expression) => TrinoValue,
+  comparisonType?: TrinoType,
 ): TrinoValue {
-  const value = evaluateChild(valueExpression);
+  const value = coerceComparisonValue(evaluateChild(valueExpression), comparisonType);
   if (value === null) return null;
   let unknown = false;
   for (const candidateExpression of candidates) {
-    const comparison = evaluateBinary('=', value, evaluateChild(candidateExpression));
+    const comparison = evaluateBinary('=', value, coerceComparisonValue(evaluateChild(candidateExpression), comparisonType));
     if (comparison === true) return !negated;
     if (comparison === null) unknown = true;
   }
@@ -648,10 +793,12 @@ function evaluateQuantifiedComparison(
   candidates: readonly TrinoValue[],
   operator: import('./ast.js').SqlComparisonOperator,
   quantifier: 'ALL' | 'ANY',
+  comparisonType?: TrinoType,
 ): boolean | null {
+  value = coerceComparisonValue(value, comparisonType);
   let unknown = false;
   for (const candidate of candidates) {
-    const result = evaluateBinary(operator, value, candidate);
+    const result = evaluateBinary(operator, value, coerceComparisonValue(candidate, comparisonType));
     if (quantifier === 'ANY' && result === true) return true;
     if (quantifier === 'ALL' && result === false) return false;
     if (result === null) unknown = true;
@@ -720,16 +867,23 @@ function evaluateLike(
 function evaluateCase(
   expression: Extract<Expression, { readonly kind: 'case' }>,
   evaluateChild: (child: Expression) => TrinoValue,
+  context: QueryEvaluationContext,
 ): TrinoValue {
-  const operand = expression.operand === undefined ? undefined : evaluateChild(expression.operand);
+  const operand = expression.operand === undefined ? undefined
+    : coerceComparisonValue(evaluateChild(expression.operand), expression.resolvedComparisonType);
   for (const branch of expression.branches) {
-    const condition = evaluateChild(branch.condition);
+    const condition = coerceComparisonValue(evaluateChild(branch.condition), expression.resolvedComparisonType);
     const matches = operand === undefined
       ? condition === true
-      : operand !== null && condition !== null && valuesEqual(operand, condition);
-    if (matches) return evaluateChild(branch.result);
+      : operand !== null && condition !== null && sqlValuesEqual(operand, condition) === true;
+    if (matches) return coerceResult(evaluateChild(branch.result), expression.resolvedResultType, context);
   }
-  return expression.elseExpression === undefined ? null : evaluateChild(expression.elseExpression);
+  return expression.elseExpression === undefined ? null
+    : coerceResult(evaluateChild(expression.elseExpression), expression.resolvedResultType, context);
+}
+
+function coerceResult(value: TrinoValue, type: TrinoType | undefined, context: QueryEvaluationContext): TrinoValue {
+  return value === null || type === undefined || type === 'unknown' ? value : castValue(value, type, context);
 }
 
 function isExactNumericType(type: TrinoType): boolean {
@@ -747,12 +901,15 @@ function assertNumberCompatibility(left: TrinoType, right: TrinoType, operator: 
   const supportsFloating = (type: TrinoType): boolean => isIntegerType(type)
     || type === 'real' || type === 'double' || decimalTypeParameters(type) !== undefined;
   if (left !== 'number' && right !== 'number' && supportsFloating(left) && supportsFloating(right)) return;
-  throw new Error(`${operator} cannot combine ${left} and ${right}`);
+  throw new TrinoSqlError('TYPE_MISMATCH', `${operator} cannot combine ${left} and ${right}`);
 }
 
 function commonResultType(types: readonly TrinoType[]): TrinoType {
   const known = types.filter((type) => type !== 'unknown');
   if (known.length === 0) return 'unknown';
+  if (known.every((type) => type === 'hyperloglog' || type === 'p4hyperloglog')) {
+    return known.includes('hyperloglog') ? 'hyperloglog' : 'p4hyperloglog';
+  }
   const temporal = commonTemporalType(known);
   if (temporal !== undefined) return temporal;
   const interval = commonIntervalType(known);
@@ -769,8 +926,14 @@ function commonResultType(types: readonly TrinoType[]): TrinoType {
 
 function jsonFunctionInput(name: string, value: TrinoValue) {
   if (isJsonValue(value)) return value;
-  if (typeof value === 'string') return parseJsonText(value);
-  if (isCharValue(value)) return parseJsonText(trimCharPadding(value.value));
+  const text = typeof value === 'string' ? value : isCharValue(value) ? trimCharPadding(value.value) : undefined;
+  if (text !== undefined) {
+    try {
+      return parseJsonText(text);
+    } catch {
+      return null;
+    }
+  }
   throw new Error(`${name} requires a JSON or VARCHAR value`);
 }
 
@@ -856,11 +1019,33 @@ function commonNumericType(types: readonly TrinoType[]): TrinoType | undefined {
   return decimalType(result.precision, result.scale);
 }
 
+function floatingComparisonType(types: readonly TrinoType[]): TrinoType | undefined {
+  const known = types.filter((type) => type !== 'unknown');
+  if (known.length === 0 || !known.every(isNumericTrinoType)) return undefined;
+  const common = commonNumericType(known);
+  return common === 'real' || common === 'double' ? common : undefined;
+}
+
+function coerceComparisonValue(value: TrinoValue, type?: TrinoType): TrinoValue {
+  if (value === null || (type !== 'real' && type !== 'double')) return value;
+  const number = valueAsNumber(value);
+  return type === 'real' ? Math.fround(number) : number;
+}
+
 function numericParameters(type: TrinoType): { readonly precision: number; readonly scale: number } | undefined {
   return decimalTypeParameters(type)
     ?? (integerDecimalPrecision(type) === undefined
       ? undefined
       : { precision: integerDecimalPrecision(type)!, scale: 0 });
+}
+
+function decimalArithmeticWithUnknown(operator: string, left: TrinoType, right: TrinoType): TrinoType | undefined {
+  if (operator !== '+' && operator !== '-' && operator !== '*' && operator !== '/' && operator !== '%') return undefined;
+  if (left !== 'unknown' && right !== 'unknown') return undefined;
+  const known = decimalTypeParameters(left === 'unknown' ? right : left);
+  if (known === undefined) return undefined;
+  const unknown = { precision: 1, scale: 0 };
+  return decimalArithmeticType(operator, left === 'unknown' ? unknown : known, right === 'unknown' ? unknown : known);
 }
 
 export function expressionKey(expression: Expression): string {
@@ -872,8 +1057,66 @@ export function queryKey(query: QueryStatement): string {
 }
 
 function expressionKeyReplacer(key: string, value: unknown): unknown {
-  if (key === 'lambdaParameterTypes' || key === 'lambdaReturnType') return undefined;
+  if (key === 'quoted' || key === 'lambdaParameterTypes' || key === 'lambdaReturnType' || key === 'resolvedTypeOf'
+    || key === 'resolvedIntegerType' || key === 'resolvedOperandTypes' || key === 'resolvedCastSourceType'
+    || key === 'resolvedInputType' || key === 'resolvedComparisonType' || key === 'resolvedResultType'
+    || key === 'resolvedRangeOperandTypes' || key === 'resolvedArgumentTypes') return undefined;
+  if (typeof value === 'number' && (!Number.isFinite(value) || Object.is(value, -0))) {
+    return { floatingPoint: Object.is(value, -0) ? '-0' : String(value) };
+  }
   return typeof value === 'bigint' ? { bigint: String(value) } : value;
+}
+
+function typeOfExpression(expression: Extract<Expression, { kind: 'call' }>, row: Row): string {
+  if (expression.arguments.length !== 1) throw new Error('typeof requires one argument');
+  const type = expression.resolvedTypeOf ?? expressionType(
+    expression.arguments[0]!,
+    Object.entries(row).map(([name, value]) => ({ name, type: inferType(value), nullable: true })),
+  );
+  return displayType(type);
+}
+
+function displayType(type: TrinoType): string {
+  if (type === 'hyperloglog') return 'HyperLogLog';
+  if (type === 'p4hyperloglog') return 'P4HyperLogLog';
+  if (type === 'setdigest') return 'SetDigest';
+  if (type === 'geometry') return 'Geometry';
+  if (type === 'sphericalgeography') return 'SphericalGeography';
+  if (type === 'bingtile') return 'BingTile';
+  if (type === 'kdbtree') return 'KdbTree';
+  const descriptor = parseComplexType(type);
+  if (descriptor === undefined) return type;
+  if (descriptor.kind === 'array') return 'array(' + displayType(descriptor.elementType) + ')';
+  if (descriptor.kind === 'map') return 'map(' + displayType(descriptor.keyType) + ', ' + displayType(descriptor.valueType) + ')';
+  return 'row(' + descriptor.fields.map((field) => {
+    const name = field.name === undefined ? '' : '"' + field.name.replace(/"/g, '""') + '" ';
+    return name + displayType(field.type);
+  }).join(', ') + ')';
+}
+
+function concatenatedCharacterType(types: readonly TrinoType[]): TrinoType {
+  const length = types.reduce((total, type) => total + (characterTypeParameters(type)?.length ?? 0), 0);
+  if (length > 65_536) throw new Error('CHAR length exceeds the maximum of 65536');
+  return charType(length);
+}
+
+function varcharFromCharacterType(type: TrinoType): TrinoType {
+  return varcharType(characterTypeParameters(type)?.length);
+}
+
+function stringExpansionType(source: TrinoType, replacement: TrinoType, regexp: boolean): TrinoType {
+  const x = characterTypeParameters(source)?.length;
+  const y = characterTypeParameters(replacement)?.length;
+  if (x === undefined || y === undefined) return 'varchar';
+  const sourceLength = BigInt(x);
+  const replacementLength = BigInt(y);
+  const expansion = regexp
+    ? ((sourceLength * replacementLength / 2n) > replacementLength
+      ? sourceLength * replacementLength / 2n
+      : replacementLength)
+    : replacementLength;
+  const length = sourceLength + expansion * (sourceLength + 1n);
+  return length > BigInt(MAX_VARCHAR_LENGTH) ? 'varchar' : varcharType(Number(length));
 }
 
 type EvaluatedSubqueryRows = readonly (readonly TrinoValue[])[];
@@ -914,9 +1157,48 @@ function subqueryRows(row: Row, key: string): EvaluatedSubqueryRows {
   return rows;
 }
 
+export function compareSortValues(
+  left: TrinoValue,
+  right: TrinoValue,
+  order: Pick<SortItem, 'direction' | 'nulls'>,
+): number {
+  if (left === null || right === null) {
+    if (left === null && right === null) return 0;
+    return left === null ? (order.nulls === 'FIRST' ? -1 : 1) : (order.nulls === 'FIRST' ? 1 : -1);
+  }
+  const leftNaN = typeof left === 'number' && Number.isNaN(left);
+  const rightNaN = typeof right === 'number' && Number.isNaN(right);
+  // Trino selects the unordered comparison from the null placement.
+  const comparison = leftNaN || rightNaN
+    ? leftNaN === rightNaN ? 0 : (leftNaN ? 1 : -1) * (order.nulls === 'FIRST' ? -1 : 1)
+    : compareValues(left, right);
+  return order.direction === 'DESC' ? -comparison : comparison;
+}
+
 export function compareValues(left: TrinoValue, right: TrinoValue): number {
   if (left === null) return right === null ? 0 : 1;
   if (right === null) return -1;
+  if (isVariantValue(left) || isVariantValue(right)) {
+    if (!isVariantValue(left) || !isVariantValue(right)) throw new Error('Cannot compare values with different types');
+    return variantEquals(left, right) ? 0 : 1;
+  }
+  if (isColorValue(left) || isColorValue(right)) {
+    if (!isColorValue(left) || !isColorValue(right)) throw new Error('Cannot compare values with different types');
+    return left.value < right.value ? -1 : left.value > right.value ? 1 : 0;
+  }
+  if (isBingTileValue(left) || isBingTileValue(right)) {
+    if (!isBingTileValue(left) || !isBingTileValue(right)) throw new Error('Cannot compare values with different types');
+    const encode = (tile: { x: number; y: number; zoom: number }): bigint =>
+      (BigInt(tile.x) << 28n) + (BigInt(tile.y) << 5n) + BigInt(tile.zoom);
+    const a = encode(left), b = encode(right);
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  if (isGeometryValue(left) || isGeometryValue(right)) {
+    if (!isGeometryValue(left) || !isGeometryValue(right) || left.type !== right.type) {
+      throw new Error('Cannot compare values with different types');
+    }
+    return Buffer.compare(Buffer.from(geometryBytes(left)), Buffer.from(geometryBytes(right)));
+  }
   if (isJsonValue(left) || isJsonValue(right)) throw new Error('JSON values cannot be compared');
   if (isCharValue(left) || isCharValue(right)) {
     if (!(isCharValue(left) || typeof left === 'string') || !(isCharValue(right) || typeof right === 'string')) {
@@ -985,6 +1267,8 @@ export function compareValues(left: TrinoValue, right: TrinoValue): number {
 }
 
 function valuesEqual(left: TrinoValue, right: TrinoValue): boolean {
+  if (isVariantValue(left) || isVariantValue(right)) return isVariantValue(left) && isVariantValue(right) && variantEquals(left, right);
+  if (isFloatingNaN(left) || isFloatingNaN(right)) return false;
   if (isJsonValue(left) || isJsonValue(right)) {
     return isJsonValue(left) && isJsonValue(right) && jsonNodesEqual(left.value, right.value);
   }
@@ -996,7 +1280,37 @@ function valuesEqual(left: TrinoValue, right: TrinoValue): boolean {
   return compareValues(left, right) === 0;
 }
 
+function sqlValuesEqual(left: TrinoValue, right: TrinoValue): boolean | null {
+  if (left === null || right === null) return null;
+  if ((isArrayValue(left) && isArrayValue(right)) || (isRowValue(left) && isRowValue(right))) {
+    if (left.values.length !== right.values.length) return false;
+    let unknown = false;
+    for (let index = 0; index < left.values.length; index++) {
+      const equal = sqlValuesEqual(left.values[index] ?? null, right.values[index] ?? null);
+      if (equal === false) return false;
+      if (equal === null) unknown = true;
+    }
+    return unknown ? null : true;
+  }
+  if (isMapValue(left) && isMapValue(right)) {
+    if (left.entries.length !== right.entries.length) return false;
+    const rightValues = new Map(right.entries.map(([key, value]) => [trinoValueKey(key), value]));
+    let unknown = false;
+    for (const [key, value] of left.entries) {
+      const keyText = trinoValueKey(key);
+      if (!rightValues.has(keyText)) return false;
+      const equal = sqlValuesEqual(value, rightValues.get(keyText) ?? null);
+      if (equal === false) return false;
+      if (equal === null) unknown = true;
+    }
+    return unknown ? null : true;
+  }
+  return valuesEqual(left, right);
+}
+
 function valuesIdentical(left: TrinoValue, right: TrinoValue): boolean {
+  if (isVariantValue(left) || isVariantValue(right)) return isVariantValue(left) && isVariantValue(right) && variantEquals(left, right);
+  if (isFloatingNaN(left) || isFloatingNaN(right)) return isFloatingNaN(left) && isFloatingNaN(right);
   if (isJsonValue(left) || isJsonValue(right)) {
     return isJsonValue(left) && isJsonValue(right) && jsonNodesEqual(left.value, right.value);
   }
@@ -1008,25 +1322,163 @@ function valuesIdentical(left: TrinoValue, right: TrinoValue): boolean {
   return compareValues(left, right) === 0;
 }
 
-function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluationContext): TrinoValue {
-  if (value === null) return null;
-  if (type === 'json') return jsonValueFromSqlValue(value);
-  if (type === 'date' && isTemporalValue(value)) {
-    const source = temporalTypeParameters(value.type);
-    if (source?.kind === 'timestamp') {
-      const localValue = source.withTimeZone
-        ? temporalLocalValue(temporalAtTimeZone(value, context?.timeZone ?? 'UTC'))
-        : value.value;
-      return temporalValue(localValue.slice(0, 10), 'date');
+function castTemporalValue(value: TemporalValue, type: TrinoType, context?: QueryEvaluationContext): TemporalValue {
+  const from = temporalTypeParameters(value.type)!;
+  const to = temporalTypeParameters(type)!;
+  const session = context ?? { queryStartTime: Date.now(), timeZone: 'UTC' };
+  const local = temporalLocalValue(value);
+  if (from.kind === 'date' && to.kind === 'timestamp') {
+    return temporalValue(`${local} 00:00:00${to.withTimeZone ? ' ' + session.timeZone : ''}`, type as TemporalValue['type']);
+  }
+  if (from.kind === 'timestamp' && to.kind === 'date') return temporalValue(local.slice(0, 10), 'date');
+  if (from.kind === 'timestamp' && to.kind === 'time') {
+    const clock = local.slice(11);
+    if (!to.withTimeZone) return temporalValue(clock, type as TemporalValue['type']);
+    const zoned = from.withTimeZone ? value
+      : temporalValue(`${local} ${session.timeZone}`, temporalType('timestamp', from.precision, true));
+    const offset = temporalTimeZoneOffset(zoned.timeZone ?? 'UTC', timestampEpochMillis(zoned));
+    return temporalValue(clock + offset, type as TemporalValue['type']);
+  }
+  if (from.kind === 'time' && to.kind === 'timestamp') {
+    const zone = to.withTimeZone && from.withTimeZone ? value.timeZone ?? 'UTC' : session.timeZone;
+    const today = temporalLocalValue(temporalAtTimeZone(queryTimestamp(session, 3), zone)).slice(0, 10);
+    return temporalValue(`${today} ${local}${to.withTimeZone ? ' ' + zone : ''}`, type as TemporalValue['type']);
+  }
+  if (from.kind === to.kind && from.withTimeZone !== to.withTimeZone) {
+    if (!to.withTimeZone) return temporalValue(local, type as TemporalValue['type']);
+    const zone = from.kind === 'time'
+      ? temporalTimeZoneOffset(session.timeZone, session.queryStartTime) : session.timeZone;
+    return temporalValue(`${local} ${zone}`, type as TemporalValue['type']);
+  }
+  return temporalValue(value, type as TemporalValue['type']);
+}
+
+function castJsonComplex(value: JsonNode, type: TrinoType, context?: QueryEvaluationContext): TrinoValue {
+  if (value.kind === 'null') return null;
+  const descriptor = parseComplexType(type);
+  if (descriptor?.kind === 'array' && value.kind === 'array') {
+    return coerceNestedValue(value.values.map((item) => castValue(jsonValueFromNode(item), descriptor.elementType, context)), type);
+  }
+  if (descriptor?.kind === 'map' && value.kind === 'object') {
+    const entries = value.entries.map(({ key, value: item }) => [
+      castValue(key, descriptor.keyType, context, 'varchar'),
+      castValue(jsonValueFromNode(item), descriptor.valueType, context),
+    ] as const);
+    return coerceNestedValue(entries, type);
+  }
+  if (descriptor?.kind === 'row') {
+    let fields: readonly JsonNode[];
+    if (value.kind === 'array' && value.values.length === descriptor.fields.length) {
+      fields = value.values;
+    } else if (value.kind === 'object' && descriptor.fields.every((field) => field.name !== undefined)) {
+      const indexes = new Map(descriptor.fields.map((field, index) => [field.name!.toLowerCase(), index]));
+      const result: JsonNode[] = descriptor.fields.map(() => ({ kind: 'null' }));
+      const seen = new Set<number>();
+      for (const entry of value.entries) {
+        const index = indexes.get(entry.key.toLowerCase());
+        if (index === undefined) continue;
+        if (seen.has(index)) throw new Error('Duplicate JSON row field');
+        seen.add(index);
+        result[index] = entry.value;
+      }
+      fields = result;
+    } else {
+      throw new Error(`Cannot cast JSON to ${type}`);
     }
+    return coerceNestedValue(fields.map((item, index) =>
+      castValue(jsonValueFromNode(item), descriptor.fields[index]!.type, context)), type);
+  }
+  throw new Error(`Cannot cast JSON to ${type}`);
+}
+
+function castComplexValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluationContext): TrinoValue {
+  const target = parseComplexType(type);
+  const source = isArrayValue(value) || isMapValue(value) || isRowValue(value) ? parseComplexType(value.type) : undefined;
+  if (target?.kind === 'array' && source?.kind === 'array' && isArrayValue(value)) {
+    return coerceNestedValue(value.values.map((item) => castValue(item, target.elementType, context, source.elementType)), type);
+  }
+  if (target?.kind === 'map' && source?.kind === 'map' && isMapValue(value)) {
+    const entries = value.entries.map(([key, item]) => [
+      castValue(key, target.keyType, context, source.keyType),
+      castValue(item, target.valueType, context, source.valueType),
+    ] as const);
+    return coerceNestedValue(entries, type);
+  }
+  if (target?.kind === 'row' && source?.kind === 'row' && isRowValue(value)) {
+    return coerceNestedValue(value.values.map((item, index) =>
+      castValue(item, target.fields[index]!.type, context, source.fields[index]!.type)), type);
+  }
+  throw new Error(`Cannot cast value to ${type}`);
+}
+
+function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluationContext, sourceType?: TrinoType): TrinoValue {
+  try {
+    return castValueUnchecked(value, type, context, sourceType);
+  } catch (error) {
+    if (error instanceof TrinoSqlError && typeof value !== 'string' && !isCharValue(value)) throw error;
+    if (error instanceof Error) throw new TrinoSqlError('INVALID_CAST_ARGUMENT', error.message);
+    throw error;
+  }
+}
+
+function castValueUnchecked(value: TrinoValue, type: TrinoType, context?: QueryEvaluationContext, sourceType?: TrinoType): TrinoValue {
+  if (value === null) return null;
+  if (type === 'variant') return isVariantValue(value) ? value : variantFromSql(value, sourceType ?? inferType(value));
+  if (isVariantValue(value)) return variantToSql(value, type, (item, target, source) => castValue(item, target, context, source));
+  if (type === 'color') {
+    if (isColorValue(value)) return value;
+    throw new TrinoSqlError('INVALID_CAST_ARGUMENT', 'Cannot cast value to color');
+  }
+  if (type === 'kdbtree') {
+    if (isKdbTreeValue(value)) return value;
+    if (typeof value === 'string') return parseKdbTree(value);
+    throw new TrinoSqlError('INVALID_CAST_ARGUMENT', 'Invalid JSON string for KDB tree');
+  }
+  if (type === 'bingtile') {
+    if (isBingTileValue(value)) return value;
+    throw new TrinoSqlError('INVALID_CAST_ARGUMENT', 'Cannot cast value to bingtile');
+  }
+  if (type === 'geometry' || type === 'sphericalgeography') {
+    if (isGeometryValue(value) && value.type === type) return value;
+    throw new TrinoSqlError('INVALID_CAST_ARGUMENT', 'Cannot cast value to ' + type);
+  }
+  if (quantileDigestValueType(type) !== undefined || sourceType !== undefined && quantileDigestValueType(sourceType) !== undefined && type === 'varbinary') {
+    if (!(value instanceof Uint8Array)) throw new Error('Invalid QDigest value');
+    return Uint8Array.from(value);
+  }
+  if (type === 'setdigest' || sourceType === 'setdigest' && type === 'hyperloglog') {
+    if (!(value instanceof Uint8Array)) throw new Error('Invalid SetDigest value');
+    return type === 'hyperloglog' ? SetDigest.hllBytes(value) : Uint8Array.from(value);
+  }
+  if (type === 'tdigest' || sourceType === 'tdigest' && type === 'varbinary') {
+    if (!(value instanceof Uint8Array)) throw new Error('Invalid T-Digest value');
+    return TDigest.deserializeTrino(value).serializeTrino();
+  }
+  if (type === 'hyperloglog' || type === 'p4hyperloglog') {
+    if (!(value instanceof Uint8Array)) throw new Error('Invalid HyperLogLog value');
+    return type === 'p4hyperloglog' ? HyperLogLog.deserializeTrino(value).serializeTrino(true) : Uint8Array.from(value);
+  }
+  if (type === 'json') {
+    const source = sourceType ?? inferType(value);
+    if (!canEncodeJson(source)) throw new TrinoSqlError('INVALID_CAST_ARGUMENT', `Cannot cast ${source} to JSON`);
+    return jsonValueFromSqlValue(value, source);
   }
   if (isJsonValue(value)) {
-    if (isCharacterType(type)) return normalizeCharacterValue(jsonNodeScalarText(value.value), type);
-    const plainValue = jsonNodeToPlainValue(value.value);
-    if (plainValue === null) return null;
-    if (parseComplexType(type) !== undefined) return coerceNestedValue(plainValue, type);
-    if (typeof plainValue === 'object') throw new Error(`Cannot cast JSON ${value.value.kind} to ${type}`);
-    return castValue(plainValue as TrinoValue, type, context);
+    if (parseComplexType(type) !== undefined) {
+      if (!canDecodeJson(type)) throw new TrinoSqlError('INVALID_CAST_ARGUMENT', `Cannot cast JSON to ${type}`);
+      return castJsonComplex(value.value, type, context);
+    }
+    if (value.value.kind === 'null') return null;
+    if (isCharacterType(type)) {
+      const text = jsonNodeScalarText(value.value);
+      const limit = characterTypeParameters(type)?.length;
+      if (text === null) return null;
+      if (limit !== undefined && codePointLength(text) > limit) throw new Error(`Cannot cast JSON to ${type}`);
+      return normalizeCharacterValue(text, type);
+    }
+    if (value.value.kind === 'boolean' || value.value.kind === 'string') return castValue(value.value.value, type, context);
+    if (value.value.kind === 'number') return castValue(numberFromString(value.value.text), type, context);
+    throw new Error(`Cannot cast JSON ${value.value.kind} to ${type}`);
   }
   if (isCharacterType(type)) {
     if (isCharValue(value) || typeof value === 'string') return normalizeCharacterValue(value, type);
@@ -1034,20 +1486,25 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
     if (isIntervalValue(value)) return normalizeCharacterValue(intervalToString(value), type);
     if (isDecimalValue(value)) return normalizeCharacterValue(decimalToString(value), type);
     if (isNumberValue(value)) return normalizeCharacterValue(numberToString(value), type);
+    if (typeof value === 'number' && (sourceType === 'real' || sourceType === 'double')) {
+      return normalizeCharacterValue(formatFloatingPointCast(value, sourceType === 'real'), type);
+    }
     if (value instanceof Uint8Array) return normalizeCharacterValue(Buffer.from(value).toString('utf8'), type);
     return normalizeCharacterValue(String(value), type);
   }
-  if (isCharValue(value)) return castValue(value.value, type);
-  if (parseComplexType(type) !== undefined) return coerceNestedValue(value, type);
+  if (isCharValue(value)) return castValue(type === 'varbinary' ? value.value : trimCharPadding(value.value), type, context, sourceType);
+  if (parseComplexType(type) !== undefined) return castComplexValue(value, type, context);
   if (isIntervalType(type)) {
     if (typeof value === 'string' || isIntervalValue(value)) return castInterval(value, type);
     throw new Error(`Cannot cast ${String(value)} to ${type}`);
   }
   if (isTemporalType(type)) {
-    if (typeof value === 'string' || isTemporalValue(value)) return temporalValue(value, type);
+    if (isTemporalValue(value)) return castTemporalValue(value, type, context);
+    if (typeof value === 'string') return temporalValue(value, type);
     throw new Error(`Cannot cast ${String(value)} to ${type}`);
   }
   if (type === 'number') {
+    if (typeof value === 'boolean') return numberFromString(value ? '1' : '0');
     if (isNumberValue(value)) return value;
     if (isDecimalValue(value)) return numberFromString(decimalToString(value));
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') {
@@ -1057,6 +1514,7 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
   }
   const decimalTarget = decimalTypeParameters(type);
   if (decimalTarget !== undefined) {
+    if (typeof value === 'boolean') return decimalFromString(value ? '1' : '0', decimalTarget.precision, decimalTarget.scale);
     if (isDecimalValue(value)) return decimalRescale(value, decimalTarget.precision, decimalTarget.scale);
     if (isNumberValue(value)) {
       return decimalFromString(numberCanonicalString(value), decimalTarget.precision, decimalTarget.scale, true);
@@ -1073,19 +1531,24 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
   }
   if (type === 'varbinary') {
     if (value instanceof Uint8Array) return new Uint8Array(value);
+    if (typeof value === 'string' && sourceType === 'uuid') return new Uint8Array(Buffer.from(value.replace(/-/g, ''), 'hex'));
     if (typeof value === 'string') return new Uint8Array(Buffer.from(value, 'utf8'));
     throw new Error(`Cannot cast ${String(value)} to varbinary`);
   }
   if (type === 'boolean') {
     if (typeof value === 'boolean') return value;
+    if (typeof value === 'bigint' || typeof value === 'number') return value !== 0 && value !== 0n;
+    if (isDecimalValue(value)) return value.unscaled !== 0n;
+    if (isNumberValue(value)) return 'special' in value ? value.special !== 'NaN' : value.unscaled !== 0n;
     if (typeof value === 'string') {
-      const normalized = value.trim().toLowerCase();
-      if (normalized === 'true') return true;
-      if (normalized === 'false') return false;
+      const normalized = value.toLowerCase();
+      if (['true', 't', '1'].includes(normalized)) return true;
+      if (['false', 'f', '0'].includes(normalized)) return false;
     }
     throw new Error(`Cannot cast ${String(value)} to boolean`);
   }
   if (type === 'double') {
+    if (typeof value === 'boolean') return value ? 1 : 0;
     if (typeof value === 'number') return value;
     if (typeof value === 'bigint') return Number(value);
     if (isDecimalValue(value)) return Number(decimalToString(value));
@@ -1099,7 +1562,8 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
   }
   if (type === 'real') {
     let numeric: number;
-    if (typeof value === 'number') numeric = value;
+    if (typeof value === 'boolean') numeric = value ? 1 : 0;
+    else if (typeof value === 'number') numeric = value;
     else if (typeof value === 'bigint') numeric = Number(value);
     else if (isDecimalValue(value)) numeric = Number(decimalToString(value));
     else if (isNumberValue(value)) numeric = numberToDouble(value);
@@ -1115,7 +1579,8 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
   }
   if (isIntegerType(type)) {
     let result: bigint;
-    if (typeof value === 'bigint') result = value;
+    if (typeof value === 'boolean') result = value ? 1n : 0n;
+    else if (typeof value === 'bigint') result = value;
     else if (isDecimalValue(value)) result = decimalRoundToInteger(value, 38).unscaled;
     else if (isNumberValue(value)) result = numberToBigInt(value);
     else if (typeof value === 'number' && Number.isFinite(value)) {
@@ -1128,15 +1593,37 @@ function castValue(value: TrinoValue, type: TrinoType, context?: QueryEvaluation
   throw new Error(`CAST to ${type} is not supported`);
 }
 
-function evaluateBinary(operator: string, left: TrinoValue, right: TrinoValue): TrinoValue {
+function evaluateBinaryExpression(
+  expression: Extract<Expression, { readonly kind: 'binary' }>,
+  evaluateChild: (child: Expression) => TrinoValue,
+): TrinoValue {
+  const left = evaluateChild(expression.left);
+  if (expression.operator === 'AND' && left !== null && !asBoolean(left)) return false;
+  if (expression.operator === 'OR' && left !== null && asBoolean(left)) return true;
+  return evaluateBinary(expression.operator, left, evaluateChild(expression.right),
+    expression.resolvedIntegerType, expression.resolvedOperandTypes);
+}
+
+function evaluateBinary(
+  operator: string,
+  left: TrinoValue,
+  right: TrinoValue,
+  integerType?: IntegerTrinoType,
+  operandTypes?: readonly [TrinoType, TrinoType],
+): TrinoValue {
   if (operator === 'AND') return and(left, right);
   if (operator === 'OR') return or(left, right);
   if (left === null || right === null) return null;
+  if (['=', '<>', '!=', '<', '>', '<=', '>='].includes(operator)) {
+    [left, right] = coerceNumericComparison(left, right, operandTypes);
+  }
   if (operator === '=' || operator === '<>' || operator === '!=') {
-    const equal = valuesEqual(left, right);
-    return operator === '=' ? equal : !equal;
+    const equal = left === right && isVariantValue(left) ? true : sqlValuesEqual(left, right);
+    return equal === null || operator === '=' ? equal : !equal;
   }
   if (['<', '>', '<=', '>='].includes(operator)) {
+    if (isFloatingNaN(left) || isFloatingNaN(right)
+      || isNumberNaN(left) || isNumberNaN(right)) return false;
     const order = compareValues(left, right);
     if (operator === '<') return order < 0;
     if (operator === '>') return order > 0;
@@ -1150,15 +1637,49 @@ function evaluateBinary(operator: string, left: TrinoValue, right: TrinoValue): 
       }
       return Uint8Array.from([...left, ...right]);
     }
+    if (isCharValue(left) && isCharValue(right)) {
+      return normalizeCharacterValue(left.value + right.value, concatenatedCharacterType([left.type, right.type]));
+    }
     return sqlString(left) + sqlString(right);
   }
   if (operator === '+' || operator === '-' || operator === '*' || operator === '/' || operator === '%') {
-    return arithmetic(operator, left, right);
+    const result = checkedIntegerResult(arithmetic(operator, left, right, operandTypes), integerType);
+    return typeof result === 'number' && operandTypes !== undefined && commonNumericType(operandTypes) === 'real'
+      ? Math.fround(result)
+      : result;
   }
   throw new Error(`Unsupported operator ${operator}`);
 }
 
-function arithmetic(operator: '+' | '-' | '*' | '/' | '%', left: TrinoValue, right: TrinoValue): TrinoValue {
+function coerceNumericComparison(
+  left: TrinoValue,
+  right: TrinoValue,
+  types?: readonly [TrinoType, TrinoType],
+): readonly [TrinoValue, TrinoValue] {
+  if (left === null || right === null || types === undefined || !types.every(isNumericTrinoType)) return [left, right];
+  const common = commonNumericType(types);
+  if (common !== 'real' && common !== 'double') return [left, right];
+  return [coerceComparisonValue(left, common), coerceComparisonValue(right, common)];
+}
+
+function checkedIntegerResult(value: TrinoValue, type: IntegerTrinoType | undefined): TrinoValue {
+  return type !== undefined && typeof value === 'bigint' ? checkedInteger(value, type) : value;
+}
+
+function isFloatingNaN(value: TrinoValue): boolean {
+  return typeof value === 'number' && Number.isNaN(value);
+}
+
+function isNumberNaN(value: TrinoValue): boolean {
+  return isNumberValue(value) && 'special' in value && value.special === 'NaN';
+}
+
+function arithmetic(
+  operator: '+' | '-' | '*' | '/' | '%',
+  left: TrinoValue,
+  right: TrinoValue,
+  operandTypes?: readonly [TrinoType, TrinoType],
+): TrinoValue {
   const temporalResult = temporalIntervalArithmetic(operator, left, right);
   if (temporalResult !== undefined) return temporalResult;
   const intervalResult = intervalArithmetic(operator, left, right);
@@ -1166,19 +1687,25 @@ function arithmetic(operator: '+' | '-' | '*' | '/' | '%', left: TrinoValue, rig
   if (isNumberValue(left) || isNumberValue(right)) {
     return numberArithmetic(operator, asNumberValue(left), asNumberValue(right));
   }
+  const numericType = operandTypes === undefined ? undefined : commonNumericType(operandTypes);
+  if (numericType === 'double' || numericType === 'real') {
+    const convert = (value: TrinoValue): number => numericType === 'real'
+      ? Math.fround(valueAsNumber(value)) : valueAsNumber(value);
+    const result = arithmeticDoubles(operator, convert(left), convert(right));
+    return numericType === 'real' ? Math.fround(result) : result;
+  }
   const hasDecimal = isDecimalValue(left) || isDecimalValue(right);
   if (hasDecimal && typeof left !== 'number' && typeof right !== 'number') {
-    return decimalArithmetic(operator, asDecimal(left), asDecimal(right));
+    return decimalArithmetic(operator, asDecimal(left, operandTypes?.[0]), asDecimal(right, operandTypes?.[1]));
   }
   if (operator === '%' && typeof left === 'bigint' && typeof right === 'bigint') {
-    if (right === 0n) throw new Error('Division by zero');
+    if (right === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
     return left % right;
   }
   if (operator === '/' && typeof left === 'bigint' && typeof right === 'bigint') {
-    if (right === 0n) throw new Error('Division by zero');
+    if (right === 0n) throw new TrinoSqlError('DIVISION_BY_ZERO', 'Division by zero');
     return left / right;
   }
-  if (operator === '/' && Number(right) === 0) throw new Error('Division by zero');
   if ((typeof left !== 'number' && typeof left !== 'bigint') || (typeof right !== 'number' && typeof right !== 'bigint')) {
     if (hasDecimal) return arithmeticDoubles(operator, Number(valueAsNumber(left)), Number(valueAsNumber(right)));
     throw new Error(`Operator ${operator} requires numeric values`);
@@ -1204,7 +1731,6 @@ function arithmeticDoubles(operator: '+' | '-' | '*' | '/' | '%', left: number, 
   if (operator === '-') return left - right;
   if (operator === '*') return left * right;
   if (operator === '/') {
-    if (right === 0) throw new Error('Division by zero');
     return left / right;
   }
   return left % right;
@@ -1236,9 +1762,9 @@ function roundDouble(value: number, decimals: number): number {
   return Math.sign(value) * Math.round(rescaled) / factor;
 }
 
-function asDecimal(value: TrinoValue): DecimalValue {
+function asDecimal(value: TrinoValue, type?: TrinoType): DecimalValue {
   if (isDecimalValue(value)) return value;
-  if (typeof value === 'bigint') return decimalFromBigInt(value);
+  if (typeof value === 'bigint') return decimalFromBigInt(value, type === undefined ? 19 : integerDecimalPrecision(type) ?? 19);
   throw new Error('Decimal arithmetic requires numeric values');
 }
 
@@ -1551,8 +2077,64 @@ function evaluateCallExpression(
   evaluateArgument: (argument: Expression) => TrinoValue,
   lambdaRuntime?: LambdaRuntime,
   context: QueryEvaluationContext = { queryStartTime: Date.now(), timeZone: 'UTC' },
+  operandTypes?: readonly [TrinoType, TrinoType],
+  inputType?: TrinoType,
+  resultType?: TrinoType,
+  argumentTypes?: readonly TrinoType[],
 ): TrinoValue {
   const normalizedName = name.toLowerCase();
+  if (isColorFunction(normalizedName)) {
+    const values = arguments_.map(evaluateArgument);
+    return evaluateColorFunction(normalizedName, values, argumentTypes ?? values.map(inferType));
+  }
+  if (isBingFunction(normalizedName)) {
+    const values = arguments_.map(evaluateArgument);
+    return evaluateBingFunction(normalizedName, values, argumentTypes ?? values.map(inferType));
+  }
+  if (isSpatialFunction(normalizedName)) {
+    const values = arguments_.map(evaluateArgument);
+    return evaluateSpatialFunction(normalizedName, values, argumentTypes ?? values.map(inferType));
+  }
+  if (normalizedName === 'try') {
+    const argument = arguments_[0];
+    if (arguments_.length !== 1 || argument === undefined) throw new TrinoSqlError('SYNTAX_ERROR', 'TRY requires one argument');
+    try {
+      return evaluateArgument(argument);
+    } catch (error) {
+      if (isTryableError(error)) return null;
+      throw error;
+    }
+  }
+  if (normalizedName === 'json_scalar') {
+    const value = evaluateArgument(arguments_[0]!);
+    if (value === null) return null;
+    if (isCharValue(value)) return jsonValueFromNode({ kind: 'string', value: value.value });
+    return jsonValueFromSqlValue(value, inputType);
+  }
+  if (normalizedName === 'format' || normalizedName === 'format_number') {
+    const values = arguments_.map(evaluateArgument);
+    return normalizedName === 'format_number'
+      ? formatNumber(values[0] ?? null)
+      : formatSql(values, argumentTypes ?? values.map(inferType), context.language);
+  }
+  if (normalizedName === 'mod') {
+    if (arguments_.length !== 2) throw new Error('mod requires two arguments');
+    return evaluateBinary('%', evaluateArgument(arguments_[0]!), evaluateArgument(arguments_[1]!), undefined, operandTypes);
+  }
+  if (normalizedName === 'nullif') {
+    if (arguments_.length !== 2) throw new Error('nullif requires two arguments');
+    const left = evaluateArgument(arguments_[0]!);
+    const right = evaluateArgument(arguments_[1]!);
+    const [a, b] = coerceNumericComparison(left, right, operandTypes);
+    return sqlValuesEqual(a, b) === true ? null : left;
+  }
+  if (normalizedName === 'truncate') {
+    if (arguments_.length < 1 || arguments_.length > 2) throw new Error('truncate requires one or two arguments');
+    const value = evaluateArgument(arguments_[0]!);
+    const scale = arguments_.length === 2 ? evaluateArgument(arguments_[1]!) : undefined;
+    if (value === null || scale === null) return null;
+    return truncateNumeric(value, scale === undefined ? undefined : Number(scale), inputType);
+  }
   if (normalizedName === 'if') {
     if (arguments_.length !== 2 && arguments_.length !== 3) {
       throw new Error('if requires two or three arguments');
@@ -1616,7 +2198,18 @@ function evaluateCallExpression(
   if (isBinaryFunction(normalizedName)) {
     return evaluateBinaryFunction(normalizedName, arguments_.map(evaluateArgument));
   }
-  return evaluateCall(name, arguments_.map(evaluateArgument), context);
+  if (isUrlFunction(normalizedName)) {
+    return evaluateUrlFunction(normalizedName, arguments_.map(evaluateArgument));
+  }
+  if (isTextFunction(normalizedName)) {
+    return evaluateTextFunction(normalizedName, arguments_.map(evaluateArgument), argumentTypes);
+  }
+  const argumentsValues = arguments_.map(evaluateArgument);
+  const values = normalizedName === 'greatest' || normalizedName === 'least'
+    ? argumentsValues.map((value) => coerceComparisonValue(value, resultType))
+    : argumentsValues;
+  const result = evaluateCall(name, values, context, inputType);
+  return normalizedName === 'round' && inputType === 'real' && typeof result === 'number' ? Math.fround(result) : result;
 }
 
 function evaluateHigherOrderArrayFunction(
@@ -1689,7 +2282,7 @@ function evaluateHigherOrderArrayFunction(
       const result = lambdaRuntime.invoke(comparator, [left ?? null, right ?? null]);
       if (result !== -1 && result !== 0 && result !== 1
         && result !== -1n && result !== 0n && result !== 1n) {
-        throw new Error('array_sort comparator must return -1, 0, or 1');
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'array_sort comparator must return -1, 0, or 1');
       }
       return Number(result);
     });
@@ -1759,14 +2352,14 @@ function evaluateHigherOrderMapFunction(
     const coercedLeft = coerceNestedValue(left, mapType(keyType, leftDescriptor.valueType));
     const coercedRight = coerceNestedValue(right, mapType(keyType, rightDescriptor.valueType));
     if (!isMapValue(coercedLeft) || !isMapValue(coercedRight)) throw new Error('map_zip_with requires MAP values');
-    const rightEntries = new Map(coercedRight.entries.map(([key, value]) => [trinoValueKey(key), value]));
-    const leftKeys = new Set(coercedLeft.entries.map(([key]) => trinoValueKey(key)));
+    const rightEntries = new Map(coercedRight.entries.filter(([key]) => !containsVariantNaN(key)).map(([key, value]) => [trinoValueKey(key), value]));
+    const leftKeys = new Set(coercedLeft.entries.filter(([key]) => !containsVariantNaN(key)).map(([key]) => trinoValueKey(key)));
     const entries: (readonly [TrinoValue, TrinoValue])[] = [];
     for (const [key, value] of coercedLeft.entries) {
-      entries.push([key, lambdaRuntime.invoke(lambda, [key, value, rightEntries.get(trinoValueKey(key)) ?? null])]);
+      entries.push([key, lambdaRuntime.invoke(lambda, [key, value, containsVariantNaN(key) ? null : rightEntries.get(trinoValueKey(key)) ?? null])]);
     }
     for (const [key, value] of coercedRight.entries) {
-      if (!leftKeys.has(trinoValueKey(key))) {
+      if (containsVariantNaN(key) || !leftKeys.has(trinoValueKey(key))) {
         entries.push([key, lambdaRuntime.invoke(lambda, [key, null, value])]);
       }
     }
@@ -1804,6 +2397,10 @@ function uniqueArrayValues(values: readonly TrinoValue[]): TrinoValue[] {
   const seen = new Set<string>();
   const unique: TrinoValue[] = [];
   for (const value of values) {
+    if (containsVariantNaN(value)) {
+      unique.push(value);
+      continue;
+    }
     const key = trinoValueKey(value);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -1879,13 +2476,13 @@ function evaluateSequence(name: string, args: readonly TrinoValue[]): TrinoValue
     const start = bigintFunctionArgument(name, args, 0);
     const stop = bigintFunctionArgument(name, args, 1);
     const step = args.length === 3 ? bigintFunctionArgument(name, args, 2) : stop >= start ? 1n : -1n;
-    if (step === 0n) throw new Error('sequence step must not be zero');
+    if (step === 0n) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence step must not be zero');
     if (step > 0n ? stop < start : stop > start) {
-      throw new Error('sequence stop must be greater than or equal to start for a positive step and less than or equal to start for a negative step');
+      throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence stop must be greater than or equal to start for a positive step and less than or equal to start for a negative step');
     }
     const values: bigint[] = [];
     for (let value = start; step > 0n ? value <= stop : value >= stop; value += step) {
-      if (values.length >= 10_000) throw new Error('sequence result must not have more than 10000 entries');
+      if (values.length >= 10_000) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence result must not have more than 10000 entries');
       values.push(value);
     }
     return coerceNestedValue(values, arrayType('bigint'));
@@ -1920,9 +2517,9 @@ function evaluateSequence(name: string, args: readonly TrinoValue[]): TrinoValue
   if (stepParameters === undefined) throw new Error('sequence requires a valid INTERVAL step');
   if (resultParameters.kind === 'date' && stepParameters.family === 'dayTime'
     && step.value % 86_400_000_000_000_000n !== 0n) {
-    throw new Error('sequence step must be a whole number of days for DATE values');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence step must be a whole number of days for DATE values');
   }
-  if (step.value === 0n) throw new Error('sequence step must not be zero');
+  if (step.value === 0n) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence step must not be zero');
 
   let outputType = resultType;
   if (resultParameters.kind === 'timestamp') {
@@ -1938,7 +2535,7 @@ function evaluateSequence(name: string, args: readonly TrinoValue[]): TrinoValue
   const direction = step.value > 0n ? 1 : -1;
   const endpointOrder = compareValues(start, stop);
   if (direction > 0 && endpointOrder > 0 || direction < 0 && endpointOrder < 0) {
-    throw new Error('sequence step direction does not reach the stop value');
+    throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence step direction does not reach the stop value');
   }
 
   const values: TrinoValue[] = [];
@@ -1959,7 +2556,7 @@ function evaluateSequence(name: string, args: readonly TrinoValue[]): TrinoValue
     }
     const order = compareValues(value, stop);
     if (direction > 0 && order > 0 || direction < 0 && order < 0) break;
-    if (values.length >= 10_000) throw new Error('sequence result must not have more than 10000 entries');
+    if (values.length >= 10_000) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'sequence result must not have more than 10000 entries');
     values.push(value);
   }
   return coerceNestedValue(values, arrayType(outputType));
@@ -1969,6 +2566,7 @@ function evaluateCall(
   name: string,
   args: readonly TrinoValue[],
   context: QueryEvaluationContext = { queryStartTime: Date.now(), timeZone: 'UTC' },
+  inputType?: TrinoType,
 ): TrinoValue {
   switch (name.toLowerCase()) {
     case 'current_catalog':
@@ -1983,6 +2581,9 @@ function evaluateCall(
     case 'current_user':
       requireArity(name, args, 0);
       return context.user ?? null;
+    case 'current_groups':
+      requireArity(name, args, 0);
+      return coerceNestedValue(context.groups ?? [], arrayType('varchar'));
     case 'current_role':
       requireArity(name, args, 0);
       return context.currentRole ?? 'NONE';
@@ -2083,9 +2684,29 @@ function evaluateCall(
     case 'to_unixtime':
       requireArity(name, args, 1);
       return args[0] === null ? null : toUnixTime(args[0]!);
+    case 'normal_cdf':
+    case 'inverse_normal_cdf':
+    case 'beta_cdf':
+    case 'inverse_beta_cdf':
+    case 't_cdf':
+    case 't_pdf': {
+      const normalizedName = name.toLowerCase();
+      requireArity(name, args, normalizedName.startsWith('t_') ? 2 : 3);
+      return args.some((value) => value === null) ? null : statisticalFunction(normalizedName, args.map(valueAsNumber));
+    }
+    case 'wilson_interval_lower':
+    case 'wilson_interval_upper':
+      requireArity(name, args, 3);
+      if (args.some((value) => value === null)) return null;
+      return wilsonInterval(bigintFunctionArgument(name, args, 0), bigintFunctionArgument(name, args, 1),
+        valueAsNumber(args[2]!), name.toLowerCase() === 'wilson_interval_upper');
     case 'parse_duration':
       requireArity(name, args, 1);
       return args[0] === null ? null : parseDuration(stringFunctionArgument(name, args, 0));
+    case 'parse_data_size':
+    case 'parse_presto_data_size':
+      requireArity(name, args, 1);
+      return args[0] === null ? null : parseDataSize(stringFunctionArgument(name, args, 0));
     case 'human_readable_seconds':
       requireArity(name, args, 1);
       return args[0] === null ? null : humanReadableSeconds(args[0]!);
@@ -2171,22 +2792,45 @@ function evaluateCall(
       if (args[0] === null) return null;
       if (!isTemporalValue(args[0])) throw new Error('timezone requires a value with time zone');
       return temporalTimeZone(args[0]);
-    case 'json_parse':
+    case 'json_parse': {
       requireArity(name, args, 1);
       if (args[0] === null) return null;
-      return parseJsonText(stringFunctionArgument(name, args, 0));
+      const text = stringFunctionArgument(name, args, 0);
+      try {
+        return parseJsonText(text);
+      } catch {
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Cannot convert value to JSON: '${text}'`);
+      }
+    }
     case 'json_format':
       requireArity(name, args, 1);
       if (args[0] === null) return null;
       if (!isJsonValue(args[0])) throw new Error('json_format requires a JSON value');
       return jsonFormat(args[0]);
+    case 'is_json_scalar': {
+      requireArity(name, args, 1);
+      const value = args[0];
+      if (value === null) return null;
+      let json = value;
+      if (typeof value === 'string' || isCharValue(value)) {
+        const text = typeof value === 'string' ? value : trimCharPadding(value.value);
+        try {
+          json = parseJsonText(text);
+        } catch {
+          throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Invalid JSON value: ${text}`);
+        }
+      }
+      if (!isJsonValue(json)) throw new Error('is_json_scalar requires JSON or VARCHAR');
+      return json.value.kind !== 'array' && json.value.kind !== 'object';
+    }
     case 'json_extract':
     case 'json_extract_scalar': {
       requireArity(name, args, 2);
       if (args[0] === null || args[1] === null) return null;
       if (typeof args[1] !== 'string' && !isCharValue(args[1])) throw new Error(`${name} requires a VARCHAR JSON path`);
       const input = jsonFunctionInput(name, args[0]!);
-      const result = jsonPathValue(input.value, stringFunctionArgument(name, args, 1));
+      const result = jsonPathValue(input?.value ?? { kind: 'null' }, stringFunctionArgument(name, args, 1));
+      if (input === null) return null;
       if (result === undefined) return null;
       return name.toLowerCase() === 'json_extract'
         ? jsonValueFromNode(result)
@@ -2196,13 +2840,13 @@ function evaluateCall(
       requireArity(name, args, 1);
       if (args[0] === null) return null;
       const input = jsonFunctionInput(name, args[0]!);
-      return input.value.kind === 'array' ? input.value.values.length : null;
+      return input?.value.kind === 'array' ? input.value.values.length : null;
     }
     case 'json_array_get': {
       requireArity(name, args, 2);
       if (args[0] === null || args[1] === null) return null;
       const input = jsonFunctionInput(name, args[0]!);
-      if (input.value.kind !== 'array') return null;
+      if (input?.value.kind !== 'array') return null;
       const index = integerFunctionArgument(name, args, 1);
       const resolved = index < 0 ? input.value.values.length + index : index;
       const result = input.value.values[resolved];
@@ -2212,6 +2856,7 @@ function evaluateCall(
       requireArity(name, args, 2);
       if (args[0] === null || args[1] === null) return null;
       const input = jsonFunctionInput(name, args[0]!);
+      if (input === null) return null;
       if (input.value.kind !== 'array') return false;
       const expected = jsonValueFromSqlValue(args[1]!).value;
       return input.value.values.some((value) => jsonNodesEqual(value, expected));
@@ -2221,7 +2866,8 @@ function evaluateCall(
       if (args[0] === null || args[1] === null) return null;
       if (typeof args[1] !== 'string' && !isCharValue(args[1])) throw new Error('json_size requires a VARCHAR JSON path');
       const input = jsonFunctionInput(name, args[0]!);
-      const value = jsonPathValue(input.value, stringFunctionArgument(name, args, 1));
+      const value = jsonPathValue(input?.value ?? { kind: 'null' }, stringFunctionArgument(name, args, 1));
+      if (input === null) return null;
       if (value === undefined) return 0;
       return value.kind === 'array' ? value.values.length
         : value.kind === 'object' ? value.entries.length : 0;
@@ -2438,14 +3084,14 @@ function evaluateCall(
       const left = coerceNestedValue(args[0].values, arrayType(elementType));
       const right = coerceNestedValue(args[1].values, arrayType(elementType));
       if (!isArrayValue(left) || !isArrayValue(right)) throw new Error(`${name} requires ARRAY values`);
-      const rightKeys = new Set(right.values.map(trinoValueKey));
+      const rightKeys = new Set(right.values.filter((value) => !containsVariantNaN(value)).map(trinoValueKey));
       let values: readonly TrinoValue[];
       if (name.toLowerCase() === 'array_union') {
         values = uniqueArrayValues([...left.values, ...right.values]);
       } else if (name.toLowerCase() === 'array_intersect') {
-        values = uniqueArrayValues(left.values).filter((value) => rightKeys.has(trinoValueKey(value)));
+        values = uniqueArrayValues(left.values).filter((value) => !containsVariantNaN(value) && rightKeys.has(trinoValueKey(value)));
       } else {
-        values = uniqueArrayValues(left.values).filter((value) => !rightKeys.has(trinoValueKey(value)));
+        values = uniqueArrayValues(left.values).filter((value) => containsVariantNaN(value) || !rightKeys.has(trinoValueKey(value)));
       }
       return coerceNestedValue(values, arrayType(elementType));
     }
@@ -2464,7 +3110,7 @@ function evaluateCall(
       const counts = new Map<string, { key: TrinoValue; count: bigint }>();
       for (const value of args[0].values) {
         if (value === null) continue;
-        const key = trinoValueKey(value);
+        const key = trinoGroupingValueKey(value, counts.size);
         const entry = counts.get(key);
         if (entry === undefined) counts.set(key, { key: value, count: 1n });
         else entry.count++;
@@ -2583,8 +3229,8 @@ function evaluateCall(
       const elementType = commonResultType([leftDescriptor.elementType, rightDescriptor.elementType]);
       const left = coerceArrayForFunction(args[0], elementType, name);
       const right = coerceArrayForFunction(args[1], elementType, name);
-      const leftNonNullKeys = new Set(left.values.filter((value) => value !== null).map(trinoValueKey));
-      if (right.values.some((value) => value !== null && leftNonNullKeys.has(trinoValueKey(value)))) return true;
+      const leftNonNullKeys = new Set(left.values.filter((value) => value !== null && !containsVariantNaN(value)).map(trinoValueKey));
+      if (right.values.some((value) => value !== null && !containsVariantNaN(value) && leftNonNullKeys.has(trinoValueKey(value)))) return true;
       return left.values.includes(null) || right.values.includes(null) ? null : false;
     }
     case 'row': {
@@ -2617,13 +3263,95 @@ function evaluateCall(
     case '__subscript__':
       requireArity(name, args, 2);
       if (args[0] === undefined || args[1] === undefined) throw new Error('Subscript requires a value and index');
-      return subscriptValue(args[0], args[1]);
+      return isVariantValue(args[0]) ? variantSubscript(args[0], args[1]) : subscriptValue(args[0], args[1]);
+    case 'variant_is_null':
+      requireArity(name, args, 1);
+      if (args[0] === null) return null;
+      if (!isVariantValue(args[0])) throw new Error('variant_is_null requires a VARIANT');
+      return variantIsNull(args[0]);
+    case 'decode_variant':
+      requireArity(name, args, 2);
+      if (args[0] === null || args[1] === null) return null;
+      if (!(args[0] instanceof Uint8Array) || !(args[1] instanceof Uint8Array)) throw new Error('decode_variant requires VARBINARY arguments');
+      return variantFromBinary(args[0], args[1]);
     case 'cardinality':
       requireArity(name, args, 1);
       if (args[0] === null) return null;
       if (isArrayValue(args[0])) return args[0].values.length;
       if (isMapValue(args[0])) return args[0].entries.length;
+      if (args[0] instanceof Uint8Array) {
+        return inputType === 'setdigest' ? SetDigest.deserialize(args[0]).cardinality() : HyperLogLog.deserializeTrino(args[0]).cardinality();
+      }
       throw new Error('cardinality requires an ARRAY or MAP value');
+    case 'empty_approx_set':
+      requireArity(name, args, 0);
+      return HyperLogLog.withBuckets(4096).serializeTrino();
+    case 'hash_counts':
+    case 'jaccard_index':
+    case 'intersection_cardinality': {
+      const arity = name.toLowerCase() === 'hash_counts' ? 1 : 2;
+      requireArity(name, args, arity);
+      if (args.some((value) => value === null)) return null;
+      if (!(args[0] instanceof Uint8Array)) throw new Error('Invalid SetDigest value');
+      const left = SetDigest.deserialize(args[0]);
+      if (arity === 1) {
+        return coerceNestedValue(left.hashCounts().map(([hash, count]) => [hash, BigInt(count)]), mapType('bigint', 'smallint'));
+      }
+      if (!(args[1] instanceof Uint8Array)) throw new Error('Invalid SetDigest value');
+      const right = SetDigest.deserialize(args[1]);
+      return name.toLowerCase() === 'jaccard_index' ? left.jaccard(right) : left.intersection(right);
+    }
+    case 'quantile_at_value': {
+      requireArity(name, args, 2);
+      if (args.some((value) => value === null)) return null;
+      if (!(args[0] instanceof Uint8Array)) throw new Error('Invalid QDigest value');
+      const type = inputType === undefined ? undefined : quantileDigestValueType(inputType);
+      if (type === undefined) throw new Error('Missing QDigest type');
+      const value = type === 'bigint' && typeof args[1] === 'bigint' ? args[1] : valueAsNumber(args[1]!);
+      return QuantileDigest.deserialize(args[0]).quantileAt(quantileToLong(value, type));
+    }
+    case 'value_at_quantile':
+    case 'values_at_quantiles': {
+      requireArity(name, args, 2);
+      if (args.some((value) => value === null)) return null;
+      if (!(args[0] instanceof Uint8Array)) throw new Error('Invalid T-Digest value');
+      const quantileType = inputType === undefined ? undefined : quantileDigestValueType(inputType);
+      if (quantileType !== undefined) {
+        const digest = QuantileDigest.deserialize(args[0]);
+        const getValue = (quantile: TrinoValue): number | bigint =>
+          longToQuantile(digest.valueAt(quantile === null ? 0 : valueAsNumber(quantile)), quantileType);
+        if (name.toLowerCase() === 'value_at_quantile') return getValue(args[1]!);
+        if (!isArrayValue(args[1])) throw new Error('values_at_quantiles requires an ARRAY');
+        return coerceNestedValue(args[1].values.map(getValue), arrayType(quantileType));
+      }
+      const digest = TDigest.deserializeTrino(args[0]);
+      if (name.toLowerCase() === 'value_at_quantile') return digest.valueAt(valueAsNumber(args[1]!));
+      if (!isArrayValue(args[1])) throw new Error('values_at_quantiles requires an ARRAY');
+      const quantiles = args[1].values.map((value) => value === null ? 0 : valueAsNumber(value));
+      for (let index = 1; index < quantiles.length; index++) {
+        const previous = quantiles[index - 1]!;
+        const current = quantiles[index]!;
+        if (Number.isNaN(previous) && !Number.isNaN(current) || previous > current
+          || Object.is(previous, 0) && Object.is(current, -0)) {
+          throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'percentiles must be sorted in increasing order');
+        }
+      }
+      return coerceNestedValue(digest.valuesAt(quantiles), arrayType('double'));
+    }
+    case 'map_concat': {
+      if (args.length < 2) throw new Error('map_concat requires at least two arguments');
+      if (args.some((argument) => argument === null)) return null;
+      if (!args.every(isMapValue)) throw new Error('map_concat requires MAP arguments');
+      const type = commonResultType(args.map((argument) => inferType(argument)));
+      if (parseComplexType(type)?.kind !== 'map') throw new Error('map_concat requires MAP arguments');
+      const entries = new Map<string, readonly [TrinoValue, TrinoValue]>();
+      for (const argument of args) {
+        const coerced = coerceNestedValue(argument, type);
+        if (!isMapValue(coerced)) throw new Error('map_concat requires MAP arguments');
+        for (const entry of coerced.entries) entries.set(trinoGroupingValueKey(entry[0], entries.size), entry);
+      }
+      return coerceNestedValue([...entries.values()], type);
+    }
     case 'map_keys':
     case 'map_values': {
       requireArity(name, args, 1);
@@ -2647,6 +3375,37 @@ function evaluateCall(
         args[0].entries.map(([key, item]) => [key, item]),
         arrayType(entryType),
       );
+    }
+    case 'multimap_from_entries': {
+      requireArity(name, args, 1);
+      if (args[0] === null) return null;
+      if (!isArrayValue(args[0])) throw new Error('multimap_from_entries requires an ARRAY value');
+      const array = parseComplexType(args[0].type);
+      const row = array?.kind === 'array' ? parseComplexType(array.elementType) : undefined;
+      if (row?.kind !== 'row' || row.fields.length !== 2) {
+        if (args[0].values.length === 0) return { kind: 'map', type: mapType('unknown', arrayType('unknown')), entries: [] };
+        throw new Error('multimap_from_entries requires an ARRAY of two-field ROW values');
+      }
+      const groups = new Map<string, { readonly key: TrinoValue; readonly values: TrinoValue[] }>();
+      for (const entry of args[0].values) {
+        if (entry === null) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'map entry cannot be null');
+        if (!isRowValue(entry)) throw new Error('multimap_from_entries requires ROW values');
+        const key = entry.values[0] ?? null;
+        if (key === null) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'map key cannot be null');
+        const hash = trinoGroupingValueKey(key, groups.size);
+        let group = groups.get(hash);
+        if (group === undefined) {
+          group = { key, values: [] };
+          groups.set(hash, group);
+        }
+        group.values.push(entry.values[1] ?? null);
+      }
+      const valueType = arrayType(row.fields[1]!.type);
+      return {
+        kind: 'map',
+        type: mapType(row.fields[0]!.type, valueType),
+        entries: [...groups.values()].map(({ key, values }) => [key, coerceNestedValue(values, valueType)] as const),
+      };
     }
     case 'map_from_entries': {
       requireArity(name, args, 1);
@@ -2675,11 +3434,12 @@ function evaluateCall(
       if (isArrayValue(base) && (typeof index === 'bigint' || typeof index === 'number')) {
         const length = base.values.length;
         const position = Number(index);
-        if (!Number.isSafeInteger(position) || position === 0) throw new Error('element_at index must be a non-zero integer');
+        if (!Number.isSafeInteger(position) || position === 0) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'element_at index must be a non-zero integer');
         const resolved = position < 0 ? length + position + 1 : position;
         return resolved < 1 || resolved > length ? null : base.values[resolved - 1] ?? null;
       }
       if (isMapValue(base)) {
+        if (containsVariantNaN(index)) return null;
         const key = trinoValueKey(index);
         return base.entries.find(([candidate]) => trinoValueKey(candidate) === key)?.[1] ?? null;
       }
@@ -2717,11 +3477,11 @@ function evaluateCall(
     case 'lower':
       requireArity(name, args, 1);
       if (args[0] instanceof Uint8Array) throw new Error('lower requires a varchar value');
-      return args[0] === null ? null : sqlString(args[0]).toLowerCase();
+      return args[0] === null ? null : simpleUnicodeCase(sqlString(args[0]), false);
     case 'upper':
       requireArity(name, args, 1);
       if (args[0] instanceof Uint8Array) throw new Error('upper requires a varchar value');
-      return args[0] === null ? null : sqlString(args[0]).toUpperCase();
+      return args[0] === null ? null : simpleUnicodeCase(sqlString(args[0]), true);
     case 'substring':
     case 'substr': {
       requireArityBetween(name, args, 2, 3);
@@ -2733,14 +3493,16 @@ function evaluateCall(
           args.length === 3 ? bigintFunctionArgument(name, args, 2) : undefined,
         );
       }
-      const source = stringFunctionArgument(name, args, 0);
+      const source = isCharValue(args[0]) ? args[0].value : stringFunctionArgument(name, args, 0);
       const characters = [...source];
       const start = integerFunctionArgument(name, args, 1);
+      if (start === 0) return '';
       const rawOffset = start > 0 ? start - 1 : start < 0 ? characters.length + start : 0;
-      const offset = Math.max(0, Math.min(characters.length, rawOffset));
+      if (rawOffset < 0 || rawOffset >= characters.length) return '';
+      const offset = rawOffset;
       if (args.length === 2) return characters.slice(offset).join('');
       const length = integerFunctionArgument(name, args, 2);
-      if (length < 0) throw new Error(`${name} length must not be negative`);
+      if (length <= 0) return '';
       return characters.slice(offset, Math.min(characters.length, offset + length)).join('');
     }
     case 'lpad':
@@ -2832,7 +3594,9 @@ function evaluateCall(
       const source = stringFunctionArgument(name, args, 0);
       const search = stringFunctionArgument(name, args, 1);
       const replacement = args.length === 3 ? stringFunctionArgument(name, args, 2) : '';
-      return search === '' ? source : source.split(search).join(replacement);
+      return search === ''
+        ? replacement + [...source].map((character) => character + replacement).join('')
+        : source.split(search).join(replacement);
     }
     case 'strpos': {
       requireArityBetween(name, args, 2, 3);
@@ -2841,6 +3605,7 @@ function evaluateCall(
       const search = stringFunctionArgument(name, args, 1);
       const instance = args.length === 3 ? integerFunctionArgument(name, args, 2) : 1;
       if (instance === 0) throw new Error('strpos instance must not be zero');
+      if (search === '') return 1;
       const matches = stringOccurrences(source, search);
       const index = instance > 0 ? matches[instance - 1] : matches[matches.length + instance];
       return index === undefined ? 0 : index + 1;
@@ -2881,10 +3646,12 @@ function evaluateCall(
       if (args[0] === null) return null;
       if (args[0] instanceof Uint8Array) return reverseBinary(args[0]);
       if (isArrayValue(args[0])) return coerceNestedValue([...args[0].values].reverse(), args[0].type);
+      if (isCharValue(args[0])) return normalizeCharacterValue([...args[0].value].reverse().join(''), args[0].type);
       return [...stringFunctionArgument(name, args, 0)].reverse().join('');
     case 'length':
       requireArity(name, args, 1);
       if (args[0] instanceof Uint8Array) return args[0].byteLength;
+      if (isCharValue(args[0])) return codePointLength(args[0].value);
       return args[0] === null ? null : [...sqlString(args[0])].length;
     case 'abs':
       requireArity(name, args, 1);
@@ -2898,13 +3665,15 @@ function evaluateCall(
       requireArity(name, args, 2);
       if (args[0] === null) return null;
       if (args[1] === null) return args[0] ?? null;
-      return valuesEqual(args[0]!, args[1]!) ? null : args[0]!;
+      return sqlValuesEqual(args[0]!, args[1]!) === true ? null : args[0]!;
     case 'greatest':
     case 'least': {
       if (args.length < 2) throw new Error(`${name} requires at least two arguments`);
       if (args.some((argument) => argument === null)) return null;
-      let selected = args[0]!;
-      for (const candidate of args.slice(1)) {
+      const candidates = args.filter((argument) => !isFloatingNaN(argument));
+      if (candidates.length === 0) return args[0]!;
+      let selected = candidates[0]!;
+      for (const candidate of candidates.slice(1)) {
         const order = compareValues(candidate!, selected);
         if (name.toLowerCase() === 'greatest' ? order > 0 : order < 0) selected = candidate!;
       }
@@ -2920,6 +3689,10 @@ function evaluateCall(
       }
       if (args.some((argument) => argument instanceof Uint8Array)) {
         throw new Error('concat cannot combine VARCHAR and VARBINARY values');
+      }
+      if (args.length > 0 && args.every(isCharValue)) {
+        return normalizeCharacterValue(args.map((argument) => argument.value).join(''),
+          concatenatedCharacterType(args.map((argument) => argument.type)));
       }
       return args.map(sqlString).join('');
     case 'mod':
@@ -3024,7 +3797,7 @@ function evaluateCall(
     case 'rand':
       return evaluateRandom(name, args);
     default:
-      throw new Error(`Function ${name} is not registered`);
+      throw new TrinoSqlError('FUNCTION_NOT_FOUND', `Function ${name} is not registered`);
   }
 }
 
@@ -3037,20 +3810,20 @@ function evaluateUnaryMath(name: string, args: readonly TrinoValue[]): TrinoValu
     case 'asin': return Math.asin(value);
     case 'atan': return Math.atan(value);
     case 'cbrt': return Math.cbrt(value);
-    case 'cos': return Math.cos(value);
+    case 'cos': return trinoCos(value);
     case 'cosh': return Math.cosh(value);
     case 'degrees': return value * (180 / Math.PI);
-    case 'exp': return Math.exp(value);
-    case 'ln': return Math.log(value);
-    case 'log10': return Math.log10(value);
-    case 'log2': return Math.log2(value);
+    case 'exp': return trinoExp(value);
+    case 'ln': return trinoLog(value);
+    case 'log10': return trinoLog10(value);
+    case 'log2': return trinoLog(value) / Math.LN2;
     case 'radians': return value * (Math.PI / 180);
-    case 'sin': return Math.sin(value);
+    case 'sin': return trinoSin(value);
     case 'sinh': return Math.sinh(value);
     case 'sqrt': return Math.sqrt(value);
-    case 'tan': return Math.tan(value);
+    case 'tan': return trinoTan(value);
     case 'tanh': return Math.tanh(value);
-    default: throw new Error(`Function ${name} is not registered`);
+    default: throw new TrinoSqlError('FUNCTION_NOT_FOUND', `Function ${name} is not registered`);
   }
 }
 
@@ -3061,10 +3834,10 @@ function evaluateBinaryMath(name: string, args: readonly TrinoValue[]): TrinoVal
   const right = valueAsNumber(args[1]!);
   switch (name.toLowerCase()) {
     case 'atan2': return Math.atan2(left, right);
-    case 'log': return Math.log(right) / Math.log(left);
+    case 'log': return trinoLog(right) / trinoLog(left);
     case 'pow':
     case 'power': return Math.pow(left, right);
-    default: throw new Error(`Function ${name} is not registered`);
+    default: throw new TrinoSqlError('FUNCTION_NOT_FOUND', `Function ${name} is not registered`);
   }
 }
 
@@ -3080,6 +3853,19 @@ function evaluateNumericRounding(name: string, value: TrinoValue, decimals: numb
   }
   if (typeof value === 'number') return roundDoubleAtScale(value, mode, decimals);
   throw new Error(`${name} requires a numeric value`);
+}
+
+function truncateNumeric(value: TrinoValue, decimals: number | undefined, inputType?: TrinoType): TrinoValue {
+  if (typeof value === 'bigint') {
+    value = decimalFromBigInt(value, integerDecimalPrecision(inputType ?? 'bigint') ?? 19);
+  }
+  if (isDecimalValue(value)) {
+    if (decimals !== undefined) return roundDecimalValue(value, 'truncate', decimals);
+    return createDecimalValue(value.unscaled / (10n ** BigInt(value.scale)), Math.max(1, value.precision - value.scale), 0);
+  }
+  if (isNumberValue(value)) return roundNumberValue(value, 'truncate', 0);
+  if (typeof value === 'number') return Math.trunc(value);
+  throw new Error('truncate requires a numeric value');
 }
 
 function roundNumberValue(value: NumberValue, mode: 'ceiling' | 'floor' | 'truncate', decimals: number): NumberValue {
@@ -3148,7 +3934,7 @@ function numericSign(value: TrinoValue): TrinoValue {
   }
   if (isDecimalValue(value)) {
     const sign = value.unscaled < 0n ? -1n : value.unscaled > 0n ? 1n : 0n;
-    return createDecimalValue(sign * (10n ** BigInt(value.scale)), value.precision, value.scale);
+    return createDecimalValue(sign, 1, 0);
   }
   if (typeof value === 'bigint') return value < 0n ? -1n : value > 0n ? 1n : 0n;
   if (typeof value === 'number') return Math.sign(value);
@@ -3170,7 +3956,7 @@ function evaluateBaseConversion(name: string, args: readonly TrinoValue[]): Trin
   requireArity(name, args, 2);
   if (args[0] === null || args[1] === null) return null;
   const radix = integerFunctionArgument(name, args, 1);
-  if (radix < 2 || radix > 36) throw new Error(name + ' requires a radix between 2 and 36');
+  if (radix < 2 || radix > 36) throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'Radix must be between 2 and 36');
   if (name.toLowerCase() === 'to_base') {
     const value = args[0];
     const integer = typeof value === 'bigint' ? value
@@ -3183,26 +3969,37 @@ function evaluateBaseConversion(name: string, args: readonly TrinoValue[]): Trin
 }
 
 function parseBaseInteger(value: string, radix: number): bigint {
+  const invalid = () => new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', `Not a valid base-${radix} number: ${value}`);
   let index = 0;
   let sign = 1n;
   if (value[index] === '+' || value[index] === '-') {
     if (value[index] === '-') sign = -1n;
     index++;
   }
-  if (index === value.length) throw new Error('from_base requires a valid base-' + radix + ' number');
+  if (index === value.length) throw invalid();
   let result = 0n;
   for (; index < value.length; index++) {
-    const character = value[index]!.toLowerCase();
-    const digit = character >= '0' && character <= '9' ? character.charCodeAt(0) - 48
-      : character >= 'a' && character <= 'z' ? character.charCodeAt(0) - 87 : -1;
-    if (digit < 0 || digit >= radix) throw new Error('from_base requires a valid base-' + radix + ' number');
+    const digit = javaRadixDigit(value.charCodeAt(index));
+    if (digit < 0 || digit >= radix) throw invalid();
     result = result * BigInt(radix) + BigInt(digit);
   }
   result *= sign;
   if (result < -(1n << 63n) || result > (1n << 63n) - 1n) {
-    throw new Error('from_base requires a value within BIGINT range');
+    throw invalid();
   }
   return result;
+}
+
+function javaRadixDigit(code: number): number {
+  if (code >= 48 && code <= 57) return code - 48;
+  if (code >= 65 && code <= 90) return code - 55;
+  if (code >= 97 && code <= 122) return code - 87;
+  if (code >= 0xff21 && code <= 0xff3a) return code - 0xff21 + 10;
+  if (code >= 0xff41 && code <= 0xff5a) return code - 0xff41 + 10;
+  if (!/\p{Decimal_Number}/u.test(String.fromCharCode(code))) return -1;
+  let first = code;
+  while (first > 0 && /\p{Decimal_Number}/u.test(String.fromCharCode(first - 1))) first--;
+  return (code - first) % 10;
 }
 
 function evaluateWidthBucket(args: readonly TrinoValue[]): bigint | null {
@@ -3875,6 +4672,112 @@ function functionType(
   columns: readonly Column[],
   subqueryTypes: ReadonlyMap<string, TrinoType>,
 ): TrinoType {
+  const normalizedName = name.toLowerCase();
+  if (isColorFunction(normalizedName)) {
+    return colorFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
+  if (isBingFunction(normalizedName)) {
+    return bingFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
+  if (isSpatialFunction(normalizedName)) {
+    return spatialFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
+  if (normalizedName === 'reduce_agg') {
+    if (args.length !== 4) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'reduce_agg requires four arguments');
+    const inputType = expressionType(args[0]!, columns, subqueryTypes);
+    let stateType = expressionType(args[1]!, columns, subqueryTypes);
+    if (parseComplexType(stateType) !== undefined) {
+      throw new TrinoSqlError('NOT_SUPPORTED', `State type not supported for reduce_agg: ${stateType}`);
+    }
+    const lambdas = [args[2]!, args[3]!].map((argument) => {
+      if (argument.kind !== 'call' || argument.lambdaParameters?.length !== 2 || argument.arguments.length !== 1) {
+        throw new TrinoSqlError('INVALID_PARAMETER_USAGE', 'reduce_agg requires two-argument lambdas');
+      }
+      return argument as LambdaFunctionExpression;
+    });
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const inputResult = resolveLambdaResultType(lambdas[0]!, [stateType, inputType], columns, subqueryTypes);
+      const combineResult = resolveLambdaResultType(lambdas[1]!, [stateType, stateType], columns, subqueryTypes);
+      let common = commonResultType([stateType, inputResult, combineResult]);
+      if (common === stateType) {
+        const decimal = decimalTypeParameters(stateType);
+        const temporal = temporalTypeParameters(stateType);
+        const interval = intervalTypeParameters(stateType);
+        if (parseComplexType(stateType) !== undefined || stateType === 'json' || stateType === 'number'
+          || decimal !== undefined && decimal.precision > 18
+          || temporal?.kind === 'timestamp' && temporal.precision > (temporal.withTimeZone ? 3 : 6)
+          || temporal?.kind === 'time' && temporal.withTimeZone && temporal.precision > 9
+          || interval?.family === 'dayTime' && interval.fractionalSecondPrecision > 6) {
+          throw new TrinoSqlError('NOT_SUPPORTED', `State type not supported for reduce_agg: ${stateType}`);
+        }
+        return stateType;
+      }
+      if (attempt > 0 && isVarcharType(stateType) && isVarcharType(common)) common = 'varchar';
+      stateType = common;
+    }
+    throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'SignatureBinder.iterativeSolve does not converge after 4 iterations.');
+  }
+  if (normalizedName === 'geometric_mean') {
+    const [type] = validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 1);
+    if (type === 'number') throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for geometric_mean');
+    return type === 'real' || type !== undefined && decimalTypeParameters(type) !== undefined ? 'real' : 'double';
+  }
+  if (normalizedName === 'listagg') {
+    if (args.length !== 1) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'listagg requires one value');
+    const type = expressionType(args[0]!, columns, subqueryTypes);
+    if (type !== 'unknown' && !isVarcharType(type)) {
+      throw new TrinoSqlError('TYPE_MISMATCH', 'listagg requires a VARCHAR value');
+    }
+    return 'varchar';
+  }
+  if (normalizedName === 'approx_percentile') {
+    const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+    const valueType = types[0] ?? 'unknown';
+    const percentileType = types.at(-1) ?? 'unknown';
+    const percentileArray = parseComplexType(percentileType);
+    const elementType = percentileArray?.kind === 'array' ? percentileArray.elementType : percentileType;
+    if ((types.length !== 2 && types.length !== 3)
+      || valueType !== 'unknown' && !isNumericTrinoType(valueType)
+      || elementType !== 'unknown' && !isNumericTrinoType(elementType)
+      || percentileArray !== undefined && percentileArray.kind !== 'array'
+      || types.length === 3 && types[1] !== 'unknown' && !isNumericTrinoType(types[1]!)) {
+      throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+    }
+    const result = valueType === 'unknown' || isIntegerType(valueType) ? 'bigint'
+      : valueType === 'double' || valueType === 'number' ? 'double' : 'real';
+    return percentileArray?.kind === 'array' ? arrayType(result) : result;
+  }
+  if (normalizedName === 'numeric_histogram' || normalizedName === 'approx_most_frequent') {
+    const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+    const integer = (type: TrinoType | undefined) => type === 'unknown' || type !== undefined && isIntegerType(type);
+    const numeric = (type: TrinoType | undefined) => type === 'unknown' || type === 'real' || type === 'double'
+      || type !== undefined && (isIntegerType(type) || decimalTypeParameters(type) !== undefined);
+    if (normalizedName === 'numeric_histogram') {
+      if ((types.length !== 2 && types.length !== 3) || !integer(types[0]) || !numeric(types[1])
+        || types.length === 3 && !numeric(types[2])) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      }
+      const type = types[1] === 'double' ? 'double' : 'real';
+      return mapType(type, type);
+    }
+    const value = types[1];
+    if (types.length !== 3 || !integer(types[0]) || !integer(types[2])
+      || value !== 'unknown' && (value === undefined || !isIntegerType(value) && !isCharacterType(value))) {
+      throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+    }
+    if (value === 'unknown') throw new TrinoSqlError('AMBIGUOUS_FUNCTION_CALL', 'Could not choose a best candidate for approx_most_frequent');
+    return mapType(value !== undefined && isCharacterType(value) ? 'varchar' : 'bigint', 'bigint');
+  }
+  if (isSingleStatistic(normalizedName) || isPairedStatistic(normalizedName)) {
+    const paired = isPairedStatistic(normalizedName);
+    const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+    if (types.length !== (paired ? 2 : 1)
+      || types.some((type) => type !== 'unknown' && !isNumericTrinoType(type))) {
+      throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+    }
+    if (!paired || types.includes('double') || types.includes('number')) return 'double';
+    return 'real';
+  }
   const binaryType = binaryFunctionType(
     name,
     args.map((argument) => argument.kind === 'call' && argument.lambdaParameters !== undefined
@@ -3882,7 +4785,19 @@ function functionType(
       : expressionType(argument, columns, subqueryTypes)),
   );
   if (binaryType !== undefined) return binaryType;
+  if (isUrlFunction(normalizedName)) {
+    return urlFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
+  if (isTextFunction(normalizedName)) {
+    return textFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
+  if (normalizedName === 'format' || normalizedName === 'format_number') {
+    return formatFunctionType(normalizedName, args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+  }
   switch (name.toLowerCase()) {
+    case 'current_groups':
+      if (args.length !== 0) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for current_groups');
+      return arrayType('varchar');
     case 'current_catalog':
     case 'current_path':
     case 'current_schema':
@@ -3966,10 +4881,35 @@ function functionType(
       if (args.length === 3) validateIntegerFunctionArguments(name, args, [1, 2], columns, subqueryTypes);
       return temporalType('timestamp', 3, true);
     }
+    case 'normal_cdf':
+    case 'inverse_normal_cdf':
+    case 'beta_cdf':
+    case 'inverse_beta_cdf':
+    case 't_cdf':
+    case 't_pdf':
+    case 'wilson_interval_lower':
+    case 'wilson_interval_upper': {
+      const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+      const wilson = normalizedName.startsWith('wilson_');
+      const arity = normalizedName.startsWith('t_') ? 2 : 3;
+      if (types.length !== arity || types.some((type, index) => type !== 'unknown'
+        && (wilson && index < 2 ? !isIntegerType(type) : type === 'number' || !isNumericTrinoType(type)))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      }
+      return 'double';
+    }
     case 'parse_duration':
       if (args.length !== 1) throw new Error(`${name} requires one argument`);
       validateStringArguments(name, args, [0], columns, subqueryTypes);
-      return intervalTypeFromParts('day', 'second', 9, 3);
+      return intervalTypeFromParts('day', 'second', 9, 6);
+    case 'parse_data_size':
+    case 'parse_presto_data_size': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length !== 1 || type !== 'unknown' && (type === undefined || !isCharacterType(type))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      }
+      return decimalType(38, 0);
+    }
     case 'human_readable_seconds':
       validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 1);
       return 'varchar';
@@ -4021,10 +4961,13 @@ function functionType(
     case 'to_iso8601': {
       if (args.length !== 1) throw new Error(`${name} requires one argument`);
       const valueType = expressionType(args[0]!, columns, subqueryTypes);
-      if (valueType !== 'unknown' && temporalTypeParameters(valueType) === undefined) {
-        throw new Error(`${name} requires a DATE, TIME, or TIMESTAMP value`);
+      const parameters = temporalTypeParameters(valueType);
+      if (valueType !== 'unknown' && (parameters === undefined || parameters.kind === 'time')) {
+        throw new Error(`${name} requires a DATE or TIMESTAMP value`);
       }
-      return 'varchar';
+      if (parameters === undefined) return 'varchar';
+      if (parameters.kind === 'date') return varcharType(16);
+      return varcharType((parameters.withTimeZone ? 28 : 22) + (parameters.precision === 0 ? 0 : parameters.precision + 1));
     }
     case '__at_time_zone__': {
       if (args.length !== 2) throw new Error('AT TIME ZONE requires two arguments');
@@ -4141,7 +5084,7 @@ function functionType(
       return result;
     }
     case 'grouping':
-      return 'bigint';
+      return args.length <= 31 ? 'integer' : 'bigint';
     case 'acos':
     case 'asin':
     case 'atan':
@@ -4172,6 +5115,8 @@ function functionType(
     case 'floor':
     case 'sign': {
       const types = validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 1);
+      if (types[0] === 'unknown') return 'tinyint';
+      if (name.toLowerCase() === 'sign' && decimalTypeParameters(types[0]!) !== undefined) return decimalType(1, 0);
       if (name.toLowerCase() !== 'sign' && types[0] !== undefined) {
         const decimal = decimalTypeParameters(types[0]);
         if (decimal !== undefined) {
@@ -4185,11 +5130,17 @@ function functionType(
     }
     case 'truncate': {
       const types = validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 2);
-      const scaleType = types[1];
-      if (scaleType !== undefined && scaleType !== 'unknown' && !isIntegerType(scaleType)) {
-        throw new Error('truncate scale must be an integer');
+      validateRoundingScale(name, types[1]);
+      const input = types[0]!;
+      if (input === 'unknown') return decimalType(1, 0);
+      const decimal = decimalTypeParameters(input);
+      const precision = decimal?.precision ?? integerDecimalPrecision(input);
+      if (precision !== undefined) {
+        const scale = decimal?.scale ?? 0;
+        return args.length === 1 ? decimalType(Math.max(1, precision - scale), 0) : decimalType(precision, scale);
       }
-      return types[0] ?? 'unknown';
+      if (args.length === 2) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'truncate with a scale requires a decimal value');
+      return input;
     }
     case 'e':
     case 'pi':
@@ -4256,7 +5207,7 @@ function functionType(
     case 'to_base':
       if (args.length !== 2) throw new Error(name + ' requires two arguments');
       validateIntegerFunctionArguments(name, args, [0, 1], columns, subqueryTypes);
-      return 'varchar';
+      return varcharType(64);
     case 'width_bucket': {
       if (args.length === 4) {
         validateNumericFunctionCall(name, args.slice(0, 3), columns, subqueryTypes, 3, 3);
@@ -4409,6 +5360,7 @@ function functionType(
       const input = parseComplexType(inputType);
       if (inputType === 'unknown') return arrayType('unknown');
       if (input?.kind !== 'array') throw new Error(`${name} requires an ARRAY argument`);
+      requireComparableFunctionType(name, input.elementType);
       return inputType;
     }
     case 'array_intersect':
@@ -4421,6 +5373,7 @@ function functionType(
         throw new Error(`${name} requires ARRAY arguments`);
       }
       const elementTypes = arrays.map((array) => array?.kind === 'array' ? array.elementType : 'unknown');
+      elementTypes.forEach((type) => requireComparableFunctionType(name, type));
       return arrayType(commonResultType(elementTypes));
     }
     case 'array_histogram': {
@@ -4430,6 +5383,7 @@ function functionType(
       if (inputType !== 'unknown' && input?.kind !== 'array') {
         throw new Error(`${name} requires an ARRAY argument`);
       }
+      if (input?.kind === 'array') requireComparableFunctionType(name, input.elementType);
       return mapType(input?.kind === 'array' ? input.elementType : 'unknown', 'bigint');
     }
     case 'array_join': {
@@ -4484,7 +5438,7 @@ function functionType(
       const comparator = requireLambdaExpression(name, args[1]!, 2);
       const resultType = resolveLambdaResultType(comparator, [elementType, elementType], columns, subqueryTypes);
       if (resultType !== 'unknown' && !isIntegerType(resultType)) {
-        throw new Error('array_sort comparator must return an INTEGER value');
+        throw new TrinoSqlError('INVALID_FUNCTION_ARGUMENT', 'array_sort comparator must return an INTEGER value');
       }
       return inputType === 'unknown' ? arrayType('unknown') : inputType;
     }
@@ -4543,6 +5497,7 @@ function functionType(
       const valueType = expressionType(args[1]!, columns, subqueryTypes);
       assertNumberCompatibility(elementType, valueType, name.toUpperCase());
       const resultElementType = commonResultType([elementType, valueType]);
+      requireComparableFunctionType(name, resultElementType);
       if (name.toLowerCase() === 'array_position') return 'bigint';
       if (name.toLowerCase() === 'array_remove') return arrayType(resultElementType);
       return 'boolean';
@@ -4555,6 +5510,7 @@ function functionType(
         throw new Error(`${name} requires ARRAY arguments`);
       }
       const elementTypes = arrays.map((array) => array?.kind === 'array' ? array.elementType : 'unknown');
+      elementTypes.forEach((type) => requireComparableFunctionType(name, type));
       assertNumberCompatibility(elementTypes[0] ?? 'unknown', elementTypes[1] ?? 'unknown', name.toUpperCase());
       commonResultType(elementTypes);
       return 'boolean';
@@ -4627,6 +5583,7 @@ function functionType(
       const keys = parseComplexType(expressionType(args[0], columns, subqueryTypes));
       const values = parseComplexType(expressionType(args[1], columns, subqueryTypes));
       if (keys?.kind !== 'array' || values?.kind !== 'array') throw new Error('MAP requires two ARRAY arguments');
+      requireComparableFunctionType(name, keys.elementType);
       return mapType(keys.elementType, values.elementType);
     }
     case '__field__': {
@@ -4643,7 +5600,15 @@ function functionType(
     case '__subscript__': {
       const base = args[0];
       if (base === undefined) return 'unknown';
-      const descriptor = parseComplexType(expressionType(base, columns, subqueryTypes));
+      const baseType = expressionType(base, columns, subqueryTypes);
+      if (baseType === 'variant') {
+        const indexType = args[1] === undefined ? 'unknown' : expressionType(args[1], columns, subqueryTypes);
+        if (indexType !== 'unknown' && !isIntegerType(indexType) && !isVarcharType(indexType)) {
+          throw new TrinoSqlError('TYPE_MISMATCH', 'VARIANT subscript requires an integer or VARCHAR');
+        }
+        return 'variant';
+      }
+      const descriptor = parseComplexType(baseType);
       if (descriptor?.kind === 'array') return descriptor.elementType;
       if (descriptor?.kind === 'map') return descriptor.valueType;
       if (descriptor?.kind === 'row') {
@@ -4668,9 +5633,135 @@ function functionType(
       if (args.length !== 1) throw new Error(`${name} requires one argument`);
       validateIntegerFunctionArguments(name, args, [0], columns, subqueryTypes);
       return 'bigint';
+    case 'variant_is_null': {
+      if (args.length !== 1) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'variant_is_null requires one argument');
+      const type = expressionType(args[0]!, columns, subqueryTypes);
+      if (type !== 'variant' && type !== 'unknown') throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for variant_is_null');
+      return 'boolean';
+    }
+    case 'decode_variant': {
+      if (args.length !== 2 || args.some((argument) => !['varbinary', 'unknown'].includes(expressionType(argument, columns, subqueryTypes)))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for decode_variant');
+      }
+      return 'variant';
+    }
+    case 'cardinality': {
+      if (args.length !== 1) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'cardinality requires one argument');
+      const type = expressionType(args[0]!, columns, subqueryTypes);
+      const complex = parseComplexType(type);
+      if (type !== 'unknown' && type !== 'hyperloglog' && type !== 'p4hyperloglog' && type !== 'setdigest'
+        && complex?.kind !== 'array' && complex?.kind !== 'map') {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for cardinality');
+      }
+      return 'bigint';
+    }
+    case 'empty_approx_set':
+      if (args.length !== 0) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'empty_approx_set requires no arguments');
+      return 'hyperloglog';
+    case 'make_set_digest': {
+      if (args.length !== 1) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'make_set_digest requires one argument');
+      const type = expressionType(args[0]!, columns, subqueryTypes);
+      if (!supportsSetDigestInput(type)) {
+        throw new TrinoSqlError('FUNCTION_IMPLEMENTATION_MISSING', 'Unsupported type for make_set_digest: ' + type);
+      }
+      return 'setdigest';
+    }
+    case 'merge_set_digest':
+      if (args.length !== 1 || !['setdigest', 'unknown'].includes(expressionType(args[0]!, columns, subqueryTypes))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for merge_set_digest');
+      }
+      return 'setdigest';
+    case 'hash_counts':
+    case 'jaccard_index':
+    case 'intersection_cardinality': {
+      const arity = normalizedName === 'hash_counts' ? 1 : 2;
+      if (args.length !== arity || args.some((argument) => !['setdigest', 'unknown'].includes(expressionType(argument, columns, subqueryTypes)))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      }
+      return normalizedName === 'hash_counts' ? mapType('bigint', 'smallint') : normalizedName === 'jaccard_index' ? 'double' : 'bigint';
+    }
+    case 'qdigest_agg': {
+      if (args.length < 1 || args.length > 3) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for qdigest_agg');
+      const type = expressionType(args[0]!, columns, subqueryTypes);
+      const weight = args[1] === undefined ? 'unknown' : expressionType(args[1], columns, subqueryTypes);
+      const accuracy = args[2] === undefined ? 'unknown' : expressionType(args[2], columns, subqueryTypes);
+      if (type !== 'unknown' && (type === 'number' || !isNumericTrinoType(type))
+        || weight !== 'unknown' && !isIntegerType(weight)
+        || accuracy !== 'unknown' && (accuracy === 'number' || !isNumericTrinoType(accuracy))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for qdigest_agg');
+      }
+      const valueType = type === 'unknown' || isIntegerType(type) ? 'bigint' : type === 'double' ? 'double' : 'real';
+      return `qdigest(${valueType})`;
+    }
+    case 'quantile_at_value': {
+      if (args.length !== 2) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for quantile_at_value');
+      const digestType = expressionType(args[0]!, columns, subqueryTypes);
+      const valueType = expressionType(args[1]!, columns, subqueryTypes);
+      const element = quantileDigestValueType(digestType);
+      if (digestType !== 'unknown' && element === undefined
+        || valueType !== 'unknown' && (valueType === 'number' || !isNumericTrinoType(valueType))
+        || element === 'bigint' && valueType !== 'unknown' && !isIntegerType(valueType)
+        || element === 'real' && valueType === 'double') {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for quantile_at_value');
+      }
+      return 'double';
+    }
+    case 'tdigest_agg':
+      if (args.length < 1 || args.length > 2 || args.some((argument) => {
+        const type = expressionType(argument, columns, subqueryTypes);
+        return type !== 'unknown' && (type === 'number' || !isNumericTrinoType(type));
+      })) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for tdigest_agg');
+      return 'tdigest';
+    case 'value_at_quantile':
+    case 'values_at_quantiles': {
+      if (args.length !== 2) throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      const digestType = expressionType(args[0]!, columns, subqueryTypes);
+      const digestValueType = quantileDigestValueType(digestType);
+      const quantileType = expressionType(args[1]!, columns, subqueryTypes);
+      const array = parseComplexType(quantileType);
+      const element = normalizedName === 'values_at_quantiles' && array?.kind === 'array' ? array.elementType : quantileType;
+      if (digestType === 'unknown') throw new TrinoSqlError('AMBIGUOUS_FUNCTION_CALL', `Could not choose a best candidate for ${name}`);
+      if (digestType !== 'tdigest' && digestValueType === undefined
+        || normalizedName === 'values_at_quantiles' && quantileType !== 'unknown' && array?.kind !== 'array'
+        || element !== 'unknown' && (element === 'number' || !isNumericTrinoType(element))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}`);
+      }
+      const result = digestValueType ?? 'double';
+      return normalizedName === 'values_at_quantiles' ? arrayType(result) : result;
+    }
+    case 'approx_set': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length !== 1 || type === undefined || type !== 'unknown' && !isIntegerType(type)
+        && type !== 'real' && type !== 'double' && decimalTypeParameters(type) === undefined && !isCharacterType(type)) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for approx_set');
+      }
+      return 'hyperloglog';
+    }
+    case 'spatial_partitioning':
+      if (args.length !== 1 || !['geometry', 'unknown'].includes(expressionType(args[0]!, columns, subqueryTypes))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for ' + name);
+      }
+      return 'varchar';
+    case 'convex_hull_agg':
+    case 'geometry_collect_agg':
+    case 'geometry_union_agg':
+      if (args.length !== 1 || !['geometry', 'unknown'].includes(expressionType(args[0]!, columns, subqueryTypes))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for ' + name);
+      }
+      return 'geometry';
+    case 'merge': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length === 1 && type === 'unknown') {
+        throw new TrinoSqlError('AMBIGUOUS_FUNCTION_CALL', 'Could not choose a best candidate for merge');
+      }
+      if (args.length !== 1 || type !== 'hyperloglog' && type !== 'p4hyperloglog' && type !== 'tdigest' && quantileDigestValueType(type ?? '') === undefined) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for merge');
+      }
+      if (type !== undefined && quantileDigestValueType(type) !== undefined) return type;
+      return type === 'tdigest' ? 'tdigest' : 'hyperloglog';
+    }
     case 'count':
     case 'count_if':
-    case 'cardinality':
     case 'length':
     case 'year':
     case 'month':
@@ -4683,6 +5774,10 @@ function functionType(
         const argumentType = expressionType(args[0], columns, subqueryTypes);
         if (isIntervalType(argumentType)) validateIntervalField(argumentType, name);
       }
+      return 'bigint';
+    case 'approx_distinct':
+      if (args.length !== 1 && args.length !== 2) throw new Error(`${name} requires one or two arguments`);
+      if (args.length === 2) validateNumericFunctionCall(name, [args[1]!], columns, subqueryTypes, 1, 1);
       return 'bigint';
     case 'day_of_week':
     case 'dow':
@@ -4730,6 +5825,8 @@ function functionType(
       if (args.length !== 2 || args[0] === undefined || args[1] === undefined) return 'unknown';
       const leftType = expressionType(args[0], columns, subqueryTypes);
       const rightType = expressionType(args[1], columns, subqueryTypes);
+      const nullDecimalType = decimalArithmeticWithUnknown('%', leftType, rightType);
+      if (nullDecimalType !== undefined) return nullDecimalType;
       if (leftType === 'unknown') return rightType;
       if (rightType === 'unknown') return leftType;
       if (leftType === 'number' || rightType === 'number') {
@@ -4766,11 +5863,65 @@ function functionType(
         return decimal === undefined ? argumentType : decimalType(38, decimal.scale);
       }
     case 'min':
-    case 'max':
-    case 'abs':
+    case 'max': {
+      const argumentType = args[0] === undefined ? 'unknown' : expressionType(args[0], columns, subqueryTypes);
+      if (!isOrderableType(argumentType)) throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires an orderable argument`);
+      if (args[1] !== undefined) {
+        const countType = expressionType(args[1], columns, subqueryTypes);
+        if (countType !== 'unknown' && !isIntegerType(countType)) {
+          throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires a BIGINT count`);
+        }
+        return arrayType(argumentType);
+      }
+      return argumentType;
+    }
     case 'arbitrary':
     case 'any_value':
       return args[0] === undefined ? 'unknown' : expressionType(args[0], columns, subqueryTypes);
+    case 'min_by':
+    case 'max_by': {
+      if (args.length !== 2 && args.length !== 3) throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires two or three arguments`);
+      const valueType = expressionType(args[0]!, columns, subqueryTypes);
+      const keyType = expressionType(args[1]!, columns, subqueryTypes);
+      if (!isOrderableType(keyType)) throw new TrinoSqlError('TYPE_MISMATCH', `${name} requires an orderable key`);
+      if (args[2] !== undefined) {
+        const countType = expressionType(args[2], columns, subqueryTypes);
+        if (countType !== 'unknown' && !isIntegerType(countType)) {
+          throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires a BIGINT count`);
+        }
+        return arrayType(valueType);
+      }
+      return valueType;
+    }
+    case 'map_agg':
+    case 'multimap_agg': {
+      if (args.length !== 2) throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires two arguments`);
+      const keyType = expressionType(args[0]!, columns, subqueryTypes);
+      requireComparableFunctionType(name, keyType);
+      const valueType = expressionType(args[1]!, columns, subqueryTypes);
+      return mapType(keyType, name === 'multimap_agg' ? arrayType(valueType) : valueType);
+    }
+    case 'histogram': {
+      const type = args[0] === undefined ? 'unknown' : expressionType(args[0], columns, subqueryTypes);
+      requireComparableFunctionType(name, type);
+      return mapType(type, 'bigint');
+    }
+    case 'checksum':
+      if (args.length !== 1) throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'checksum requires one argument');
+      requireComparableFunctionType(name, expressionType(args[0]!, columns, subqueryTypes));
+      return 'varbinary';
+    case 'map_union': {
+      const type = args[0] === undefined ? 'unknown' : expressionType(args[0], columns, subqueryTypes);
+      if (type === 'unknown') return mapType('unknown', 'unknown');
+      if (parseComplexType(type)?.kind !== 'map') {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'map_union requires a MAP value');
+      }
+      return type;
+    }
+    case 'abs': {
+      const [type] = validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 1);
+      return type === 'unknown' ? 'tinyint' : type!;
+    }
     case 'bool_and':
     case 'bool_or':
     case 'every':
@@ -4778,8 +5929,10 @@ function functionType(
     case 'array_agg':
       return args[0] === undefined ? arrayType('unknown') : arrayType(expressionType(args[0], columns, subqueryTypes));
     case 'round': {
-      if (args[0] === undefined) return 'unknown';
-      const argumentType = expressionType(args[0], columns, subqueryTypes);
+      const types = validateNumericFunctionCall(name, args, columns, subqueryTypes, 1, 2);
+      validateRoundingScale(name, types[1]);
+      const argumentType = types[0]!;
+      if (argumentType === 'unknown') return 'tinyint';
       if (argumentType === 'number') return 'number';
       const decimal = decimalTypeParameters(argumentType);
       if (decimal === undefined) return argumentType;
@@ -4794,12 +5947,34 @@ function functionType(
     case 'coalesce':
       if (args.length === 0) throw new Error('coalesce requires at least one argument');
       return commonResultType(args.map((argument) => expressionType(argument, columns, subqueryTypes)));
+    case 'try':
+      if (args.length !== 1) throw new TrinoSqlError('SYNTAX_ERROR', 'TRY requires one argument');
+      return expressionType(args[0]!, columns, subqueryTypes);
     case 'lower':
-    case 'upper':
-      return 'varchar';
+    case 'upper': {
+      if (args.length !== 1) throw new Error(`${name} requires one argument`);
+      validateStringArguments(name, args, [0], columns, subqueryTypes);
+      const input = expressionType(args[0]!, columns, subqueryTypes);
+      return characterTypeParameters(input)?.kind === 'char' ? input : varcharFromCharacterType(input);
+    }
     case 'json_parse':
       validateStringArguments(name, args, [0], columns, subqueryTypes);
       return 'json';
+    case 'is_json_scalar': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length !== 1 || type !== 'unknown' && type !== 'json' && (type === undefined || !isVarcharType(type))) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for is_json_scalar');
+      }
+      return 'boolean';
+    }
+    case 'json_scalar': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length !== 1 || type === undefined || type !== 'unknown' && type !== 'boolean'
+        && !isNumericTrinoType(type) && !isCharacterType(type) && temporalTypeParameters(type) === undefined) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for json_scalar');
+      }
+      return 'json';
+    }
     case 'json_format':
       validateJsonArguments(name, args, [0], columns, subqueryTypes);
       return 'varchar';
@@ -4810,7 +5985,7 @@ function functionType(
     case 'json_extract_scalar':
       validateJsonOrStringArgument(name, args, 0, columns, subqueryTypes);
       validateStringArguments(name, args, [1], columns, subqueryTypes);
-      return 'varchar';
+      return args[0] === undefined ? 'varchar' : varcharFromCharacterType(expressionType(args[0], columns, subqueryTypes));
     case 'json_array_get':
       validateJsonOrStringArgument(name, args, 0, columns, subqueryTypes);
       return 'json';
@@ -4829,9 +6004,15 @@ function functionType(
       validateIntegerFunctionArguments(name, args, [1, 2], columns, subqueryTypes);
       if (sourceType === 'varbinary') return 'varbinary';
       validateStringArguments(name, args, [0], columns, subqueryTypes);
-      return 'varchar';
+      return varcharFromCharacterType(sourceType);
     }
-    case 'replace':
+    case 'replace': {
+      if (args.length !== 2 && args.length !== 3) throw new Error(`${name} requires 2 or 3 arguments`);
+      validateStringArguments(name, args, args.map((_argument, index) => index), columns, subqueryTypes);
+      const source = expressionType(args[0]!, columns, subqueryTypes);
+      return args.length === 2 ? varcharFromCharacterType(source)
+        : stringExpansionType(source, expressionType(args[2]!, columns, subqueryTypes), false);
+    }
     case 'trim':
     case 'ltrim':
     case 'rtrim':
@@ -4842,7 +6023,7 @@ function functionType(
         name.toLowerCase() !== 'substring' && name.toLowerCase() !== 'substr'
           || index === 0,
       ), columns, subqueryTypes);
-      return 'varchar';
+      return args[0] === undefined ? 'varchar' : varcharFromCharacterType(expressionType(args[0], columns, subqueryTypes));
     case 'reverse': {
       if (args.length !== 1) throw new Error(`${name} requires 1 argument`);
       const inputType = expressionType(args[0]!, columns, subqueryTypes);
@@ -4850,7 +6031,7 @@ function functionType(
       if (parseComplexType(inputType)?.kind === 'array') return inputType;
       if (inputType === 'varbinary') return 'varbinary';
       if (!isCharacterType(inputType)) throw new Error(`${name} requires a VARCHAR or ARRAY argument`);
-      return 'varchar';
+      return characterTypeParameters(inputType)?.kind === 'char' ? inputType : varcharFromCharacterType(inputType);
     }
     case 'lpad':
     case 'rpad':
@@ -4873,12 +6054,12 @@ function functionType(
       if (args.length !== 2 && args.length !== 3) throw new Error(`${name} requires 2 or 3 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
       if (args.length === 3) validateIntegerFunctionArguments(name, args, [2], columns, subqueryTypes);
-      return arrayType('varchar');
+      return arrayType(varcharFromCharacterType(expressionType(args[0]!, columns, subqueryTypes)));
     case 'split_part':
       if (args.length !== 3) throw new Error(`${name} requires 3 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
       validateIntegerFunctionArguments(name, args, [2], columns, subqueryTypes);
-      return 'varchar';
+      return varcharFromCharacterType(expressionType(args[0]!, columns, subqueryTypes));
     case 'regexp_count':
       if (args.length !== 2) throw new Error(`${name} requires 2 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
@@ -4888,7 +6069,10 @@ function functionType(
       if (args.length !== 2 && args.length !== 3) throw new Error(`${name} requires 2 or 3 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
       if (args.length === 3) validateIntegerFunctionArguments(name, args, [2], columns, subqueryTypes);
-      return name.toLowerCase() === 'regexp_extract' ? 'varchar' : arrayType('varchar');
+      {
+        const result = varcharFromCharacterType(expressionType(args[0]!, columns, subqueryTypes));
+        return name.toLowerCase() === 'regexp_extract' ? result : arrayType(result);
+      }
     case 'regexp_like':
       if (args.length !== 2) throw new Error(`${name} requires 2 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
@@ -4916,11 +6100,16 @@ function functionType(
           validateStringArguments(name, args, [2], columns, subqueryTypes);
         }
       }
-      return 'varchar';
+      {
+        const source = expressionType(args[0]!, columns, subqueryTypes);
+        return args.length === 2 ? varcharFromCharacterType(source)
+          : args[2]?.kind === 'call' && args[2].lambdaParameters !== undefined ? 'varchar'
+          : stringExpansionType(source, expressionType(args[2]!, columns, subqueryTypes), true);
+      }
     case 'regexp_split':
       if (args.length !== 2) throw new Error(`${name} requires 2 arguments`);
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
-      return arrayType('varchar');
+      return arrayType(varcharFromCharacterType(expressionType(args[0]!, columns, subqueryTypes)));
     case 'strpos':
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
       return 'bigint';
@@ -4928,10 +6117,21 @@ function functionType(
     case 'ends_with':
       validateStringArguments(name, args, [0, 1], columns, subqueryTypes);
       return 'boolean';
-    case 'concat':
-      return commonResultType(args.map((argument) => expressionType(argument, columns, subqueryTypes))) === 'varbinary'
-        ? 'varbinary'
-        : 'varchar';
+    case 'concat': {
+      const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+      if (types.length > 0 && types.every((type) => characterTypeParameters(type)?.kind === 'char')) {
+        return concatenatedCharacterType(types);
+      }
+      return commonResultType(types) === 'varbinary' ? 'varbinary' : 'varchar';
+    }
+    case 'map_concat': {
+      if (args.length < 2) throw new Error('map_concat requires at least two arguments');
+      const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
+      if (types.some((type) => type !== 'unknown' && parseComplexType(type)?.kind !== 'map')) {
+        throw new Error('map_concat requires MAP arguments');
+      }
+      return commonResultType(types);
+    }
     case 'map_keys':
     case 'map_values': {
       const argument = args[0];
@@ -4946,6 +6146,20 @@ function functionType(
       const descriptor = parseComplexType(expressionType(argument, columns, subqueryTypes));
       if (descriptor?.kind !== 'map') return 'unknown';
       return arrayType(rowType([{ type: descriptor.keyType }, { type: descriptor.valueType }]));
+    }
+    case 'multimap_from_entries': {
+      const type = args[0] === undefined ? undefined : expressionType(args[0], columns, subqueryTypes);
+      if (args.length === 1 && (type === 'unknown'
+        || parseComplexType(type!)?.kind === 'array'
+          && (parseComplexType(type!) as Extract<ReturnType<typeof parseComplexType>, { kind: 'array' }>).elementType === 'unknown')) {
+        return mapType('unknown', arrayType('unknown'));
+      }
+      const array = type === undefined ? undefined : parseComplexType(type);
+      const row = array?.kind === 'array' ? parseComplexType(array.elementType) : undefined;
+      if (args.length !== 1 || row?.kind !== 'row' || row.fields.length !== 2) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', 'No matching function for multimap_from_entries');
+      }
+      return mapType(row.fields[0]!.type, arrayType(row.fields[1]!.type));
     }
     case 'map_from_entries': {
       const argument = args[0];
@@ -4970,18 +6184,29 @@ function functionType(
   }
 }
 
-function isAggregateFunction(name: string): boolean {
-  return aggregateNames.has(name.toLowerCase());
-}
-
-function isOrderableType(type: TrinoType): boolean {
+export function isOrderableType(type: TrinoType): boolean {
   if (type === 'unknown') return true;
-  if (type === 'json') return false;
+  if (type === 'json' || type === 'hyperloglog' || type === 'p4hyperloglog' || type === 'tdigest' || type === 'setdigest'
+    || type === 'geometry' || type === 'sphericalgeography' || type === 'bingtile' || type === 'kdbtree' || type === 'color' || type === 'variant' || quantileDigestValueType(type) !== undefined) return false;
   const descriptor = parseComplexType(type);
   if (descriptor === undefined) return true;
   if (descriptor.kind === 'map') return false;
   if (descriptor.kind === 'array') return isOrderableType(descriptor.elementType);
   return descriptor.fields.every((field) => isOrderableType(field.type));
+}
+
+export function isComparableType(type: TrinoType): boolean {
+  if (type === 'hyperloglog' || type === 'p4hyperloglog' || type === 'tdigest' || type === 'setdigest'
+    || type === 'kdbtree' || quantileDigestValueType(type) !== undefined) return false;
+  const descriptor = parseComplexType(type);
+  if (descriptor?.kind === 'array') return isComparableType(descriptor.elementType);
+  if (descriptor?.kind === 'map') return isComparableType(descriptor.keyType) && isComparableType(descriptor.valueType);
+  if (descriptor?.kind === 'row') return descriptor.fields.every((field) => isComparableType(field.type));
+  return true;
+}
+
+function requireComparableFunctionType(name: string, type: TrinoType): void {
+  if (!isComparableType(type)) throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires a comparable type, got ${type}`);
 }
 
 function requireLambdaExpression(
@@ -5067,15 +6292,21 @@ function validateNumericFunctionCall(
 ): TrinoType[] {
   if (args.length < minimum || args.length > maximum) {
     const arity = minimum === maximum ? `${minimum}` : `${minimum} to ${maximum}`;
-    throw new Error(`${name} requires ${arity} numeric argument${maximum === 1 ? '' : 's'}`);
+    throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires ${arity} numeric argument${maximum === 1 ? '' : 's'}`);
   }
   const types = args.map((argument) => expressionType(argument, columns, subqueryTypes));
   for (const type of types) {
     if (type !== 'unknown' && !isNumericTrinoType(type)) {
-      throw new Error(`Function ${name} requires numeric arguments`);
+      throw new TrinoSqlError('FUNCTION_NOT_FOUND', `Function ${name} requires numeric arguments`);
     }
   }
   return types;
+}
+
+function validateRoundingScale(name: string, type: TrinoType | undefined): void {
+  if (type !== undefined && type !== 'unknown' && type !== 'tinyint' && type !== 'smallint' && type !== 'integer') {
+    throw new TrinoSqlError('FUNCTION_NOT_FOUND', name + ' scale must be an INTEGER');
+  }
 }
 
 function isNumericTrinoType(type: TrinoType): boolean {
@@ -5265,13 +6496,14 @@ function bigintFunctionArgument(name: string, args: readonly TrinoValue[], index
 }
 
 function stringOccurrences(source: string, search: string): readonly number[] {
+  if (search.length === 0) return [0];
   const characters = [...source];
   const needle = [...search];
   const occurrences: number[] = [];
   for (let index = 0; index + needle.length <= characters.length;) {
     if (needle.every((character, offset) => characters[index + offset] === character)) {
       occurrences.push(index);
-      index += Math.max(needle.length, 1);
+      index++;
     } else {
       index++;
     }
@@ -5284,21 +6516,24 @@ function trimString(
   side: 'leading' | 'trailing' | 'both',
   characters?: string,
 ): string {
-  if (characters === undefined) {
-    return side === 'leading' ? source.trimStart()
-      : side === 'trailing' ? source.trimEnd()
-        : source.trim();
-  }
-  const trimCharacters = new Set([...characters]);
-  if (trimCharacters.size === 0) return source;
+  const trimCharacters = characters === undefined ? undefined : new Set([...characters]);
+  if (trimCharacters?.size === 0) return source;
   const sourceCharacters = [...source];
+  const shouldTrim = (character: string): boolean => {
+    if (trimCharacters !== undefined) return trimCharacters.has(character);
+    const code = character.codePointAt(0)!;
+    return (code >= 0x09 && code <= 0x0d) || (code >= 0x1c && code <= 0x20)
+      || code === 0x1680 || (code >= 0x2000 && code <= 0x2006)
+      || (code >= 0x2008 && code <= 0x200a) || (code >= 0x2028 && code <= 0x2029)
+      || code === 0x205f || code === 0x3000;
+  };
   let start = 0;
   let end = sourceCharacters.length;
   if (side !== 'trailing') {
-    while (start < end && trimCharacters.has(sourceCharacters[start]!)) start++;
+    while (start < end && shouldTrim(sourceCharacters[start]!)) start++;
   }
   if (side !== 'leading') {
-    while (end > start && trimCharacters.has(sourceCharacters[end - 1]!)) end--;
+    while (end > start && shouldTrim(sourceCharacters[end - 1]!)) end--;
   }
   return sourceCharacters.slice(start, end).join('');
 }

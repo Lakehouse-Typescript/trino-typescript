@@ -475,7 +475,7 @@ function fmix64(value: bigint): bigint {
   return result & MASK_64;
 }
 
-function murmur3Hash128(input: Uint8Array): Uint8Array {
+export function murmur3Hash128(input: Uint8Array): Uint8Array {
   const c1 = 0x87c37b91114253d5n;
   const c2 = 0x4cf5ad432745937fn;
   let h1 = 0n;

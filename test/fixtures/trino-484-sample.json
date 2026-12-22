@@ -1,0 +1,397 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (0) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (100) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (100.0) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (50 + 50) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (CAST(100 AS double)) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (-1) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (101) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (NULL) ORDER BY x",
+      "error": "INVALID_ARGUMENTS",
+      "errorCode": 76,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (CAST(NULL AS double)) ORDER BY x",
+      "error": "INVALID_ARGUMENTS",
+      "errorCode": 76,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI ('50') ORDER BY x",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (x) ORDER BY x",
+      "error": "EXPRESSION_NOT_CONSTANT",
+      "errorCode": 75,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (CAST('Infinity' AS double)) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE BERNOULLI (CAST('NaN' AS double)) ORDER BY x",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (0) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (100) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (100.0) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (50 + 50) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (CAST(100 AS double)) ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (-1) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (101) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (NULL) ORDER BY x",
+      "error": "INVALID_ARGUMENTS",
+      "errorCode": 76,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (CAST(NULL AS double)) ORDER BY x",
+      "error": "INVALID_ARGUMENTS",
+      "errorCode": 76,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM ('50') ORDER BY x",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (x) ORDER BY x",
+      "error": "EXPRESSION_NOT_CONSTANT",
+      "errorCode": 75,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (CAST('Infinity' AS double)) ORDER BY x",
+      "error": "NUMERIC_VALUE_OUT_OF_RANGE",
+      "errorCode": 19,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2, 3) SELECT x FROM t TABLESAMPLE SYSTEM (CAST('NaN' AS double)) ORDER BY x",
+      "error": "GENERIC_INTERNAL_ERROR",
+      "errorCode": 65536,
+      "errorType": "INTERNAL_ERROR"
+    },
+    {
+      "sql": "SELECT count(*) AS n FROM (VALUES 1, 2, 3) t(x) TABLESAMPLE SYSTEM (50)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(*) AS n FROM UNNEST(sequence(1, 5)) t(x) TABLESAMPLE SYSTEM (50)",
+      "columns": [
+        {
+          "name": "n",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT x FROM (VALUES 1, 2, 3) t(x) TABLESAMPLE BERNOULLI (100) WHERE x > 1 ORDER BY x",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "WITH a(x) AS (VALUES 1, 2), b(y) AS (VALUES 1, 2) SELECT a.x, b.y FROM a TABLESAMPLE BERNOULLI (100) JOIN b TABLESAMPLE SYSTEM (100) ON a.x = b.y ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT x FROM (SELECT 1 AS x UNION ALL SELECT 2 AS x) q TABLESAMPLE BERNOULLI (100) ORDER BY 1",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "sql": "WITH t(x) AS (VALUES 1, 2) SELECT * FROM t CROSS JOIN UNNEST(sequence(1,2)) u(y) TABLESAMPLE SYSTEM (50) ORDER BY 1, 2",
+      "columns": [
+        {
+          "name": "x",
+          "type": "integer"
+        },
+        {
+          "name": "y",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  ]
+}

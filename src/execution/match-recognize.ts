@@ -1,7 +1,8 @@
 import type { Expression, RowPattern } from '../sql/ast.js';
 import { aggregateCallChildren, mapAggregateCallChildren } from '../sql/ast.js';
-import { compareValues, evaluate, expressionType } from '../sql/evaluator.js';
-import { trinoValueKey } from '../sql/complex.js';
+import { isAggregateFunction as isAggregateName } from '../sql/aggregates.js';
+import { compareSortValues, evaluate, expressionType } from '../sql/evaluator.js';
+import { trinoGroupingValueKey } from '../sql/complex.js';
 import type { QueryEvaluationContext, Row, TrinoType, TrinoValue } from '../types.js';
 import { addInput, createAccumulator, finalizeAccumulator } from './aggregation.js';
 import type { AggregateSpec } from './task.js';
@@ -35,10 +36,10 @@ export function evaluateMatchRecognize(
   evaluationContext: QueryEvaluationContext,
 ): readonly Row[] {
   const partitions = new Map<string, Row[]>();
-  for (const row of inputRows) {
+  for (const [index, row] of inputRows.entries()) {
     const key = source.partitionBy.length === 0
       ? ''
-      : JSON.stringify(source.partitionBy.map((expression) => trinoValueKey(evaluate(expression, row, evaluationContext))));
+      : JSON.stringify(source.partitionBy.map((expression) => trinoGroupingValueKey(evaluate(expression, row, evaluationContext), index)));
     const partition = partitions.get(key) ?? [];
     partition.push(row);
     partitions.set(key, partition);
@@ -52,15 +53,7 @@ export function evaluateMatchRecognize(
         for (const item of source.orderBy) {
           const a = evaluate(item.expression, left.row, evaluationContext);
           const b = evaluate(item.expression, right.row, evaluationContext);
-          let order: number;
-          if (a === null || b === null) {
-            order = a === null && b === null ? 0 : a === null
-              ? (item.nulls === 'FIRST' ? -1 : 1)
-              : (item.nulls === 'FIRST' ? 1 : -1);
-          } else {
-            order = compareValues(a, b);
-            if (item.direction === 'DESC') order = -order;
-          }
+          const order = compareSortValues(a, b, item);
           if (order !== 0) return order;
         }
         return left.index - right.index;
@@ -446,14 +439,12 @@ function evaluatePatternAggregate(expression: Extract<Expression, { readonly kin
     ? [...state.consumed]
     : variableRows(variable, state, context))
     .filter((index) => currentIndex === undefined || index <= currentIndex);
-  const argumentType = expression.arguments[0] === undefined || expression.arguments[0].kind === 'star'
-    ? 'unknown'
-    : expressionType(expression.arguments[0], context.source.inputColumns);
-  const resultType: TrinoType = expression.name.toLowerCase() === 'array_agg' ? `array(${argumentType})` as TrinoType : argumentType;
+  const resultType = expressionType(expression, context.source.inputColumns);
   const spec: AggregateSpec = { expression, resultType };
   const accumulator = createAccumulator(spec);
   for (const index of indices) {
-    const rowExpression = mapAggregateCallChildren(expression, (child) => rewritePatternCalls(child, (call) => ({
+    const rowExpression = mapAggregateCallChildren(expression, (child) => child.kind === 'call' && child.lambdaParameters !== undefined
+      ? child : rewritePatternCalls(child, (call) => ({
       kind: 'literal',
       value: evaluatePatternExpression(call, state, context, index, state.classifiers.get(index), true),
     })));
@@ -631,13 +622,6 @@ function nextMatchStart(source: MatchRecognizeSource, match: MatchState, start: 
 
 function nullInputRow(source: MatchRecognizeSource): Row {
   return Object.fromEntries(source.inputKeys.map((key) => [key, null]));
-}
-
-function isAggregateName(name: string): boolean {
-  return new Set([
-    'count', 'count_if', 'sum', 'avg', 'min', 'max', 'bool_and', 'bool_or', 'every',
-    'arbitrary', 'any_value', 'array_agg', 'bitwise_and_agg', 'bitwise_or_agg', 'bitwise_xor_agg',
-  ]).has(name);
 }
 
 function normalize(name: string): string {

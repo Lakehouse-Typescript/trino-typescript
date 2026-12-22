@@ -1,0 +1,980 @@
+{
+  "referenceVersion": "484",
+  "cases": [
+    {
+      "sql": "SELECT sum(v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          230
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          7
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(* ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "error": "SYNTAX_ERROR",
+      "errorCode": 1,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT arbitrary(v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          30
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT avg(v ORDER BY o DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "double"
+        }
+      ],
+      "rows": [
+        [
+          32.857142857142854
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT max_by(v,k ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          40
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT sum(DISTINCT v ORDER BY v DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          210
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v ORDER BY v) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "error": "EXPRESSION_NOT_IN_DISTINCT",
+      "errorCode": 69,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT sum(v ORDER BY map(ARRAY[1],ARRAY[1])) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT arbitrary(v ORDER BY map(ARRAY[1],ARRAY[1])) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "error": "TYPE_MISMATCH",
+      "errorCode": 58,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT array_agg(v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            60,
+            20,
+            30,
+            10,
+            40,
+            20,
+            50
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(v ORDER BY o DESC NULLS FIRST) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            50,
+            20,
+            40,
+            10,
+            30,
+            20,
+            60
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(DISTINCT v ORDER BY v DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            60,
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(k,v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(k,v ORDER BY o DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(k,v ORDER BY o NULLS FIRST) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(DISTINCT k,v ORDER BY v DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 50,
+            "1": 30
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(DISTINCT k,v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "error": "EXPRESSION_NOT_IN_DISTINCT",
+      "errorCode": 69,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT multimap_agg(k,v ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              40,
+              50
+            ],
+            "1": [
+              20,
+              30,
+              10,
+              20
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(k,v ORDER BY o DESC NULLS LAST) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              40,
+              50
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(DISTINCT k,v ORDER BY v DESC) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(DISTINCT k,v ORDER BY k,v) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              40,
+              50
+            ],
+            "1": [
+              10,
+              20,
+              30
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT reduce_agg(v, 0, (s,x)->s+x, (a,b)->a+b ORDER BY o) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          230
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT tdigest_agg(v ORDER BY o) IS NOT NULL AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,CAST(NULL AS integer)),(CAST(NULL AS integer),60,0),(1,20,5)) t(k,v,o)",
+      "columns": [
+        {
+          "name": "result",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        [
+          true
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(v ORDER BY o DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ],
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ],
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ],
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ],
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ],
+        [
+          [
+            20,
+            50,
+            40,
+            10,
+            30,
+            20
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT array_agg(DISTINCT v ORDER BY v DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "array(integer)"
+        }
+      ],
+      "rows": [
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ],
+        [
+          [
+            50,
+            40,
+            30,
+            20,
+            10
+          ]
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(k,v ORDER BY o) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 40,
+            "1": 20
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT map_agg(k,v ORDER BY o DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, integer)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ],
+        [
+          {
+            "2": 50,
+            "1": 20
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(k,v ORDER BY o DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              20,
+              10,
+              30,
+              20
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(DISTINCT k,v ORDER BY v DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ],
+            "1": [
+              30,
+              20,
+              10
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT sum(v ORDER BY o DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          170
+        ],
+        [
+          170
+        ],
+        [
+          170
+        ],
+        [
+          170
+        ],
+        [
+          170
+        ],
+        [
+          170
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(DISTINCT v ORDER BY v DESC) OVER () AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ],
+        [
+          5
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT multimap_agg(k,v ORDER BY o DESC) OVER (ORDER BY o ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS result FROM (VALUES (1,30,2),(1,10,3),(1,20,1),(2,40,4),(2,50,5),(1,20,6)) t(k,v,o) ORDER BY o",
+      "columns": [
+        {
+          "name": "result",
+          "type": "map(integer, array(integer))"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "1": [
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "1": [
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "1": [
+              10,
+              30
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              40
+            ],
+            "1": [
+              10
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50,
+              40
+            ]
+          }
+        ],
+        [
+          {
+            "2": [
+              50
+            ],
+            "1": [
+              20
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT sum(ALL x ORDER BY x DESC) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          6
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT abs(ALL -3) AS v",
+      "columns": [
+        {
+          "name": "v",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    },
+    {
+      "sql": "SELECT count(ALL *) AS v",
+      "error": "SYNTAX_ERROR",
+      "errorCode": 1,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(DISTINCT *) AS v",
+      "error": "SYNTAX_ERROR",
+      "errorCode": 1,
+      "errorType": "USER_ERROR"
+    },
+    {
+      "sql": "SELECT count(ALL x) AS v FROM (VALUES 1,2,3) t(x)",
+      "columns": [
+        {
+          "name": "v",
+          "type": "bigint"
+        }
+      ],
+      "rows": [
+        [
+          3
+        ]
+      ]
+    }
+  ]
+}
