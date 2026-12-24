@@ -2729,7 +2729,7 @@ export class QueryEngine {
       }
 
       let current = frontier;
-      for (let depth = 0; depth < plan.maxRecursionDepth && current.length > 0; depth++) {
+      for (let depth = 0; depth <= plan.maxRecursionDepth && current.length > 0; depth++) {
         if (signal.aborted) return;
         let recursiveInputs = this.recursiveInputs.get(progress);
         if (recursiveInputs === undefined) {
@@ -2744,6 +2744,9 @@ export class QueryEngine {
             if (signal.aborted) return;
             const row = appendUnique(raw);
             if (row === undefined) continue;
+            if (depth === plan.maxRecursionDepth) {
+              throw new Error(`Recursion depth limit exceeded (${plan.maxRecursionDepth}). Use 'max_recursion_depth' session property to modify the limit.`);
+            }
             output.push(row);
             next.push(row);
           }

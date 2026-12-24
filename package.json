@@ -38,7 +38,8 @@
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "test": "tsx --test test/*.test.ts",
     "start": "node dist/main.js",
-    "dev": "tsx src/main.ts"
+    "dev": "tsx src/main.ts",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@babel/parser": ">=7.29.21",
