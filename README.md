@@ -7,7 +7,7 @@ A TypeScript implementation of Trino's distributed SQL engine interfaces. The
 project includes a coordinator, HTTP workers, a connector interface, and the
 direct client protocol.
 
-[Quick start](#quick-start) · [Guides](docs/index.md) · [Development](#development) · [License](LICENSE)
+[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Guides](docs/index.md) · [Development](#development) · [License](LICENSE)
 
 ## Quick start
 

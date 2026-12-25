@@ -1,0 +1,18 @@
+# Trino features
+
+## Run SQL in a process
+
+- Register typed rows as a table with `MemoryConnector`.
+- Add the connector to a catalog and submit SQL with a user, catalog and schema for the session.
+
+## Read results in pages
+
+- Follow the next page through `QueryManager.fetchPage` as the application consumes rows.
+- Cancel a query by ID when the application has enough data.
+
+## Serve queries over HTTP
+
+- Send SQL to the coordinator through the Trino direct client protocol at `/v1/statement`.
+- Configure catalogs for additional data sources and distribute execution across HTTP workers.
+
+[Quick start](README.md#quick-start) · [Set branch retention in whole units](README.md#set-branch-retention-in-whole-units) · [Coordinator and worker guide](docs/guide.md)
