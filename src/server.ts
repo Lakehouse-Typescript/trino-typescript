@@ -118,7 +118,7 @@ async function handleRequest(
     const url = new URL(request.url ?? '/', 'http://localhost');
     if (request.method === 'GET' && url.pathname === '/v1/info') {
       writeJson(response, 200, {
-        nodeVersion: { version: '0.1.0' },
+        nodeVersion: { version: '0.2.0' },
         environment: 'development',
         coordinator: true,
       });
