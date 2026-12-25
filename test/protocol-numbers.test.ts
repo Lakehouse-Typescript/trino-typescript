@@ -38,3 +38,26 @@ test('the client protocol preserves large integers and signed zero', async () =>
     await server.close();
   }
 });
+
+test('statement pages report a node count and pair data with column metadata', async (t) => {
+  const server = createTrinoServer({ host: '127.0.0.1', port: 0 });
+  await server.listen();
+  t.after(() => server.close());
+  const address = server.httpServer.address();
+  assert.ok(address && typeof address !== 'string');
+  for (const sql of ['SELECT 1 WHERE false', 'SELECT missing_column']) {
+    const response = await fetch(`http://127.0.0.1:${address.port}/v1/statement`, {
+      method: 'POST', headers: { 'x-trino-user': 'fixture' }, body: sql,
+    });
+    const page = await response.json() as { stats: { nodes: number }; columns?: unknown[]; data?: unknown[]; error?: unknown };
+    assert.ok(Number.isInteger(page.stats.nodes));
+    if (sql.includes('missing_column')) {
+      assert.ok(page.error);
+      assert.equal(page.columns, undefined);
+      assert.equal(page.data, undefined);
+    } else {
+      assert.equal(page.columns?.length, 1);
+      assert.deepEqual(page.data, []);
+    }
+  }
+});

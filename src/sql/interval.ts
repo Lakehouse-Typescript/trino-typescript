@@ -322,7 +322,8 @@ export function intervalArithmetic(
   }
   const interval = leftInterval ? left as IntervalValue : right as IntervalValue;
   const numeric = leftInterval ? right : left;
-  const resultType = interval.type;
+  const { startUnit, endUnit, fractionalSecondPrecision } = intervalTypeParameters(interval.type)!;
+  const resultType = derivedIntervalType(startUnit, endUnit, fractionalSecondPrecision);
   if (!isNumeric(numeric)) throw new Error('Interval arithmetic requires a numeric value');
   if (operator === '%' || (operator === '/' && leftInterval === false)) {
     throw new Error('Operator ' + operator + ' cannot be applied to interval values');

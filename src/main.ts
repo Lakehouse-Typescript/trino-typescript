@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { RestCatalog } from 'iceberg-typescript';
 import { CatalogManager } from './connectors/connector.js';
 import { IcebergRestConnector } from './connectors/iceberg-rest.js';

@@ -85,11 +85,11 @@ test('deeply nested expressions fail with a parser error', async () => {
 
 test('regular expressions with nested ambiguous quantifiers are rejected', async () => {
   await assert.rejects(
-    execute(createEngine(), "SELECT regexp_like(repeat('a', 10000) || '!', '^(a+)+$')"),
+    execute(createEngine(), "SELECT regexp_like(rpad('a', 10000, 'a') || '!', '^(a+)+$')"),
     /nested or repeated ambiguous quantifiers/,
   );
   await assert.rejects(
-    execute(createEngine(), "SELECT regexp_like(repeat('a', 10000) || '!', '^a*a*a*a*a*a*a*b$')"),
+    execute(createEngine(), "SELECT regexp_like(rpad('a', 10000, 'a') || '!', '^a*a*a*a*a*a*a*b$')"),
     /adjacent ambiguous quantifiers/,
   );
 });
@@ -259,4 +259,17 @@ test('MATCH_RECOGNIZE finds greedy matches and bounds ambiguous backtracking', a
       session),
     /MATCH_RECOGNIZE pattern exceeded the work limit/,
   );
+});
+
+test('array concatenation preserves elements and interval products widen precision', async () => {
+  const result = await execute(createEngine(), `
+    SELECT (ARRAY[1,2] || ARRAY[3])[3], (1 || ARRAY[2])[1], (ARRAY[1] || 2)[2],
+           interval '1' day * 10 = interval '10' day
+  `);
+  assert.deepEqual(result.rows, [[3n, 1n, 2n, true]]);
+});
+
+test('zoned timestamp literals reject gaps and accept overlaps', async () => {
+  await assert.rejects(execute(createEngine(), "SELECT TIMESTAMP '2026-03-29 02:30:00 Europe/Berlin'"), /Invalid TIMESTAMP/);
+  await execute(createEngine(), "SELECT TIMESTAMP '2026-10-25 02:30:00 Europe/Berlin'");
 });

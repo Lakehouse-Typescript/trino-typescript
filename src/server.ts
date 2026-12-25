@@ -283,17 +283,19 @@ function formatPage(
     ...(page.nextPage === undefined ? {} : { nextUri: `${base}/v1/statement/${page.queryId}/${page.nextPage}` }),
     ...(page.updateType === undefined ? {} : { updateType: page.updateType }),
     ...(page.updateCount === undefined ? {} : { updateCount: page.updateCount }),
-    columns: page.columns.map((column) => {
-      return {
-        name: column.name,
-        type: column.type,
-        typeSignature: clientTypeSignature(column.type, {
-          parametricDateTime: capabilities.has('PARAMETRIC_DATETIME'),
-          parametricInterval: capabilities.has('PARAMETRIC_INTERVAL'),
-        }),
-      };
+    ...(page.columns.length === 0 ? {} : {
+      columns: page.columns.map((column) => {
+        return {
+          name: column.name,
+          type: column.type,
+          typeSignature: clientTypeSignature(column.type, {
+            parametricDateTime: capabilities.has('PARAMETRIC_DATETIME'),
+            parametricInterval: capabilities.has('PARAMETRIC_INTERVAL'),
+          }),
+        };
+      }),
+      data: page.data,
     }),
-    data: page.data,
     stats: page.stats,
     ...(page.error === undefined ? {} : { error: page.error }),
   };

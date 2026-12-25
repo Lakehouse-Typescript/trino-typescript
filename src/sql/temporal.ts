@@ -71,7 +71,10 @@ export function temporalLiteral(
     throw new Error(`Temporal literal precision cannot exceed ${maximumPrecision}`);
   }
   const hasTimeZone = /(?:Z|[+-]\d{2}:\d{2}|(?:UTC|GMT|UT)(?:[+-]\d{1,2}(?::?\d{2})?)?|[A-Za-z][A-Za-z0-9._+-]*(?:\/[A-Za-z0-9._+-]+)*)$/i.test(value.trim());
-  return temporalValue(value, temporalType(kind, precision, withTimeZone || hasTimeZone));
+  const type = temporalType(kind, precision, withTimeZone || hasTimeZone);
+  if (!hasTimeZone) return temporalValue(value, type);
+  const canonical = canonicalTimestamp(value.trim(), temporalTypeParameters(type)!, true);
+  return { kind: 'temporal', type, value: canonical.value, timeZone: canonical.timeZone! };
 }
 
 export function temporalValue(value: string | TemporalValue, type: TemporalTrinoType): TemporalValue {
@@ -284,7 +287,7 @@ function canonicalTime(value: string, parameters: TemporalTypeParameters): Canon
   };
 }
 
-function canonicalTimestamp(value: string, parameters: TemporalTypeParameters): CanonicalTemporalValue {
+function canonicalTimestamp(value: string, parameters: TemporalTypeParameters, literal = false): CanonicalTemporalValue {
   const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:(?:\s*(Z|[+-]\d{2}:\d{2}|(?:UTC|GMT|UT)(?:[+-]\d{1,2}(?::?\d{2})?)?))|(?:\s+([A-Za-z][A-Za-z0-9._+-]*(?:\/[A-Za-z0-9._+-]+)*)))?$/i.exec(value);
   if (match === null) {
     throw new Error(`Invalid ${parameters.withTimeZone ? 'TIMESTAMP WITH TIME ZONE' : 'TIMESTAMP'} value '${value}'`);
@@ -307,7 +310,7 @@ function canonicalTimestamp(value: string, parameters: TemporalTypeParameters): 
   if (timeZone !== undefined) {
     const offset = fixedOffsetMinutes(timeZone);
     instant = offset === undefined
-      ? resolveLocalTimestamp(year, month, day, hour, minute, second, timeZone)
+      ? resolveLocalTimestamp(year, month, day, hour, minute, second, timeZone, literal)
       : new Date(instant.getTime() - offset * 60_000);
   }
   if (rounded.carry) instant = new Date(instant.getTime() + 1000);
@@ -449,6 +452,7 @@ function resolveLocalTimestamp(
   minute: number,
   second: number,
   timeZone: string,
+  rejectGap = false,
 ): Date {
   const wallTime = utcDate(year, month, day, hour, minute, second);
   const wallMillis = wallTime.getTime();
@@ -466,6 +470,7 @@ function resolveLocalTimestamp(
     else if (localMillis > wallMillis) later.push({ instant, shift: localMillis - wallMillis });
   }
   if (exact.length > 0) return new Date(Math.min(...exact.map((candidate) => candidate.getTime())));
+  if (rejectGap) throw new Error(`Invalid TIMESTAMP literal: local time does not exist in ${timeZone}`);
   later.sort((left, right) => left.shift - right.shift || left.instant.getTime() - right.instant.getTime());
   if (later[0] !== undefined) return later[0].instant;
   throw new Error(`Cannot resolve local timestamp in time zone '${timeZone}'`);

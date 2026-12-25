@@ -456,6 +456,8 @@ export function expressionType(
         const rightType = expressionType(expression.right, columns, subqueryTypes);
         if (leftType === 'unknown') return rightType;
         if (rightType === 'unknown') return leftType;
+        const arrayResult = arrayConcatenationType(leftType, rightType);
+        if (arrayResult !== undefined) return arrayResult;
         if (leftType === 'varbinary' || rightType === 'varbinary') {
           if (leftType === 'varbinary' && rightType === 'varbinary') return 'varbinary';
           throw new Error('Binary concatenation requires two VARBINARY values');
@@ -989,14 +991,31 @@ function arithmeticExpressionType(operator: string, left: TrinoType, right: Trin
         : 0;
       return derivedIntervalType(family === 'yearMonth' ? 'year' : 'day', family === 'yearMonth' ? 'month' : 'second', precision);
     }
-    const interval = leftInterval === undefined ? right : left;
+    const interval = (leftInterval ?? rightInterval)!;
     const numeric = leftInterval === undefined ? left : right;
     if ((operator === '*' || operator === '/' && leftInterval !== undefined) && commonNumericType([numeric]) !== undefined) {
-      return interval;
+      return derivedIntervalType(interval.startUnit, interval.endUnit, interval.fractionalSecondPrecision);
     }
     throw new Error(`Operator ${operator} cannot be applied to ${left} and ${right}`);
   }
   return undefined;
+}
+
+/** `array || array`, `array || element` and `element || array`, as in Trino. */
+function arrayConcatenationType(left: TrinoType, right: TrinoType): TrinoType | undefined {
+  const leftArray = parseComplexType(left);
+  const rightArray = parseComplexType(right);
+  if (leftArray?.kind !== 'array' && rightArray?.kind !== 'array') return undefined;
+  if (leftArray?.kind === 'array' && rightArray?.kind === 'array') return commonResultType([left, right]);
+  return leftArray?.kind === 'array'
+    ? commonResultType([left, arrayType(right)])
+    : commonResultType([arrayType(left), right]);
+}
+
+function concatenateArrays(left: TrinoValue, right: TrinoValue): TrinoValue {
+  const type = arrayConcatenationType(inferType(left), inferType(right))!;
+  const values = (value: TrinoValue): readonly TrinoValue[] => isArrayValue(value) ? value.values : [value];
+  return coerceNestedValue([...values(left), ...values(right)], type);
 }
 
 function commonNumericType(types: readonly TrinoType[]): TrinoType | undefined {
@@ -1631,6 +1650,7 @@ function evaluateBinary(
     return order >= 0;
   }
   if (operator === '||') {
+    if (isArrayValue(left) || isArrayValue(right)) return concatenateArrays(left, right);
     if (left instanceof Uint8Array || right instanceof Uint8Array) {
       if (!(left instanceof Uint8Array) || !(right instanceof Uint8Array)) {
         throw new Error('Binary concatenation requires two VARBINARY values');

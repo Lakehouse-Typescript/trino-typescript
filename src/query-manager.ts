@@ -57,7 +57,7 @@ export interface QueryStats {
   readonly state: QueryState;
   readonly queued: boolean;
   readonly scheduled: boolean;
-  readonly nodes: readonly string[];
+  readonly nodes: number;
   readonly totalSplits: number;
   readonly completedSplits: number;
   readonly runningSplits: number;
@@ -342,7 +342,7 @@ export class QueryManager {
       state: query.state,
       queued: query.state === 'QUEUED',
       scheduled: query.state === 'RUNNING' || query.state === 'FINISHED',
-      nodes: progress === undefined ? [] : [...progress.workerIds].sort(),
+      nodes: progress?.workerIds.size ?? 0,
       totalSplits: progress?.totalSplits ?? 0,
       completedSplits: progress?.completedSplits ?? 0,
       runningSplits: progress?.runningSplits ?? 0,
