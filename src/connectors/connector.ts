@@ -612,6 +612,18 @@ export interface ConnectorBranch {
   readonly maxSnapshotAgeInMs?: bigint;
 }
 
+/** Convert positive whole units to the exact millisecond counts used by branch retention. */
+export function retentionMilliseconds(value: number | bigint, unit: 'ms' | 'seconds' | 'minutes' | 'hours' | 'days'): bigint {
+  if ((typeof value !== 'bigint' && !Number.isSafeInteger(value)) || value <= 0) {
+    throw new RangeError('Retention duration must be a positive whole number');
+  }
+  const factors = { ms: 1n, seconds: 1000n, minutes: 60_000n, hours: 3_600_000n, days: 86_400_000n };
+  if (!Object.hasOwn(factors, unit)) throw new RangeError('Unknown retention duration unit');
+  const result = BigInt(value) * factors[unit];
+  if (result > 9_223_372_036_854_775_807n) throw new RangeError('Retention duration exceeds signed 64-bit milliseconds');
+  return result;
+}
+
 export interface ConnectorBranchRetention {
   readonly maxReferenceAgeInMs?: bigint;
   readonly minSnapshotsToKeep?: number;

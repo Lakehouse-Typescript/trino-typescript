@@ -34,6 +34,23 @@ The [guide](docs/guide.md) covers SQL behavior, catalog configuration,
 coordinator and worker setup, and the TypeScript API. See the
 [documentation index](docs/index.md) to browse by topic.
 
+## Set branch retention in whole units
+
+```ts
+import { retentionMilliseconds, type ConnectorBranchRetention } from 'trino-typescript';
+
+const retention: ConnectorBranchRetention = {
+  maxReferenceAgeInMs: retentionMilliseconds(30, 'days'),
+  maxSnapshotAgeInMs: retentionMilliseconds(7, 'days'),
+  minSnapshotsToKeep: 3,
+};
+```
+
+Reference age governs when the branch itself becomes eligible for expiry.
+Snapshot age governs the history retained for a live branch. The minimum
+keeps at least three snapshots when available. Snapshot expiration applies
+the policy and respects snapshots protected by other references.
+
 ## Development
 
 ```sh

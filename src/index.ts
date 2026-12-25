@@ -5,6 +5,7 @@ export {
   type ConnectorBranch,
   type ConnectorBranchCreateOptions,
   type ConnectorBranchRetention,
+  retentionMilliseconds,
   type ConnectorTableFunction,
   type DynamicCatalogDefinition,
   type MaterializedViewDefinition,
