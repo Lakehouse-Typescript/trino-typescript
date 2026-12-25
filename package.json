@@ -1,7 +1,23 @@
 {
   "name": "trino-typescript",
   "version": "0.1.0",
-  "description": "A TypeScript implementation of the Trino distributed SQL query engine.",
+  "description": "Run distributed SQL queries in TypeScript with a Trino-compatible coordinator and workers.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/trino-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/trino-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/trino-typescript/issues"
+  },
+  "keywords": [
+    "trino",
+    "sql",
+    "distributed-query",
+    "typescript",
+    "distributed-sql",
+    "query-engine"
+  ],
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,6 +41,7 @@
   },
   "files": [
     "dist/",
+    "!dist/**/*.map",
     "README.md",
     "NOTICE",
     "LICENSE"
@@ -35,11 +52,12 @@
   "scripts": {
     "lint": "npm run lint:errors",
     "lint:errors": "node scripts/check-error-contracts.mjs",
-    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "build": "tsc -p tsconfig.json",
+    "postbuild": "node scripts/copy-assets.mjs",
     "test": "tsx --test test/*.test.ts",
     "start": "node dist/main.js",
     "dev": "tsx src/main.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build -- --sourceMap false --declarationMap false"
   },
   "devDependencies": {
     "@babel/parser": ">=7.29.21",

@@ -1,5 +1,8 @@
 # trino-typescript
 
+Node.js 22.15+ · [`npm install trino-typescript`][lh-pkg] ·
+[Ecosystem][lh-hub]
+
 A TypeScript implementation of Trino's distributed SQL engine interfaces. The
 project includes a coordinator, HTTP workers, a connector interface, and the
 direct client protocol.
@@ -41,3 +44,6 @@ npm test
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+[lh-pkg]: https://www.npmjs.com/package/trino-typescript
+[lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
