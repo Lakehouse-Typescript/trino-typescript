@@ -11,6 +11,36 @@ direct client protocol.
 
 ## Quick start
 
+### Query an in-memory table
+
+After `npm install trino-typescript`, run this example in a Node.js module. The memory connector, catalog and query manager live in this process. They require no explicit close call. Read through the last page to finish the query. If you stop between pages, call `cancel` with the query ID. This example opens zero network listeners.
+
+```ts
+import { CatalogManager, MemoryConnector, QueryEngine, QueryManager } from 'trino-typescript';
+
+const memory = new MemoryConnector();
+memory.registerTable('default', 'orders', [{ id: 1n }, { id: 2n }], [
+  { name: 'id', type: 'bigint', nullable: false },
+]);
+const catalogs = new CatalogManager().register('memory', memory);
+const queries = new QueryManager(new QueryEngine(catalogs));
+let page = await queries.submit('SELECT id FROM orders ORDER BY id', {
+  user: 'analyst', catalog: 'memory', schema: 'default', properties: {},
+});
+try {
+  for (;;) {
+    if (page.error) throw new Error(page.error.message);
+    console.log(page.data); // [[1n], [2n]]
+    if (page.nextPage === undefined) break;
+    page = await queries.fetchPage(page.queryId, page.nextPage);
+  }
+} finally {
+  if (page.nextPage !== undefined) queries.cancel(page.queryId);
+}
+```
+
+### Start the coordinator
+
 Use Node.js 22.15 or later from a checkout:
 
 ```sh
