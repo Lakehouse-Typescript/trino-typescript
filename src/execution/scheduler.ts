@@ -3,10 +3,9 @@ import type { ExecutionProgress, ExchangeSink, PartitionedJoinTask, WorkerTask }
 import type { TrinoValue } from '../types.js';
 import type { Worker } from './worker.js';
 
-interface RunningTask {
-  readonly iterator: AsyncIterator<readonly TrinoValue[]>;
-  readonly result: Promise<{ readonly taskIndex: number; readonly row: IteratorResult<readonly TrinoValue[]> }>;
-}
+type Rows = AsyncIterable<readonly TrinoValue[]>;
+type Cursor = AsyncIterator<readonly TrinoValue[]>;
+type Completion = { cursor: Cursor; row: IteratorResult<readonly TrinoValue[]> } | { error: unknown };
 
 export class SplitScheduler {
   constructor(
@@ -27,7 +26,10 @@ export class SplitScheduler {
     workers: readonly Worker[] = this.workers,
     exchangeSink?: ExchangeSink,
   ): AsyncIterable<readonly TrinoValue[]> {
-    return this.runTasks(createTasks(plan, queryId, progress.evaluationContext, exchangeSink), queryId, signal, progress, workers);
+    return this.runTasks(
+      createTasks(plan, queryId, progress.evaluationContext, exchangeSink), signal, progress, workers,
+      (worker, task, scope) => worker.execute(task, scope), true,
+    );
   }
 
   executePartitionedJoin(
@@ -36,126 +38,89 @@ export class SplitScheduler {
     progress: ExecutionProgress,
     workers: readonly Worker[],
   ): AsyncIterable<readonly TrinoValue[]> {
-    return this.runJoinTasks(tasks, signal, progress, workers);
+    return this.runTasks(tasks, signal, progress, workers, (worker, task, scope) => {
+      if (!worker.executePartitionedJoin) throw new Error('Worker does not support partitioned hash joins');
+      return worker.executePartitionedJoin(task, scope, undefined, progress);
+    }, false);
   }
 
-  private async *runTasks(
-    tasks: Iterable<WorkerTask>,
-    queryId: string,
+  private async *runTasks<T>(
+    tasks: Iterable<T>,
     signal: AbortSignal,
     progress: ExecutionProgress,
     workers: readonly Worker[],
-  ): AsyncIterable<readonly TrinoValue[]> {
+    start: (worker: Worker, task: T, scope: AbortSignal) => Rows,
+    countSplits: boolean,
+  ): Rows {
     if (workers.length === 0) throw new Error('At least one worker is required');
-    const taskIterator = tasks[Symbol.iterator]();
-    const active = new Map<number, RunningTask>();
-    let taskIndex = 0;
+    const source = tasks[Symbol.iterator]();
+    const scope = new AbortController();
+    const taskSignal = AbortSignal.any([signal, scope.signal]);
+    const active = new Set<Cursor>();
+    const ready: Completion[] = [];
     let workerIndex = 0;
+    let exhausted = false;
+    let wake: (() => void) | undefined;
+    const notify = () => wake?.();
 
-    const scheduleNext = (): boolean => {
-      const next = taskIterator.next();
-      if (next.done) return false;
-      const index = taskIndex++;
-      const worker = workers[workerIndex % workers.length];
-      workerIndex++;
-      if (worker === undefined) throw new Error('Worker assignment failed');
-      progress.workerIds.add(worker.id);
-      progress.runningSplits++;
-      const iterator = worker.execute(next.value, signal)[Symbol.asyncIterator]();
-      active.set(index, { iterator, result: nextResult(index, iterator) });
-      return true;
-    };
-
-    const scheduleAvailable = () => {
-      while (!signal.aborted && active.size < this.maxConcurrentTasks && scheduleNext()) {
-        continue;
+    // One outstanding read per cursor. Observe failures even while the consumer
+    // is paused at yield, and cancel sibling requests before closing iterators.
+    const read = async (cursor: Cursor) => {
+      try {
+        const row = await cursor.next();
+        if (!taskSignal.aborted) ready.push({ cursor, row });
+      } catch (error) {
+        if (taskSignal.aborted) return;
+        ready.push({ error });
+        scope.abort();
       }
+      notify();
     };
-
-    scheduleAvailable();
+    signal.addEventListener('abort', notify, { once: true });
     try {
-      while (active.size > 0 && !signal.aborted) {
-        const finished = await Promise.race([...active.values()].map((task) => task.result));
-        const running = active.get(finished.taskIndex);
-        active.delete(finished.taskIndex);
-        if (running === undefined) continue;
-        if (finished.row.done) {
-          progress.runningSplits--;
-          progress.completedSplits++;
-          scheduleAvailable();
+      while (!signal.aborted) {
+        while (!exhausted && !taskSignal.aborted && active.size < this.maxConcurrentTasks) {
+          const next = source.next();
+          if (next.done) {
+            exhausted = true;
+            break;
+          }
+          const worker = workers[workerIndex++ % workers.length];
+          if (!worker) throw new Error('Worker assignment failed');
+          const cursor = start(worker, next.value, taskSignal)[Symbol.asyncIterator]();
+          active.add(cursor);
+          progress.workerIds.add(worker.id);
+          if (countSplits) progress.runningSplits++;
+          void read(cursor);
+        }
+        if (!active.size || signal.aborted) break;
+        const finished = ready.shift();
+        if (!finished) {
+          await new Promise<void>((resolve) => { wake = resolve; });
+          wake = undefined;
           continue;
         }
-        active.set(finished.taskIndex, {
-          iterator: running.iterator,
-          result: nextResult(finished.taskIndex, running.iterator),
-        });
-        scheduleAvailable();
-        yield finished.row.value;
-      }
-    } finally {
-      for (const task of active.values()) {
-        progress.runningSplits = Math.max(0, progress.runningSplits - 1);
-        const closing = task.iterator.return?.();
-        if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
-      }
-      active.clear();
-    }
-  }
-
-  private async *runJoinTasks(
-    tasks: readonly PartitionedJoinTask[],
-    signal: AbortSignal,
-    progress: ExecutionProgress,
-    workers: readonly Worker[],
-  ): AsyncIterable<readonly TrinoValue[]> {
-    if (workers.length === 0) throw new Error('At least one worker is required');
-    const active = new Map<number, RunningTask>();
-    let taskIndex = 0;
-    let workerIndex = 0;
-
-    const scheduleNext = (): boolean => {
-      const task = tasks[taskIndex];
-      if (task === undefined) return false;
-      const worker = workers[workerIndex % workers.length];
-      workerIndex++;
-      if (worker === undefined || worker.executePartitionedJoin === undefined) {
-        throw new Error('Worker does not support partitioned hash joins');
-      }
-      const index = taskIndex++;
-      progress.workerIds.add(worker.id);
-      const iterator = worker.executePartitionedJoin(task, signal, undefined, progress)[Symbol.asyncIterator]();
-      active.set(index, { iterator, result: nextResult(index, iterator) });
-      return true;
-    };
-
-    const scheduleAvailable = () => {
-      while (!signal.aborted && active.size < this.maxConcurrentTasks && scheduleNext()) continue;
-    };
-
-    scheduleAvailable();
-    try {
-      while (active.size > 0 && !signal.aborted) {
-        const finished = await Promise.race([...active.values()].map((task) => task.result));
-        const running = active.get(finished.taskIndex);
-        active.delete(finished.taskIndex);
-        if (running === undefined) continue;
+        if ('error' in finished) throw finished.error;
         if (finished.row.done) {
-          scheduleAvailable();
-          continue;
+          active.delete(finished.cursor);
+          if (countSplits) {
+            progress.runningSplits--;
+            progress.completedSplits++;
+          }
+        } else {
+          if (!taskSignal.aborted) void read(finished.cursor);
+          yield finished.row.value;
         }
-        active.set(finished.taskIndex, {
-          iterator: running.iterator,
-          result: nextResult(finished.taskIndex, running.iterator),
-        });
-        scheduleAvailable();
-        yield finished.row.value;
       }
     } finally {
-      for (const task of active.values()) {
-        const closing = task.iterator.return?.();
-        if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
+      signal.removeEventListener('abort', notify);
+      if (active.size) scope.abort();
+      if (countSplits) progress.runningSplits -= active.size;
+      for (const cursor of active) {
+        // A worker may still be blocked in next(), or throw during cleanup.
+        void Promise.resolve().then(() => cursor.return?.()).catch(() => undefined);
       }
-      active.clear();
+      if (!exhausted) source.return?.();
     }
   }
 }
@@ -207,11 +172,3 @@ function* createTasks(
     };
   }
 }
-
-function nextResult(
-  taskIndex: number,
-  iterator: AsyncIterator<readonly TrinoValue[]>,
-): RunningTask['result'] {
-  return iterator.next().then((row) => ({ taskIndex, row }));
-}
-

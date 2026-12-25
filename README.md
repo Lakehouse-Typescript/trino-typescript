@@ -88,6 +88,12 @@ npm install
 npm test
 ```
 
+Run `npx tsx --test test/worker-lifecycle.test.ts` to compare a local scan with two HTTP workers.
+Each worker reads an identical four-row fixture. The scan returns `[2, 5, 5, 9]` after sorting
+and completes four splits. The test then disconnects one worker, checks that the failed query
+has zero running splits, and repeats the scan on the survivor. A separate case checks that
+closing the result stream cancels blocked reads.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
