@@ -24,7 +24,6 @@ import type {
   FormatVersion,
   IcebergType,
   PartitionDefinition,
-  Schema as IcebergSchema,
   TypeDefinition,
 } from 'iceberg-typescript';
 import type {
@@ -54,6 +53,9 @@ import { checkedInteger, normalizeUuid, uuidFromBytes } from '../sql/primitives.
 import { formatTemporalValue, temporalEpochMilliseconds, temporalTypeForIceberg, temporalTypeParameters, temporalValue } from '../sql/temporal.js';
 import { arrayType, coerceNestedValue, mapType, parseComplexType, rowType, type RowTypeField } from '../sql/complex.js';
 import { variantFromBinary } from '../sql/variant-codec.js';
+
+// Iceberg 0.9 accepts mutable schemas, while newer releases return immutable schemas.
+type IcebergSchema = Parameters<typeof partitionBy>[0];
 
 interface IcebergTableContext {
   readonly identifier: {
