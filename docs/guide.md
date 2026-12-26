@@ -647,9 +647,9 @@ when serializing API results in your application.
   `NUMERIC_HISTOGRAM`, `TDIGEST_AGG`, `QDIGEST_AGG`, and `MAKE_SET_DIGEST`.
   HyperLogLog, T-Digest, and Q-Digest sketches support `MERGE`. Set digests support
   `MERGE_SET_DIGEST`. Each sketch supports binary casts for storage and exchange.
-  Aggregate `DISTINCT` and
-  `FILTER` clauses work in grouped and window queries, and grouped `ARRAY_AGG`
-  supports ordered inputs. `MAP_AGG`, `MULTIMAP_AGG`, and `LISTAGG` also
+  Aggregate `DISTINCT` works in grouped and window queries. Grouped
+  aggregates also support `FILTER`, and grouped `ARRAY_AGG` supports ordered inputs.
+  `MAP_AGG`, `MULTIMAP_AGG`, and `LISTAGG` also
   support ordering within each group.
 - `PIVOT` relations with one or multiple pivot columns, aliased value groups,
   aggregate expressions and filters, optional `GROUP BY` with grouping sets,
@@ -672,6 +672,11 @@ when serializing API results in your application.
   including decimal and temporal ordering, frame exclusions,
   ranking functions, `lead`/`lag`, value functions, and aggregate windows.
   Window results are computed after `HAVING` and before final ordering.
+  Value functions respect nulls by default. With `IGNORE NULLS`,
+  `lead(x, 2)` looks for the second non-null value after the current row,
+  and `lag(x, 2)` looks backward. Offset zero returns the current value,
+  even when it is null. A default applies only when the target is outside
+  the partition. The value and default must have a common type.
 - `UNION`, `INTERSECT`, and `EXCEPT` with `ALL` and `DISTINCT` semantics,
   including `CORRESPONDING` name matching, `INTERSECT` precedence, and
   query-level ordering and limits.

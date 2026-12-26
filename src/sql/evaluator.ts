@@ -554,6 +554,16 @@ export function expressionType(
       }
       if (expression.over !== undefined) {
         const name = expression.name.toLowerCase();
+        if ((name === 'lead' || name === 'lag') && expression.arguments.length === 3) {
+          const types = expression.arguments.map((argument) => expressionType(argument, columns, subqueryTypes));
+          expression.resolvedArgumentTypes = types;
+          try {
+            expression.resolvedResultType = commonResultType([types[0]!, types[2]!]);
+          } catch {
+            throw new TrinoSqlError('FUNCTION_NOT_FOUND', `No matching function for ${name}(${types.join(', ')})`);
+          }
+          return expression.resolvedResultType;
+        }
         if (['row_number', 'rank', 'dense_rank', 'ntile', 'count'].includes(name)) return 'bigint';
         if (name === 'percent_rank' || name === 'cume_dist') return 'double';
         if (isAggregateFunction(name)) {

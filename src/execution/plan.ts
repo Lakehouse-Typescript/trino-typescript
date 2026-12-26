@@ -632,6 +632,19 @@ function validateWindowFunction(
             ? expression.arguments.length <= 1
             : aggregate ? validAggregateArity(name, expression.arguments.length) : expression.arguments.length === 1;
   if (!arityValid) throw new Error(`${name} has an invalid number of arguments`);
+  if (name === 'lead' || name === 'lag' || name === 'nth_value' || name === 'ntile') {
+    const offset = expression.arguments[name === 'ntile' ? 0 : 1];
+    if (offset !== undefined) {
+      const type = expressionType(offset, columns, subqueryTypes);
+      if (type !== 'unknown' && !isIntegerType(type)) {
+        throw new TrinoSqlError('FUNCTION_NOT_FOUND', `${name} requires a bigint argument, got ${type}`);
+      }
+    }
+    // An ORDER BY window may not appear in the projection list.
+    if (expression.arguments.length === 3 && expression.resolvedArgumentTypes === undefined) {
+      expressionType(expression, columns, subqueryTypes);
+    }
+  }
   if (expression.nullTreatment !== undefined && !value.has(name)) {
     throw new Error(`${expression.name} does not support IGNORE NULLS or RESPECT NULLS`);
   }
