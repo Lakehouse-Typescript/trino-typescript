@@ -1,7 +1,7 @@
 {
   "name": "trino-typescript",
   "version": "0.2.0",
-  "description": "Run distributed SQL queries in TypeScript with a Trino-compatible coordinator and workers.",
+  "description": "Run distributed SQL queries with a Trino-compatible coordinator and HTTP workers written in TypeScript.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Lakehouse-Typescript/trino-typescript.git"

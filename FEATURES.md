@@ -1,4 +1,6 @@
-# Trino features
+# Trino TypeScript features
+
+[Quick start](README.md#quick-start) · [trino-typescript](README.md)
 
 ## Run SQL in a process
 

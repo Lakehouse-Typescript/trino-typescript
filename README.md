@@ -1,11 +1,9 @@
-# trino-typescript
+# Trino TypeScript — Distributed SQL queries
+
+Run distributed SQL queries with a Trino-compatible coordinator and HTTP workers written in TypeScript. Connect data sources through the connector interface and submit queries over the direct client protocol.
 
 Node.js 22.15+ · [`npm install trino-typescript`][lh-pkg] ·
 [Ecosystem][lh-hub]
-
-A TypeScript implementation of Trino's distributed SQL engine interfaces. The
-project includes a coordinator, HTTP workers, a connector interface, and the
-direct client protocol.
 
 [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Guides](docs/index.md) · [Development](#development) · [License](LICENSE)
 
