@@ -142,7 +142,7 @@ import {
   planQuery,
   type JoinSource,
   type JsonTableSource,
-  type OutputSortItem,
+  type QueryPostProcessPlan,
   type PlanSource,
   type QueryPlan,
   type RelationSource,
@@ -155,6 +155,7 @@ import {
   type UnnestSource,
 } from './plan.js';
 import { SplitScheduler } from './scheduler.js';
+import { TopN } from './top-n.js';
 import type { ExecutionProgress, ExchangeSink, ExchangeTarget, PartitionedJoinTask, Projection } from './task.js';
 import { addInput, createAccumulator, encodeAccumulator, finalizeAccumulator, mergeAccumulator } from './aggregation.js';
 import { evaluateWindowedRows } from './window.js';
@@ -2770,11 +2771,7 @@ export class QueryEngine {
     }
     if (plan.kind === 'postProcess') {
       yield* postProcessRows(
-        plan.sortItems,
-        plan.offset,
-        plan.limit,
-        plan.fetch,
-        plan.outputColumns.length,
+        plan,
         this.executePlan(plan.input, `${queryId}.input`, signal, progress, correlationRows),
         signal,
       );
@@ -3631,18 +3628,7 @@ export class QueryEngine {
       plan.aggregate ? aggregateRows(plan, workerRows, signal, evaluationContext) : workerRows,
       signal,
     );
-    if (plan.sortItems.length === 0) {
-      yield* distinctAndLimit(plan, projectedRows, signal);
-      return;
-    }
-
-    const rows: (readonly TrinoValue[])[] = [];
-    for await (const row of projectedRows) {
-      if (signal.aborted) return;
-      rows.push(row);
-    }
-    rows.sort((left, right) => compareRows(plan, left, right));
-    yield* distinctAndLimit(plan, rowsAsAsync(rows), signal);
+    yield* postProcessRows(plan, projectedRows, signal);
   }
 }
 
@@ -4256,77 +4242,6 @@ function coerceSetValue(value: TrinoValue, type: QueryColumn['type'], context = 
 
 function setRowKey(row: readonly TrinoValue[]): string {
   return JSON.stringify(row.map(trinoValueKey));
-}
-
-async function* postProcessRows(
-  sortItems: readonly OutputSortItem[],
-  offset: number | undefined,
-  limit: number | undefined,
-  fetch: SelectPlan['fetch'],
-  columnCount: number,
-  input: AsyncIterable<readonly TrinoValue[]>,
-  signal: AbortSignal,
-): AsyncIterable<readonly TrinoValue[]> {
-  const rowLimit = fetch?.count ?? limit;
-  const withTies = fetch?.withTies === true;
-  if (rowLimit === 0) return;
-  if (withTies && sortItems.length === 0) throw new Error('FETCH WITH TIES requires ORDER BY');
-  if (sortItems.length === 0) {
-    let emitted = 0;
-    let skipped = 0;
-    for await (const row of input) {
-      if (signal.aborted) return;
-      if (skipped < (offset ?? 0)) {
-        skipped++;
-        continue;
-      }
-      yield row.slice(0, columnCount);
-      emitted++;
-      if (rowLimit !== undefined && emitted >= rowLimit) return;
-    }
-    return;
-  }
-
-  const rows: (readonly TrinoValue[])[] = [];
-  for await (const row of input) {
-    if (signal.aborted) return;
-    rows.push(row.slice(0, columnCount));
-  }
-  rows.sort((left, right) => compareOutputRows(sortItems, left, right));
-  let emitted = 0;
-  let skipped = 0;
-  let tieBoundary: readonly TrinoValue[] | undefined;
-  for (const row of rows) {
-    if (signal.aborted) return;
-    if (skipped < (offset ?? 0)) {
-      skipped++;
-      continue;
-    }
-    if (rowLimit !== undefined && emitted >= rowLimit) {
-      if (withTies && tieBoundary !== undefined && compareOutputRows(sortItems, tieBoundary, row) === 0) {
-        yield row;
-        continue;
-      }
-      return;
-    }
-    yield row;
-    emitted++;
-    if (withTies && rowLimit !== undefined && emitted === rowLimit) tieBoundary = row;
-  }
-}
-
-function compareOutputRows(
-  sortItems: readonly OutputSortItem[],
-  left: readonly TrinoValue[],
-  right: readonly TrinoValue[],
-): number {
-  for (const item of sortItems) {
-    const a = left[item.rowIndex] ?? null;
-    const b = right[item.rowIndex] ?? null;
-    const order = compareSortValues(a, b, item);
-    if (order !== 0) return order;
-  }
-  return 0;
 }
 
 function resolveStatementTarget(
@@ -5017,7 +4932,7 @@ function buildExplainNode(plan: QueryPlan): ExplainNode {
   }
   if (plan.kind === 'postProcess') {
     let input = buildExplainNode(plan.input);
-    if (plan.sortItems.length > 0) input = explainNode('Sort', plan.sortItems.map((item) => `column ${item.rowIndex + 1} ${item.direction} NULLS ${item.nulls}`), [input]);
+    if (plan.sortItems.length > 0) input = explainNode(sortNodeName(plan), plan.sortItems.map((item) => `column ${item.rowIndex + 1} ${item.direction} NULLS ${item.nulls}`), [input]);
     if (plan.offset !== undefined) input = explainNode(`Offset[${plan.offset}]`, [], [input]);
     if (plan.limit !== undefined) input = explainNode(`Limit[${plan.limit}]`, [], [input]);
     if (plan.fetch !== undefined) input = explainNode(`Fetch[${plan.fetch.count}${plan.fetch.withTies ? ' WITH TIES' : ''}]`, [], [input]);
@@ -5060,7 +4975,7 @@ function buildExplainNode(plan: QueryPlan): ExplainNode {
     `${projection.name} := ${formatExplainExpression(projection.expression)}`), [input]);
   if (plan.distinct) input = explainNode('Distinct', [], [input]);
   if (plan.sortItems.length > 0) {
-    input = explainNode('Sort', plan.sortItems.map((item) =>
+    input = explainNode(sortNodeName(plan), plan.sortItems.map((item) =>
       `${formatExplainExpression(item.expression)} ${item.direction} NULLS ${item.nulls}`), [input]);
   }
   if (plan.offset !== undefined) input = explainNode(`Offset[${plan.offset}]`, [], [input]);
@@ -6619,20 +6534,52 @@ async function* aggregateRows(
   }
 }
 
-async function* distinctAndLimit(
-  plan: SelectPlan,
+type OrderedPlan = SelectPlan | QueryPostProcessPlan;
+
+function topNCount(plan: OrderedPlan): number | undefined {
+  // DISTINCT can discard rows after sorting, and WITH TIES can emit more than the limit.
+  if ((plan.kind === 'select' && plan.distinct) || plan.fetch?.withTies) return undefined;
+  const limit = plan.fetch?.count ?? plan.limit;
+  if (limit === undefined) return undefined;
+  const count = (plan.offset ?? 0) + limit;
+  return Number.isSafeInteger(count) ? count : undefined;
+}
+
+function sortNodeName(plan: OrderedPlan): string {
+  const count = topNCount(plan);
+  return count === undefined ? 'Sort' : `TopN[${count}]`;
+}
+
+async function* postProcessRows(
+  plan: OrderedPlan,
   input: AsyncIterable<readonly TrinoValue[]>,
   signal: AbortSignal,
 ): AsyncIterable<readonly TrinoValue[]> {
-  const seen = plan.distinct ? new Set<string>() : undefined;
-  const offset = plan.offset ?? 0;
   const limit = plan.fetch?.count ?? plan.limit;
+  if (limit === 0) return;
+  const offset = plan.offset ?? 0;
   const withTies = plan.fetch?.withTies === true;
+  let rows: AsyncIterable<readonly TrinoValue[]> | Iterable<readonly TrinoValue[]> = input;
+  if (plan.sortItems.length > 0) {
+    const count = topNCount(plan);
+    const compare = (a: readonly TrinoValue[], b: readonly TrinoValue[]) => compareRows(plan, a, b);
+    const top = count === undefined ? undefined : new TopN(count, compare);
+    const all: (readonly TrinoValue[])[] = [];
+    for await (const row of input) {
+      if (signal.aborted) return;
+      if (top) top.add(row);
+      else all.push(row);
+    }
+    if (signal.aborted) return;
+    rows = top ? top.sorted() : all.sort(compare);
+  }
+
+  const seen = plan.kind === 'select' && plan.distinct ? new Set<string>() : undefined;
   let emitted = 0;
   let skipped = 0;
   let tieBoundary: readonly TrinoValue[] | undefined;
   let work = 0;
-  for await (const row of input) {
+  for await (const row of rows) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     const output = row.slice(0, plan.outputColumns.length);
@@ -6645,20 +6592,16 @@ async function* distinctAndLimit(
       skipped++;
       continue;
     }
-    if (limit !== undefined && emitted >= limit) {
-      if (withTies && tieBoundary !== undefined && compareRows(plan, tieBoundary, row) === 0) {
-        yield output;
-        continue;
-      }
-      return;
-    }
+    if (tieBoundary !== undefined && compareRows(plan, tieBoundary, row) !== 0) return;
     yield output;
-    emitted++;
-    if (withTies && limit !== undefined && emitted === limit) tieBoundary = row;
+    if (++emitted === limit) {
+      if (!withTies) return;
+      tieBoundary = row;
+    }
   }
 }
 
-function compareRows(plan: SelectPlan, left: readonly TrinoValue[], right: readonly TrinoValue[]): number {
+function compareRows(plan: OrderedPlan, left: readonly TrinoValue[], right: readonly TrinoValue[]): number {
   for (const item of plan.sortItems) {
     const a = left[item.rowIndex] ?? null;
     const b = right[item.rowIndex] ?? null;
@@ -6696,10 +6639,6 @@ async function* normalizeProjectionRows(
     }
     yield normalized;
   }
-}
-
-async function* rowsAsAsync(rows: readonly (readonly TrinoValue[])[]): AsyncIterable<readonly TrinoValue[]> {
-  yield* rows;
 }
 
 async function* recordsAsAsync(rows: readonly Row[]): AsyncIterable<Row> {

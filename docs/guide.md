@@ -598,6 +598,11 @@ when serializing API results in your application.
 - `SELECT` with constants, column references, aliases, `DISTINCT`, `WHERE`,
   `LIMIT`, `OFFSET`, and `FETCH FIRST/NEXT`, including `WITH TIES` for ordered
   results.
+- For `ORDER BY` with `LIMIT` or `FETCH ... ONLY`, the coordinator scans all input
+  but keeps at most `OFFSET + LIMIT` candidate rows for sorting. For example,
+  `ORDER BY score DESC OFFSET 10 LIMIT 5` shows `TopN[15]` in `EXPLAIN`.
+  Equal keys retain arrival order. Add a unique final sort key for repeatable
+  results across workers. `SELECT DISTINCT` and `FETCH ... WITH TIES` use a full sort.
 - `TABLE name` reads a relation and can be used in subqueries and set operations.
 - `TABLESAMPLE BERNOULLI (percentage)` samples rows independently.
   `TABLESAMPLE SYSTEM (percentage)` samples connector splits on table scans.
