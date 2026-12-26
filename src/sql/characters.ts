@@ -14,6 +14,21 @@ export function codePointLength(value: string): number {
   return [...value].length;
 }
 
+// UTF-8 byte order follows Unicode code points, unlike JavaScript's UTF-16 order.
+// For CHAR, compare the shorter operand as if extended with trailing spaces.
+export function compareText(left: string, right: string, spacePadded = false): number {
+  if (left === right) return 0;
+  const end = spacePadded ? Math.max(left.length, right.length) : Math.min(left.length, right.length);
+  for (let i = 0; i < end;) {
+    const a = left.codePointAt(i) ?? 0x20;
+    const b = right.codePointAt(i) ?? 0x20;
+    if (a !== b) return a < b ? -1 : 1;
+    i += a > 0xffff ? 2 : 1;
+  }
+  if (spacePadded || left.length === right.length) return 0;
+  return left.length < right.length ? -1 : 1;
+}
+
 export function simpleUnicodeCase(value: string, upper: boolean): string {
   const ranges = upper ? UPPER_CASE_RANGES : LOWER_CASE_RANGES;
   let result = '';

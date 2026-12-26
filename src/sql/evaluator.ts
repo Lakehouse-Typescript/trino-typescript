@@ -54,7 +54,7 @@ import {
   quantileDigestValueType,
   varcharType,
 } from '../types.js';
-import { codePointLength, MAX_VARCHAR_LENGTH, normalizeCharacterValue, simpleUnicodeCase, trimCharPadding } from './characters.js';
+import { codePointLength, compareText, MAX_VARCHAR_LENGTH, normalizeCharacterValue, simpleUnicodeCase, trimCharPadding } from './characters.js';
 import { normalizeName } from '../connectors/connector.js';
 import {
   decimalArithmetic,
@@ -1219,13 +1219,15 @@ export function compareValues(left: TrinoValue, right: TrinoValue): number {
     return Buffer.compare(Buffer.from(geometryBytes(left)), Buffer.from(geometryBytes(right)));
   }
   if (isJsonValue(left) || isJsonValue(right)) throw new Error('JSON values cannot be compared');
+  if (typeof left === 'string' && typeof right === 'string') return compareText(left, right);
   if (isCharValue(left) || isCharValue(right)) {
+    if (isCharValue(left) && isCharValue(right)) return compareText(left.value, right.value, true);
     if (!(isCharValue(left) || typeof left === 'string') || !(isCharValue(right) || typeof right === 'string')) {
       throw new Error('Cannot compare values with different types');
     }
     const a = isCharValue(left) ? trimCharPadding(left.value) : left;
     const b = isCharValue(right) ? trimCharPadding(right.value) : right;
-    return a < b ? -1 : a > b ? 1 : 0;
+    return compareText(a, b);
   }
   const complexOrder = compareComplexValues(left, right, compareValues);
   if (complexOrder !== undefined) return complexOrder;

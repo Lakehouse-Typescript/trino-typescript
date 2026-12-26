@@ -35,7 +35,7 @@ import {
 } from '../types.js';
 import { variantContainsNaN, variantKey } from './variant-key.js';
 import { geometryBytes } from './geometry-io.js';
-import { codePointLength, MAX_CHAR_LENGTH, MAX_VARCHAR_LENGTH, normalizeCharacterValue, trimCharPadding } from './characters.js';
+import { codePointLength, compareText, MAX_CHAR_LENGTH, MAX_VARCHAR_LENGTH, normalizeCharacterValue, trimCharPadding } from './characters.js';
 import { TrinoSqlError } from './errors.js';
 import {
   decimalCanonicalString,
@@ -707,8 +707,9 @@ function valueKeyParts(value: TrinoValue): unknown {
   if (isArrayValue(value)) return ['array', value.values.map(valueKeyParts)];
   if (isRowValue(value)) return ['row', value.values.map(valueKeyParts)];
   if (isMapValue(value)) {
+    // Locale collation can tie distinct keys and make the hash depend on insertion order.
     const entries = value.entries.map(([key, item]) => [valueKeyParts(key), valueKeyParts(item)] as const)
-      .sort((left, right) => JSON.stringify(left[0]).localeCompare(JSON.stringify(right[0])));
+      .sort((left, right) => compareText(JSON.stringify(left[0]), JSON.stringify(right[0])));
     return ['map', entries];
   }
   return [typeof value, String(value)];

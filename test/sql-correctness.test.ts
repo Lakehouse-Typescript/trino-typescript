@@ -37,6 +37,39 @@ test('integer and scientific-notation literals keep distinct SQL types', async (
   assert.deepEqual(result.columns.map(({ type }) => type), ['integer', 'integer', 'double']);
 });
 
+test('VARCHAR comparisons, ordering and extrema follow UTF-8 order across the BMP boundary', async () => {
+  const engine = createEngine();
+  const input = "FROM (VALUES ('x😀'), ('xＺ'), ('x中'), ('x'), ('x😁')) t(s)";
+  const sorted = [['x'], ['x中'], ['xＺ'], ['x😀'], ['x😁']];
+  assert.deepEqual((await execute(engine, "SELECT 'x😀' > 'xＺ', 'x😀' < 'x😁'")).rows, [[true, true]]);
+  assert.deepEqual((await execute(engine, 'SELECT s ' + input + ' ORDER BY s')).rows, sorted);
+  assert.deepEqual((await execute(engine, 'SELECT s ' + input + ' ORDER BY s LIMIT 3')).rows, sorted.slice(0, 3));
+  assert.deepEqual((await execute(engine, "SELECT min(s), max(s) FROM (VALUES ('😀'), ('Ｚ')) t(s)")).rows,
+    [['Ｚ', '😀']]);
+});
+
+test('CHAR compares the missing suffix as spaces while VARCHAR keeps prefix order', async () => {
+  const result = await execute(createEngine(), `
+    SELECT CAST('a' AS CHAR(2)) > CAST('a' || chr(1) AS CHAR(2)),
+           CAST('a ' || chr(1) AS CHAR(3)) < CAST('a' AS CHAR(1)),
+           CAST('a' AS CHAR(1)) = CAST('a' AS CHAR(4)),
+           CAST('a' AS CHAR(1)) < CAST('a!' AS CHAR(2)),
+           'a' < 'a' || chr(1), 'a' <> 'a '
+  `);
+  assert.deepEqual(result.rows, [[true, true, true, true, true, true]]);
+});
+
+test('map identity, DISTINCT and hash joins ignore entry order even for canonically equivalent keys', async () => {
+  const engine = createEngine();
+  const a = "map(ARRAY['\u00e9', 'e\u0301'], ARRAY[1, 2])";
+  const b = "map(ARRAY['e\u0301', '\u00e9'], ARRAY[2, 1])";
+  const c = "map(ARRAY['e\u0301', '\u00e9'], ARRAY[1, 2])";
+  assert.deepEqual((await execute(engine, `SELECT ${a} = ${b}, ${a} IS NOT DISTINCT FROM ${b}, ${a} IS DISTINCT FROM ${c}`)).rows,
+    [[true, true, true]]);
+  assert.deepEqual((await execute(engine, `SELECT count(DISTINCT x) FROM (VALUES (${a}), (${b}), (${c})) t(x)`)).rows, [[2n]]);
+  assert.deepEqual((await execute(engine, `SELECT count(*) FROM (VALUES (${a})) t(x) JOIN (VALUES (${b})) u(y) ON x = y`)).rows, [[1n]]);
+});
+
 test('expression keys preserve special floating-point values', () => {
   const keys = [null, NaN, Infinity, -Infinity, 0, -0].map((value) =>
     expressionKey({ kind: 'literal', value, type: 'double' }));
