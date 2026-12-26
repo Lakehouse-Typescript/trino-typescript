@@ -1,10 +1,36 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { RestCatalog } from 'iceberg-typescript';
 import { CatalogManager } from './connectors/connector.js';
 import { IcebergRestConnector } from './connectors/iceberg-rest.js';
 import { MemoryConnector } from './connectors/memory.js';
 import { createTrinoServer } from './server.js';
 import { createTrinoWorkerServer } from './worker-server.js';
+
+const invokedName = process.argv[1]?.split(/[\\/]/).pop();
+const cliName = invokedName === 'trino-ts' || invokedName === 'trino-typescript'
+  ? invokedName
+  : 'trino-server';
+if (process.argv.length === 3 && process.argv[2] === '--version') {
+  const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+  console.log(version);
+  process.exit(0);
+}
+if (process.argv.length === 3 && ['--help', '-h', 'help'].includes(process.argv[2] ?? '')) {
+  console.log(`Usage: ${cliName} [options]
+
+Start a Trino coordinator or worker. Set TRINO_ROLE to coordinator or worker.
+TRINO_HTTP_HOST and TRINO_HTTP_PORT select the listening address.
+
+Options:
+  -h, --help  Show this help
+  --version   Print the version`);
+  process.exit(0);
+}
+if (process.argv.length > 2) {
+  console.error(`${cliName}: Unexpected argument ${process.argv[2]}. Run ${cliName} --help for usage.`);
+  process.exit(2);
+}
 
 const host = process.env.TRINO_HTTP_HOST ?? '127.0.0.1';
 const role = process.env.TRINO_ROLE ?? 'coordinator';

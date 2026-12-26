@@ -41,6 +41,9 @@ try {
 
 ### Start the coordinator
 
+With `trino-typescript` installed, run `npx trino-server` to start the coordinator.
+The aliases are `trino-ts` and `trino-typescript`.
+
 Use Node.js 22.15 or later from a checkout:
 
 ```sh
