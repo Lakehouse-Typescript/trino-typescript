@@ -113,6 +113,16 @@ and completes four splits. The test then disconnects one worker, checks that the
 has zero running splits, and repeats the scan on the survivor. A separate case checks that
 closing the result stream cancels blocked reads.
 
+### Check a bounded sort
+
+The Top N fixtures track the heap size and preserve the earliest rows on
+equal keys. They also check that a sort key can span splits while staying out
+of the returned columns.
+
+```sh
+node --import tsx --test test/top-n.test.ts
+```
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
