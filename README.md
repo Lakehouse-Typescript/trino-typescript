@@ -44,6 +44,11 @@ Safe integer IDs arrive as JavaScript numbers. Follow `nextPage` until it
 is absent, even if a page contains no rows. If you stop early, call
 `cancel` with the query ID as shown in the `finally` block.
 
+For a one-row preview, change the SQL to
+`SELECT id FROM orders ORDER BY id LIMIT 1`. A page size of one controls
+how many rows arrive together. The SQL limit controls how many rows the
+query returns across all pages.
+
 ### Start the coordinator
 
 With `trino-typescript` installed, run `npx trino-server` to start the coordinator.
