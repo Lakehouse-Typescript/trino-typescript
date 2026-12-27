@@ -100,6 +100,13 @@ Use `await using` for both server factories in TypeScript. Declare workers
 before the coordinator so the coordinator stops accepting new queries first.
 Each scope exit awaits the server's `close()` method.
 
+## Narrow caught errors
+
+Import `isTrinoSqlError` from `trino-typescript/errors`.
+`isTrinoSqlError(error, 'SYNTAX_ERROR')` narrows `error.errorName` to
+`'SYNTAX_ERROR'`. Pass several values to match any of them, or just `error` to
+match the class.
+
 ## Development
 
 ```sh

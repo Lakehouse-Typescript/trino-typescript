@@ -59,3 +59,19 @@ export function isTryableError(error: unknown): boolean {
     'JSON_VALUE_RESULT_ERROR', 'PATH_EVALUATION_ERROR',
   ].includes(error.errorName);
 }
+
+/** Match TrinoSqlError and optionally narrow its errorName. */
+export function isTrinoSqlError<
+  Value extends TrinoSqlError['errorName'],
+>(
+  error: unknown, name: Value, ...others: Value[]
+): error is TrinoSqlError & { readonly errorName: Value };
+export function isTrinoSqlError(
+  error: unknown, ...names: TrinoSqlError['errorName'][]
+): error is TrinoSqlError;
+export function isTrinoSqlError(
+  error: unknown, ...names: TrinoSqlError['errorName'][]
+): error is TrinoSqlError {
+  return error instanceof TrinoSqlError &&
+    (names.length === 0 || names.includes(error.errorName));
+}
