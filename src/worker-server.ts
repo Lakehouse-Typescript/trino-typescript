@@ -38,7 +38,7 @@ export interface TrinoWorkerServer {
   close(): Promise<void>;
 }
 
-export function createTrinoWorkerServer(options: TrinoWorkerServerOptions): TrinoWorkerServer {
+export function createTrinoWorkerServer(options: TrinoWorkerServerOptions): TrinoWorkerServer & AsyncDisposable {
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 8081;
   const authToken = options.authToken;
@@ -100,6 +100,9 @@ export function createTrinoWorkerServer(options: TrinoWorkerServerOptions): Trin
           resolve();
         });
       });
+    },
+    [Symbol.asyncDispose]() {
+      return this.close();
     },
     async close() {
       if (!httpServer.listening) return;

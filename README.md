@@ -94,6 +94,12 @@ Snapshot age governs the history retained for a live branch. The minimum
 keeps at least three snapshots when available. Snapshot expiration applies
 the policy and respects snapshots protected by other references.
 
+## Scope a local cluster
+
+Use `await using` for both server factories in TypeScript. Declare workers
+before the coordinator so the coordinator stops accepting new queries first.
+Each scope exit awaits the server's `close()` method.
+
 ## Development
 
 ```sh

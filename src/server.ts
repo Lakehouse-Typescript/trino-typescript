@@ -34,7 +34,7 @@ export interface TrinoServer {
 
 class RequestTooLargeError extends Error {}
 
-export function createTrinoServer(options: TrinoServerOptions = {}): TrinoServer {
+export function createTrinoServer(options: TrinoServerOptions = {}): TrinoServer & AsyncDisposable {
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 8080;
   const maxRequestBytes = options.maxRequestBytes ?? 1_048_576;
@@ -87,6 +87,9 @@ export function createTrinoServer(options: TrinoServerOptions = {}): TrinoServer
           resolve();
         });
       });
+    },
+    [Symbol.asyncDispose]() {
+      return this.close();
     },
     async close() {
       if (!httpServer.listening) return;
