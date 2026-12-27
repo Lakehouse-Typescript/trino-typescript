@@ -11,6 +11,7 @@ import type {
   WorkerTask,
 } from './execution/task.js';
 import { parseProtocolJson, stringifyProtocolJson } from './protocol/json.js';
+import { ProtocolLines } from './protocol/lines.js';
 import type { ConnectorSession, Row } from './types.js';
 import { hasValidBearerToken, isLoopbackHost } from './http-security.js';
 import { TrinoSqlError } from './sql/errors.js';
@@ -405,13 +406,10 @@ async function readPartitionedJoinTask(
   let metadata: Omit<PartitionedJoinTask, 'leftRows' | 'rightRows'> | undefined;
   const leftRows: PartitionedJoinTask['leftRows'][number][] = [];
   const rightRows: PartitionedJoinTask['rightRows'][number][] = [];
-  let buffer = '';
   let totalBytes = 0;
-  const decoder = new TextDecoder();
+  const lines = new ProtocolLines();
   const consume = (line: string): void => {
-    const trimmed = line.trim();
-    if (trimmed.length === 0) return;
-    const record = parseProtocolJson<{ readonly kind?: string; readonly task?: unknown; readonly row?: unknown }>(trimmed);
+    const record = parseProtocolJson<{ readonly kind?: string; readonly task?: unknown; readonly row?: unknown }>(line);
     if (record.kind === 'header') {
       if (metadata !== undefined || record.task === null || typeof record.task !== 'object' || Array.isArray(record.task)) {
         throw new Error('Join task stream has malformed metadata');
@@ -437,16 +435,9 @@ async function readPartitionedJoinTask(
     const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
     totalBytes += data.length;
     if (totalBytes > maximumBytes) throw new RequestTooLargeError(`Join task request exceeds ${maximumBytes} bytes`);
-    buffer += decoder.decode(data, { stream: true });
-    let newline = buffer.indexOf('\n');
-    while (newline >= 0) {
-      consume(buffer.slice(0, newline));
-      buffer = buffer.slice(newline + 1);
-      newline = buffer.indexOf('\n');
-    }
+    for (const line of lines.decode(data)) consume(line);
   }
-  buffer += decoder.decode();
-  if (buffer.trim().length > 0) consume(buffer);
+  for (const line of lines.decode()) consume(line);
   if (metadata === undefined) throw new Error('Join task stream is missing metadata');
   return { ...metadata, leftRows, rightRows };
 }

@@ -5,7 +5,7 @@ Run distributed SQL queries with a Trino-compatible coordinator and HTTP workers
 Node.js 22.15+ · [`npm install trino-typescript`][lh-pkg] ·
 [Ecosystem][lh-hub]
 
-[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Guides](docs/index.md) · [Development](#development) · [License](LICENSE)
+[Quick start](#quick-start) · [Local cluster](#scope-a-local-cluster) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Guides](docs/index.md) · [Development](#development) · [License](LICENSE)
 
 ## Quick start
 
@@ -40,9 +40,14 @@ try {
 }
 ```
 
-Safe integer IDs arrive as JavaScript numbers. Follow `nextPage` until it
-is absent, even if a page contains no rows. If you stop early, call
+Safe integer IDs arrive as JavaScript numbers. Follow `nextPage` while it is present,
+including on empty pages. If you stop early, call
 `cancel` with the query ID as shown in the `finally` block.
+
+For a consumer such as `namedRows` in `spark-sql` or `iceberg-sql`, pass
+`{ columns: page.columns, rows: page.data }` for each successful page. Use a
+unique alias for each selected column so every value has its own key.
+Passing the arrays directly keeps large integer IDs as `bigint`.
 
 For a one-row preview, change the SQL to
 `SELECT id FROM orders ORDER BY id LIMIT 1`. A page size of one controls

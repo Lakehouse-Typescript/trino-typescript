@@ -81,7 +81,7 @@ DESCRIBE OUTPUT (SELECT value AS result FROM numbers);
 ```
 
 Input descriptions report each parameter position and its inferred type, using
-`unknown` when its type is not determined by the query. Output descriptions
+`unknown` for parameters whose type depends on the bound value. Output descriptions
 include column names, types, sizes, and source table details for direct table
 columns.
 

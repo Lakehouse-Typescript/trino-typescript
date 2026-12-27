@@ -34,6 +34,54 @@ async function values(query: Awaited<ReturnType<typeof scan>>) {
   return result.sort();
 }
 
+test('remote workers decode fragmented UTF-8, multiple records and a final row without a newline', async (t) => {
+  const row = (text: string) => JSON.stringify({ kind: 'row', values: [text] });
+  const bytes = Buffer.from(row('東京') + '\r\n');
+  const body = new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.enqueue(Buffer.from('\n' + row('Zürich') + '\n' + row('Paris')));
+      controller.close();
+    },
+  });
+  t.mock.method(globalThis, 'fetch', async () => new Response(body));
+  const worker = new RemoteWorker('test', 'http://localhost');
+  const rows = worker.execute({ taskId: '1', source: { kind: 'single' }, projections: [] }, new AbortController().signal);
+  assert.deepEqual(await Array.fromAsync(rows), [['東京'], ['Zürich'], ['Paris']]);
+  assert.equal(body.locked, false);
+});
+
+test('an abort interrupts a stalled task and releases the response', async (t) => {
+  const controller = new AbortController();
+  const reason = new Error('query stopped');
+  let canceled: unknown;
+  const body = new ReadableStream({
+    pull() { controller.abort(reason); },
+    cancel(error) { canceled = error; return new Promise(() => {}); },
+  }, { highWaterMark: 0 });
+  t.mock.method(globalThis, 'fetch', async () => new Response(body));
+  const worker = new RemoteWorker('test', 'http://localhost');
+  const rows = worker.execute({ taskId: '1', source: { kind: 'single' }, projections: [] }, controller.signal);
+  await assert.rejects(Array.fromAsync(rows), (error) => error === reason);
+  assert.equal(canceled, reason);
+  assert.equal(body.locked, false);
+});
+
+test('HTTP workers stream join rows in both directions', async (t) => {
+  const server = createTrinoWorkerServer({ catalogs: catalogs(), host: '127.0.0.1', port: 0 });
+  await server.listen();
+  t.after(() => server.close());
+  const address = server.httpServer.address();
+  assert.ok(address && typeof address !== 'string');
+  const worker = new RemoteWorker('test', 'http://127.0.0.1:' + address.port);
+  const label = '東京'.repeat(24_000);
+  const rows = worker.executePartitionedJoin({
+    taskId: 'join', joinType: 'CROSS', leftKeys: ['label'], rightKeys: ['n'], hashKeys: [],
+    leftRows: [{ label }], rightRows: [{ n: 1n }, { n: 2n }],
+  }, new AbortController().signal);
+  assert.deepEqual(await Array.fromAsync(rows), [[label, 1n], [label, 2n]]);
+});
+
 test('two HTTP workers match a local scan and a disconnected worker fails the next scan', async (t) => {
   const workers: RemoteWorker[] = [];
   const servers = [];

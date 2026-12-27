@@ -193,10 +193,11 @@ export class QueryManager {
       if (prepared.clearTransactionId !== undefined) query.clearTransactionId = prepared.clearTransactionId;
       query.state = 'RUNNING';
     } catch (error) {
-      query.state = 'FAILED';
-      query.error = toQueryError(error);
+      query.state = query.controller.signal.aborted ? 'CANCELED' : 'FAILED';
+      if (query.state === 'FAILED') query.error = toQueryError(error);
       query.finishedAt = Date.now();
       this.releaseQueryLease(query);
+      void this.closeRows(query);
       return this.page(query, 0, [], undefined);
     }
     return this.fetchPage(id, 0);
@@ -241,9 +242,7 @@ export class QueryManager {
     query.state = 'CANCELED';
     query.finishedAt = Date.now();
     this.releaseQueryLease(query);
-    const closing = query.iterator?.return?.();
-    delete query.iterator;
-    if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
+    void this.closeRows(query);
     return true;
   }
 
@@ -275,7 +274,7 @@ export class QueryManager {
         else delete query.error;
         query.finishedAt = Date.now();
         this.releaseQueryLease(query);
-        delete query.iterator;
+        void this.closeRows(query);
       }
     }
     const nextPage = query.state === 'RUNNING' ? pageNumber + 1 : undefined;
@@ -290,16 +289,14 @@ export class QueryManager {
   }
 
   private pruneQueries(now: number): void {
-    const terminal = [...this.#queries.values()]
-      .filter((query) => isTerminal(query.state) && query.finishedAt !== undefined)
-      .sort((left, right) => (left.finishedAt ?? 0) - (right.finishedAt ?? 0));
-    for (const query of terminal) {
-      if (now - (query.finishedAt ?? now) >= this.queryRetentionMillis) this.#queries.delete(query.id);
+    let oldest: QueryExecution | undefined;
+    for (const query of this.#queries.values()) {
+      if (!isTerminal(query.state) || query.finishedAt === undefined) continue;
+      if (now - query.finishedAt >= this.queryRetentionMillis) this.#queries.delete(query.id);
+      else if (oldest?.finishedAt === undefined || query.finishedAt < oldest.finishedAt) oldest = query;
     }
-    for (const query of terminal) {
-      if (this.#queries.size < this.maxRetainedQueries) break;
-      this.#queries.delete(query.id);
-    }
+    // One submission needs one free slot. Active queries keep their leases.
+    if (oldest && this.#queries.size >= this.maxRetainedQueries) this.#queries.delete(oldest.id);
   }
 
   private page(
@@ -364,8 +361,18 @@ export class QueryManager {
     this.engine.queryFinished();
   }
 
+  private async closeRows(query: QueryExecution): Promise<void> {
+    const iterator = query.iterator;
+    delete query.iterator;
+    try {
+      await iterator?.return?.();
+    } catch {
+      // Preserve the original query error or cancellation.
+    }
+  }
+
   private scheduleClientTimeout(query: QueryExecution): void {
-    if (query.state !== 'RUNNING') return;
+    if (query.state !== 'RUNNING' || query.inFlight.size > 0) return;
     this.clearClientTimeout(query);
     query.clientTimeout = setTimeout(() => {
       delete query.clientTimeout;
@@ -375,9 +382,7 @@ export class QueryManager {
       query.error = clientTimeoutError(this.clientTimeoutMillis);
       query.finishedAt = Date.now();
       this.releaseQueryLease(query);
-      const closing = query.iterator?.return?.();
-      delete query.iterator;
-      if (closing !== undefined) void Promise.resolve(closing).catch(() => undefined);
+      void this.closeRows(query);
     }, this.clientTimeoutMillis);
     query.clientTimeout.unref?.();
   }

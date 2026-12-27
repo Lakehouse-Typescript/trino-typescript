@@ -3,6 +3,7 @@ import type { Row, TrinoValue } from '../types.js';
 import { evaluate } from '../sql/evaluator.js';
 import { isSqlErrorName, TrinoSqlError } from '../sql/errors.js';
 import { parseProtocolJson, stringifyProtocolJson } from '../protocol/json.js';
+import { ProtocolLines } from '../protocol/lines.js';
 import { addInput, createAccumulator, encodeAccumulator } from './aggregation.js';
 import type {
   ExchangeSink,
@@ -180,11 +181,12 @@ export class RemoteWorker implements Worker {
     if (spilledBytesHeader !== null && progress !== undefined) {
       const spilledBytes = Number(spilledBytesHeader);
       if (!Number.isSafeInteger(spilledBytes) || spilledBytes < 0) {
+        void response.body?.cancel().catch(() => undefined);
         throw new Error(`Worker ${this.id} returned an invalid spilled byte count`);
       }
       progress.spilledBytes += spilledBytes;
     }
-    yield* this.readTaskResponse(response);
+    yield* this.readTaskResponse(response, signal);
   }
 
   async openExchange(exchangeId: string, buildSide: 'left' | 'right'): Promise<void> {
@@ -218,38 +220,33 @@ export class RemoteWorker implements Worker {
       body: stringifyProtocolJson(task),
       signal,
     });
-    yield* this.readTaskResponse(response);
+    yield* this.readTaskResponse(response, signal);
   }
 
-  private async *readTaskResponse(response: Response): AsyncIterable<readonly TrinoValue[]> {
+  private async *readTaskResponse(response: Response, signal: AbortSignal): AsyncIterable<readonly TrinoValue[]> {
     if (!response.ok) {
       throw new Error(`Worker ${this.id} returned HTTP ${response.status}: ${await response.text()}`);
     }
     if (response.body === null) throw new Error(`Worker ${this.id} returned an empty task stream`);
 
     const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffered = '';
-    let fullyRead = false;
+    const lines = new ProtocolLines();
+    const cancel = () => { void reader.cancel(signal.reason).catch(() => undefined); };
+    signal.addEventListener('abort', cancel, { once: true });
     try {
       while (true) {
+        signal.throwIfAborted();
         const chunk = await reader.read();
-        buffered += decoder.decode(chunk.value, { stream: !chunk.done });
-        let newline = buffered.indexOf('\n');
-        while (newline >= 0) {
-          const line = buffered.slice(0, newline).trim();
-          buffered = buffered.slice(newline + 1);
-          if (line.length > 0) yield parseTaskRecord(line);
-          newline = buffered.indexOf('\n');
+        signal.throwIfAborted();
+        for (const line of lines.decode(chunk.value)) {
+          signal.throwIfAborted();
+          yield parseTaskRecord(line);
         }
-        if (chunk.done) {
-          fullyRead = true;
-          break;
-        }
+        if (chunk.done) return;
       }
-      if (buffered.trim().length > 0) yield parseTaskRecord(buffered.trim());
     } finally {
-      if (!fullyRead) void reader.cancel().catch(() => undefined);
+      signal.removeEventListener('abort', cancel);
+      cancel();
       reader.releaseLock();
     }
   }
