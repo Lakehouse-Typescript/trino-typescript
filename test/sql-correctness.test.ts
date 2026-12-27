@@ -306,3 +306,18 @@ test('zoned timestamp literals reject gaps and accept overlaps', async () => {
   await assert.rejects(execute(createEngine(), "SELECT TIMESTAMP '2026-03-29 02:30:00 Europe/Berlin'"), /Invalid TIMESTAMP/);
   await execute(createEngine(), "SELECT TIMESTAMP '2026-10-25 02:30:00 Europe/Berlin'");
 });
+
+test('cosine keeps extreme vector scales independent', async () => {
+  const engine = createEngine();
+  for (const scale of ['1e100', '1e-100', '1e300', '1e-300']) {
+    const x = `ARRAY[${scale}, 0e0]`;
+    const y = `ARRAY[-${scale}, 0e0]`;
+    const { rows } = await execute(engine,
+      `SELECT cosine_similarity(${x}, ${x}), cosine_distance(${x}, ${y}), cosine_similarity(${x}, ARRAY[0e0, 1e0])`);
+    assert.deepEqual(rows, [[1, 2, 0]]);
+  }
+  const { rows } = await execute(engine,
+    'SELECT cosine_similarity(ARRAY[3e300, 4e300], ARRAY[3e-300, 4e-300])');
+  assert.ok(Math.abs(Number(rows[0]?.[0]) - 1) < 1e-14);
+  await assert.rejects(execute(engine, 'SELECT cosine_similarity(ARRAY[0e0], ARRAY[1e0])'), /magnitude cannot be zero/);
+});

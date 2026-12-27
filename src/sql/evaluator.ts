@@ -3029,10 +3029,29 @@ function evaluateCall(
       }
       if (isDotProduct) return dotProduct;
       if (isEuclideanDistance) return Math.sqrt(sum);
-      if (firstMagnitude === 0 || secondMagnitude === 0) {
-        throw new Error('Vector magnitude cannot be zero');
+      // Rescale only if individual squares would lose precision or overflow.
+      if (!Number.isFinite(firstMagnitude) || !Number.isFinite(secondMagnitude)
+        || firstMagnitude < 2 ** -1022 || secondMagnitude < 2 ** -1022) {
+        let leftScale = 0;
+        let rightScale = 0;
+        for (let index = 0; index < first.values.length; index++) {
+          leftScale = Math.max(leftScale, Math.abs(arrayDoubleElement(first.values[index], name)));
+          rightScale = Math.max(rightScale, Math.abs(arrayDoubleElement(second.values[index], name)));
+        }
+        if (leftScale === 0 || rightScale === 0) throw new Error('Vector magnitude cannot be zero');
+        firstMagnitude = secondMagnitude = dotProduct = 0;
+        for (let index = 0; index < first.values.length; index++) {
+          const left = arrayDoubleElement(first.values[index], name) / leftScale;
+          const right = arrayDoubleElement(second.values[index], name) / rightScale;
+          firstMagnitude += left * left;
+          secondMagnitude += right * right;
+          dotProduct += left * right;
+        }
       }
-      const cosineSimilarity = dotProduct / Math.sqrt(firstMagnitude * secondMagnitude);
+      const product = firstMagnitude * secondMagnitude;
+      const cosineSimilarity = Number.isFinite(product) && product >= 2 ** -1022
+        ? dotProduct / Math.sqrt(product)
+        : dotProduct / Math.sqrt(firstMagnitude) / Math.sqrt(secondMagnitude);
       return normalizedName === 'cosine_distance' ? 1 - cosineSimilarity : cosineSimilarity;
     }
     case 'zip': {

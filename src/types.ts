@@ -464,7 +464,10 @@ export function inferType(value: TrinoValue): TrinoType {
   if (isJsonValue(value)) return 'json';
   if (isArrayValue(value) || isMapValue(value) || isRowValue(value)) return value.type;
   if (typeof value === 'bigint') return 'bigint';
-  if (typeof value === 'number') return Number.isInteger(value) ? 'bigint' : 'double';
+  if (typeof value === 'number') {
+    // Large DOUBLEs can look integral in JS but cannot be coerced to a signed BIGINT.
+    return Number.isInteger(value) && value >= -(2 ** 63) && value < 2 ** 63 ? 'bigint' : 'double';
+  }
   if (typeof value === 'boolean') return 'boolean';
   return 'varchar';
 }
