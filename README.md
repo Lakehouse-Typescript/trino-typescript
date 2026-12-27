@@ -11,7 +11,10 @@ Node.js 22.15+ · [`npm install trino-typescript`][lh-pkg] ·
 
 ### Query an in-memory table
 
-After `npm install trino-typescript`, run this example in a Node.js module. The memory connector, catalog and query manager live in this process. They require no explicit close call. Read through the last page to finish the query. If you stop between pages, call `cancel` with the query ID. This example opens zero network listeners.
+Run `npm install trino-typescript`, save this as `orders.mts`, then run
+`node --experimental-strip-types orders.mts`. The memory connector, catalog
+and query manager run in the same process. A page size of one makes the
+example print `[[1]]` and `[[2]]` on separate lines.
 
 ```ts
 import { CatalogManager, MemoryConnector, QueryEngine, QueryManager } from 'trino-typescript';
@@ -21,14 +24,14 @@ memory.registerTable('default', 'orders', [{ id: 1n }, { id: 2n }], [
   { name: 'id', type: 'bigint', nullable: false },
 ]);
 const catalogs = new CatalogManager().register('memory', memory);
-const queries = new QueryManager(new QueryEngine(catalogs));
+const queries = new QueryManager(new QueryEngine(catalogs), 1);
 let page = await queries.submit('SELECT id FROM orders ORDER BY id', {
   user: 'analyst', catalog: 'memory', schema: 'default', properties: {},
 });
 try {
   for (;;) {
     if (page.error) throw new Error(page.error.message);
-    console.log(page.data); // [[1n], [2n]]
+    if (page.data.length) console.log(page.data);
     if (page.nextPage === undefined) break;
     page = await queries.fetchPage(page.queryId, page.nextPage);
   }
@@ -36,6 +39,10 @@ try {
   if (page.nextPage !== undefined) queries.cancel(page.queryId);
 }
 ```
+
+Safe integer IDs arrive as JavaScript numbers. Follow `nextPage` until it
+is absent, even if a page contains no rows. If you stop early, call
+`cancel` with the query ID as shown in the `finally` block.
 
 ### Start the coordinator
 

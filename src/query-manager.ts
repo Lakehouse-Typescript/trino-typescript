@@ -281,9 +281,9 @@ export class QueryManager {
     const nextPage = query.state === 'RUNNING' ? pageNumber + 1 : undefined;
     const page = this.page(query, pageNumber, rows, nextPage);
     query.pages.set(pageNumber, page);
-    while (query.pages.size > MAX_CACHED_PAGES_PER_QUERY) {
-      const oldestPage = Math.min(...query.pages.keys());
-      query.pages.delete(oldestPage);
+    // New pages are consecutive. Retries return the cached page without advancing.
+    if (pageNumber >= MAX_CACHED_PAGES_PER_QUERY) {
+      query.pages.delete(pageNumber - MAX_CACHED_PAGES_PER_QUERY);
     }
     query.nextPage = pageNumber + 1;
     return page;
