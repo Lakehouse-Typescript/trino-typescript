@@ -17,4 +17,4 @@
 - Send SQL to the coordinator through the Trino direct client protocol at `/v1/statement`.
 - Configure catalogs for additional data sources and distribute execution across HTTP workers.
 
-[Quick start](README.md#quick-start) · [Set branch retention in whole units](README.md#set-branch-retention-in-whole-units) · [Coordinator and worker guide](docs/guide.md)
+[Quick start](README.md#quick-start) · [Set branch retention in whole units](GUIDE.md#set-branch-retention-in-whole-units) · [Coordinator and worker guide](docs/guide.md)
