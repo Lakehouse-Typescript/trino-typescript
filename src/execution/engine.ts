@@ -2987,7 +2987,7 @@ export class QueryEngine {
               unnestSubqueries,
             );
           const right = unnestRows(source.right, unnestRow, progress.evaluationContext);
-          output.push(...await joinRows(source, [leftRow], right, plan, signal, async (row) => {
+          await appendJoinRows(output, source, [leftRow], right, plan, signal, async (row) => {
             const resolved = conditionSubqueries.size === 0
               ? row
               : await this.resolveSubqueriesForRow(
@@ -3000,7 +3000,7 @@ export class QueryEngine {
                 conditionSubqueries,
               );
             return { row: resolved, matches: source.condition === undefined || evaluate(source.condition, resolved, progress.evaluationContext) === true };
-          }, progress.evaluationContext));
+          }, progress.evaluationContext);
         }
         return output;
       }
@@ -3036,7 +3036,7 @@ export class QueryEngine {
               progress,
               [leftRow, ...correlationRows],
             );
-          output.push(...await joinRows(source, [leftRow], right, plan, signal, async (row) => {
+          await appendJoinRows(output, source, [leftRow], right, plan, signal, async (row) => {
             const resolved = conditionSubqueries.size === 0
               ? row
               : await this.resolveSubqueriesForRow(
@@ -3049,7 +3049,7 @@ export class QueryEngine {
                 conditionSubqueries,
               );
             return { row: resolved, matches: source.condition === undefined || evaluate(source.condition, resolved, progress.evaluationContext) === true };
-          }, progress.evaluationContext));
+          }, progress.evaluationContext);
         }
         return output;
       }
@@ -3102,7 +3102,8 @@ export class QueryEngine {
       ]);
       const conditionSubqueries = source.condition === undefined ? new Set<string>() : expressionSubqueryKeys(source.condition);
       let candidateIndex = 0;
-      return joinRows(source, left, right, plan, signal, async (row) => {
+      const output: Row[] = [];
+      await appendJoinRows(output, source, left, right, plan, signal, async (row) => {
         const resolved = conditionSubqueries.size === 0
           ? row
           : await this.resolveSubqueriesForRow(
@@ -3116,6 +3117,7 @@ export class QueryEngine {
           );
         return { row: resolved, matches: source.condition === undefined || evaluate(source.condition, resolved, progress.evaluationContext) === true };
       }, progress.evaluationContext);
+      return output;
     }
 
     if (source.kind === 'subquery') {
@@ -5982,7 +5984,8 @@ function unnestRows(
   });
 }
 
-async function joinRows(
+async function appendJoinRows(
+  output: Row[],
   source: JoinSource,
   leftRows: readonly Row[],
   rightRows: readonly Row[],
@@ -5990,7 +5993,7 @@ async function joinRows(
   signal: AbortSignal,
   testCondition: (row: Row) => Promise<{ readonly row: Row; readonly matches: boolean }>,
   evaluationContext?: QueryEvaluationContext,
-): Promise<readonly Row[]> {
+): Promise<void> {
   const leftKeys = relationKeys(source.left);
   const rightKeys = relationKeys(source.right);
   const hashKeys = source.condition === undefined
@@ -6011,8 +6014,7 @@ async function joinRows(
     }
   }
 
-  const output: Row[] = [];
-  const matchedRight = new Set<number>();
+  const matchedRight = source.joinType === 'RIGHT' || source.joinType === 'FULL' ? new Set<number>() : undefined;
   let work = 0;
   for (const left of leftRows) {
     if (signal.aborted) break;
@@ -6035,14 +6037,14 @@ async function joinRows(
         combined = conditionResult.row;
       }
       matched = true;
-      matchedRight.add(index);
+      matchedRight?.add(index);
       output.push(withUsingColumns(combined, left, right, source));
     }
     if (!matched && (source.joinType === 'LEFT' || source.joinType === 'FULL')) {
       output.push(withUsingColumns({ ...left, ...nullRow(rightKeys) }, left, {}, source));
     }
   }
-  if (source.joinType === 'RIGHT' || source.joinType === 'FULL') {
+  if (matchedRight !== undefined) {
     for (let index = 0; index < rightRows.length; index++) {
       if (signal.aborted) break;
       if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) break;
@@ -6052,7 +6054,6 @@ async function joinRows(
       }
     }
   }
-  return output;
 }
 
 function withUsingColumns(

@@ -20,6 +20,7 @@ import type {
   JsonTableValueColumn,
   InlineFunctionDefinition,
   InlineFunctionStatement,
+  QuantifiedComparisonExpression,
   QueryStatement,
   SortItem,
 } from './ast.js';
@@ -262,13 +263,8 @@ export function evaluate(
         expression.resolvedComparisonType,
       );
     }
-    case 'quantifiedComparison': {
-      const value = evaluate(expression.value, row, context);
-      const candidates = expression.source.kind === 'query'
-        ? subqueryRows(row, queryKey(expression.source.query)).map((values) => values[0] ?? null)
-        : expression.source.values.map((candidate) => evaluate(candidate, row, context));
-      return evaluateQuantifiedComparison(value, candidates, expression.operator, expression.quantifier, expression.resolvedComparisonType);
-    }
+    case 'quantifiedComparison':
+      return evaluateQuantifiedComparison(expression, row, (child) => evaluate(child, row, context));
     case 'existsSubquery':
       return subqueryRows(row, queryKey(expression.query)).length > 0;
     case 'scalarSubquery': {
@@ -677,8 +673,10 @@ export function evaluateGrouped(
     case 'in':
       return evaluateIn(expression.value, expression.values, expression.negated, (child) =>
         evaluateGrouped(child, rows, aggregateValues, groupedValues, context), expression.resolvedComparisonType);
-    case 'inSubquery':
     case 'quantifiedComparison':
+      return evaluateQuantifiedComparison(expression, rows[0] ?? {}, (child) =>
+        evaluateGrouped(child, rows, aggregateValues, groupedValues, context));
+    case 'inSubquery':
     case 'existsSubquery':
     case 'scalarSubquery':
       return evaluate(expression, rows[0] ?? {}, context);
@@ -801,13 +799,15 @@ function evaluateIn(
 }
 
 function evaluateQuantifiedComparison(
-  value: TrinoValue,
-  candidates: readonly TrinoValue[],
-  operator: import('./ast.js').SqlComparisonOperator,
-  quantifier: 'ALL' | 'ANY',
-  comparisonType?: TrinoType,
+  expression: QuantifiedComparisonExpression,
+  row: Row,
+  evaluateChild: (child: Expression) => TrinoValue,
 ): boolean | null {
-  value = coerceComparisonValue(value, comparisonType);
+  const { source, operator, quantifier, resolvedComparisonType: comparisonType } = expression;
+  const value = coerceComparisonValue(evaluateChild(expression.value), comparisonType);
+  const candidates = source.kind === 'query'
+    ? subqueryRows(row, queryKey(source.query)).map((values) => values[0] ?? null)
+    : source.values.map(evaluateChild);
   let unknown = false;
   for (const candidate of candidates) {
     const result = evaluateBinary(operator, value, coerceComparisonValue(candidate, comparisonType));
@@ -3108,7 +3108,7 @@ function evaluateCall(
       for (const inner of args[0].values) {
         if (inner === null) continue;
         if (!isArrayValue(inner)) throw new Error('flatten requires an ARRAY of ARRAY values');
-        values.push(...inner.values);
+        for (const element of inner.values) values.push(element);
       }
       return coerceNestedValue(values, arrayType(innerDescriptor.elementType));
     }

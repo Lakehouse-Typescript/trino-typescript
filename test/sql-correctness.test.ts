@@ -351,6 +351,46 @@ test('array concatenation preserves elements and interval products widen precisi
   assert.deepEqual(result.rows, [[3n, 1n, 2n, true]]);
 });
 
+// Set TRINO_LARGE_ARRAY_TEST=1 locally to exceed the JavaScript argument limit.
+const blockLength = process.env.TRINO_LARGE_ARRAY_TEST === '1' ? 75000 : 3;
+
+test('flatten preserves order and null elements across blocks', async () => {
+  const { rows } = await execute(createEngine(), `
+    SELECT cardinality(xs), xs[1], xs[${blockLength + 1}], xs[${blockLength + 2}], xs[${2 * blockLength + 2}]
+    FROM (SELECT flatten(ARRAY[ARRAY[0], NULL, repeat(1, ${blockLength}) || repeat(2, ${blockLength}), ARRAY[NULL]]) AS xs)
+  `);
+  assert.deepEqual(rows, [[BigInt(2 * blockLength + 2), 0n, 1n, 2n, null]]);
+});
+
+test('correlated UNNEST preserves ordinality and unmatched rows', async () => {
+  const { rows } = await execute(createEngine(), `
+    SELECT id, item, n
+    FROM (VALUES (1, ARRAY[]), (2, ARRAY[7, 8] || repeat(1, ${blockLength}) || repeat(2, ${blockLength}))) t(id, xs)
+    LEFT JOIN UNNEST(xs) WITH ORDINALITY AS u(item, n) ON TRUE
+    LIMIT 3
+  `);
+  assert.deepEqual(rows, [[1n, null, null], [2n, 7n, 1n], [2n, 8n, 2n]]);
+});
+
+test('lateral joins retain results from each input row', async () => {
+  const { rows } = await execute(createEngine(), `
+    SELECT id, v FROM (VALUES 1, 2) t(id)
+    CROSS JOIN LATERAL (SELECT id + x AS v FROM (VALUES 10, 20) u(x))
+    ORDER BY id, v
+  `);
+  assert.deepEqual(rows, [[1n, 11n], [1n, 21n], [2n, 12n], [2n, 22n]]);
+});
+
+test('quantified comparisons evaluate aggregates in the current group, including HAVING', async () => {
+  const { rows } = await execute(createEngine(), `
+    SELECT k, sum(x) = ANY (SELECT 3), sum(x) <> ALL (VALUES 4, NULL),
+           sum(x) > SOME (SELECT 1 WHERE FALSE), sum(x) > ALL (SELECT 1 WHERE FALSE)
+    FROM (VALUES (1, 1), (1, 2), (2, 4), (3, 1)) t(k, x)
+    GROUP BY k HAVING sum(x) > ALL (VALUES 1, 2) ORDER BY k
+  `);
+  assert.deepEqual(rows, [[1n, true, null, false, true], [2n, false, false, false, true]]);
+});
+
 test('zoned timestamp literals reject gaps and accept overlaps', async () => {
   await assert.rejects(execute(createEngine(), "SELECT TIMESTAMP '2026-03-29 02:30:00 Europe/Berlin'"), /Invalid TIMESTAMP/);
   await execute(createEngine(), "SELECT TIMESTAMP '2026-10-25 02:30:00 Europe/Berlin'");
