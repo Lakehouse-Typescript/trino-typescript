@@ -31,6 +31,60 @@ test('protocol conversion releases the suspended row source and keeps the origin
   assert.match(page.error!.message, /same client protocol representation/);
   assert.equal(closed, 1);
   assert.equal(manager.cancel(page.queryId), false);
+  await assert.rejects(manager.fetchPage(page.queryId, 1), /has no page 1/);
+  assert.strictEqual(await manager.fetchPage(page.queryId, 0), page);
+});
+
+test('a terminal page can be retried but has no successor, including after a prepare error', async () => {
+  const manager = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())));
+  for (const [sql, state] of [['SELECT 1', 'FINISHED'], ['SELECT * FROM missing', 'FAILED']] as const) {
+    const page = await manager.submit(sql, session);
+    assert.equal(page.state, state);
+    assert.equal(page.nextPage, undefined);
+    assert.strictEqual(await manager.fetchPage(page.queryId, 0), page);
+    await assert.rejects(manager.fetchPage(page.queryId, 1), /has no page 1/);
+    await assert.rejects(manager.fetchPage(page.queryId, page.nextPage!), /has no page undefined/);
+    assert.strictEqual(await manager.fetchPage(page.queryId, 0), page);
+  }
+});
+
+test('only submit can publish page zero while preparation is pending', async () => {
+  const engine = new QueryEngine(new CatalogManager().register('memory', new MemoryConnector()));
+  const prepare = engine.prepare.bind(engine);
+  const started = Promise.withResolvers<string>();
+  const finish = Promise.withResolvers<void>();
+  engine.prepare = async (...args) => {
+    const plan = await prepare(...args);
+    started.resolve(args[3]);
+    await finish.promise;
+    return plan;
+  };
+  const manager = new QueryManager(engine);
+  const submitted = manager.submit('SELECT 1', session);
+  const id = await started.promise;
+  try {
+    await assert.rejects(manager.fetchPage(id, 0), /has no page 0/);
+    assert.equal(manager.cancel(id), true);
+    await assert.rejects(manager.fetchPage(id, 0), /has no page 0/);
+  } finally {
+    finish.resolve();
+  }
+  const page = await submitted;
+  assert.equal(page.state, 'CANCELED');
+  assert.strictEqual(await manager.fetchPage(id, 0), page);
+  await assert.rejects(manager.fetchPage(id, 1), /has no page 1/);
+});
+
+test('cancellation completes the previously advertised page exactly once', async () => {
+  const manager = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())), 1);
+  const first = await manager.submit('SELECT 1', session);
+  assert.equal(first.nextPage, 1);
+  assert.equal(manager.cancel(first.queryId), true);
+  const last = await manager.fetchPage(first.queryId, 1);
+  assert.equal(last.state, 'CANCELED');
+  assert.equal(last.nextPage, undefined);
+  assert.strictEqual(await manager.fetchPage(first.queryId, 1), last);
+  await assert.rejects(manager.fetchPage(first.queryId, 2), /has no page 2/);
 });
 
 test('a retry during an active page read keeps the query running', async (t) => {
@@ -52,6 +106,10 @@ test('a retry during an active page read keeps the query running', async (t) => 
     assert.deepEqual((await pending).data, [[2]]);
     t.mock.timers.tick(101);
     assert.equal(manager.getState(first.queryId), 'FAILED');
+    const timeout = await manager.fetchPage(first.queryId, 2);
+    assert.equal(timeout.state, 'FAILED');
+    assert.equal(timeout.nextPage, undefined);
+    await assert.rejects(manager.fetchPage(first.queryId, 3), /has no page 3/);
   } finally {
     gate.resolve();
     manager.cancel(first.queryId);

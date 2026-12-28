@@ -100,7 +100,7 @@ interface QueryExecution {
   columns: readonly QueryColumn[];
   iterator?: AsyncIterator<readonly TrinoValue[]>;
   error?: QueryError;
-  nextPage: number;
+  nextPage: number | undefined;
   processedRows: number;
   processedBytes: number;
   finishedAt?: number;
@@ -159,7 +159,7 @@ export class QueryManager {
       inFlight: new Map(),
       state: 'QUEUED',
       columns: [],
-      nextPage: 0,
+      nextPage: undefined,
       processedRows: 0,
       processedBytes: 0,
       leaseOpen: true,
@@ -172,7 +172,7 @@ export class QueryManager {
         query.state = 'CANCELED';
         query.finishedAt = Date.now();
         this.releaseQueryLease(query);
-        return this.page(query, 0, [], undefined);
+        return this.createPage(query, 0);
       }
       query.columns = prepared.columns;
       query.iterator = prepared.rows[Symbol.asyncIterator]();
@@ -192,13 +192,14 @@ export class QueryManager {
       if (prepared.startedTransactionId !== undefined) query.startedTransactionId = prepared.startedTransactionId;
       if (prepared.clearTransactionId !== undefined) query.clearTransactionId = prepared.clearTransactionId;
       query.state = 'RUNNING';
+      query.nextPage = 0;
     } catch (error) {
       query.state = query.controller.signal.aborted ? 'CANCELED' : 'FAILED';
       if (query.state === 'FAILED') query.error = toQueryError(error);
       query.finishedAt = Date.now();
       this.releaseQueryLease(query);
       void this.closeRows(query);
-      return this.page(query, 0, [], undefined);
+      return this.createPage(query, 0);
     }
     return this.fetchPage(id, 0);
   }
@@ -220,7 +221,7 @@ export class QueryManager {
         this.scheduleClientTimeout(query);
       }
     }
-    if (pageNumber !== query.nextPage) {
+    if (query.nextPage === undefined || pageNumber !== query.nextPage) {
       this.scheduleClientTimeout(query);
       throw new Error(`Query ${id} has no page ${pageNumber}`);
     }
@@ -284,7 +285,7 @@ export class QueryManager {
     if (pageNumber >= MAX_CACHED_PAGES_PER_QUERY) {
       query.pages.delete(pageNumber - MAX_CACHED_PAGES_PER_QUERY);
     }
-    query.nextPage = pageNumber + 1;
+    query.nextPage = nextPage;
     return page;
   }
 
