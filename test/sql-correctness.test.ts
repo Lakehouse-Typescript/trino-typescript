@@ -6,6 +6,7 @@ import { QueryEngine } from '../src/execution/engine.js';
 import { isTemporalValue, type SessionContext, type TrinoValue } from '../src/types.js';
 import { formatTemporalValue } from '../src/sql/temporal.js';
 import { expressionKey } from '../src/sql/evaluator.js';
+import { evaluateSqlJsonPath } from '../src/sql/json.js';
 
 const queryStartTime = Date.parse('2024-01-02T03:04:05.678Z');
 let nextQueryId = 0;
@@ -35,6 +36,54 @@ test('integer and scientific-notation literals keep distinct SQL types', async (
   const result = await execute(createEngine(), 'SELECT 7 / 2, 7 / 2 * 2, 5e0');
   assert.deepEqual(result.rows, [[3n, 6n, 5]]);
   assert.deepEqual(result.columns.map(({ type }) => type), ['integer', 'integer', 'double']);
+});
+
+test('JSON_EXISTS finds matches in arrays larger than the JavaScript argument limit', async () => {
+  const input = `[${'0,'.repeat(150_000)}null]`;
+  const result = await execute(createEngine(), `SELECT JSON_EXISTS('${input}', 'lax $[*]')`);
+  assert.deepEqual(result.rows, [[true]]);
+});
+
+test('JSON paths collect large objects and nested arrays in order', () => {
+  const first = { kind: 'null' } as const;
+  const last = { kind: 'number', text: '42' } as const;
+  const entries = Array.from({ length: 150_000 }, (_, i) => ({ key: 'x', value: i === 0 ? first : last }));
+  const object = { kind: 'object', entries } as const;
+  for (const path of ['strict $.*', 'lax $.x']) {
+    const matches = evaluateSqlJsonPath(object, path);
+    assert.equal(matches.length, entries.length);
+    assert.equal(matches[0], first);
+    assert.equal(matches.at(-1), last);
+  }
+  const nested = { kind: 'array', values: [
+    { kind: 'array', values: Array(150_000).fill(first) },
+    { kind: 'array', values: [last] },
+  ] } as const;
+  const matches = evaluateSqlJsonPath(nested, 'strict $[*][*]');
+  assert.equal(matches.length, 150_001);
+  assert.equal(matches[0], first);
+  assert.equal(matches.at(-1), last);
+});
+
+test('JSON path member wildcards are distinct from multiplication', async () => {
+  const result = await execute(createEngine(), `
+    SELECT JSON_VALUE('{"x":3}', 'strict $.* * 2' RETURNING INTEGER),
+           JSON_VALUE('{"x":3}', 'strict 2 * $.*' RETURNING INTEGER),
+           JSON_VALUE('{"x":3}', 'strict $.* + 1' RETURNING INTEGER),
+           JSON_VALUE('{"item12":{"x":3}}', 'strict $.item12.* - 1' RETURNING INTEGER),
+           JSON_VALUE('{}', 'strict 2 * 3' RETURNING INTEGER)
+  `);
+  assert.deepEqual(result.rows, [[6n, 6n, 4n, 2n, 6n]]);
+});
+
+test('JSON path member errors apply to each input and lax mode preserves duplicates', async () => {
+  const input = '[{"x":1,"x":null},{"y":2},{"x":3}]';
+  const result = await execute(createEngine(), `
+    SELECT JSON_EXISTS('${input}', 'strict $[*].x' UNKNOWN ON ERROR),
+           JSON_QUERY('${input}', 'lax $.x' WITH ARRAY WRAPPER),
+           JSON_QUERY('[1,[2,null],3]', 'lax $[*][*]' WITH ARRAY WRAPPER)
+  `);
+  assert.deepEqual(result.rows, [[null, '[1,null,3]', '[1,2,null,3]']]);
 });
 
 test('VARCHAR comparisons, ordering and extrema follow UTF-8 order across the BMP boundary', async () => {

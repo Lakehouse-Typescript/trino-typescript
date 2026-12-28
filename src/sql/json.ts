@@ -162,13 +162,13 @@ function evaluateSqlJsonPathProgram(
           if (program.mode === 'strict') throw new Error('JSON path member accessor requires an object');
           continue;
         }
-        const matches = step.kind === 'member'
-          ? input.entries.filter((entry) => entry.key === step.name).map((entry) => entry.value)
-          : input.entries.map((entry) => entry.value);
-        if (matches.length === 0 && step.kind === 'member' && program.mode === 'strict') {
+        const start = results.length;
+        for (const entry of input.entries) {
+          if (step.kind === 'memberWildcard' || entry.key === step.name) results.push(entry.value);
+        }
+        if (results.length === start && step.kind === 'member' && program.mode === 'strict') {
           throw new Error(`JSON object has no member ${step.name}`);
         }
-        results.push(...matches);
       }
       values = results;
       continue;
@@ -180,10 +180,15 @@ function evaluateSqlJsonPathProgram(
       continue;
     }
     if (step.kind === 'arrayWildcard') {
+      if (values.length === 1 && values[0]?.kind === 'array') {
+        values = values[0].values;
+        continue;
+      }
       const results: JsonNode[] = [];
       for (const input of values) {
-        if (input.kind === 'array') results.push(...input.values);
-        else if (program.mode === 'lax') results.push(input);
+        if (input.kind === 'array') {
+          for (const item of input.values) results.push(item);
+        } else if (program.mode === 'lax') results.push(input);
         else throw new Error('JSON path wildcard subscript requires an array');
       }
       values = results;
@@ -412,6 +417,14 @@ function splitSqlJsonPathArithmetic(source: string): {
   return undefined;
 }
 
+function isSqlJsonMemberWildcard(source: string, position: number): boolean {
+  if (source[position] !== '*' || source[position - 1] !== '.') return false;
+  // Distinguish a trailing decimal point in 12.*3 from a member access in $.item12.*.
+  let i = position - 2;
+  while (i >= 0 && /\d/.test(source[i]!)) i--;
+  return i === position - 2 || /[A-Za-z_$]/.test(source[i] ?? '');
+}
+
 function findLastTopLevelSqlJsonPathOperator(source: string, operators: readonly string[], skipUnary: boolean): number | undefined {
   let quote = false;
   let escaped = false;
@@ -440,13 +453,15 @@ function findLastTopLevelSqlJsonPathOperator(source: string, operators: readonly
     if (depth !== 0) continue;
     const operator = operators.find((candidate) => source.startsWith(candidate, position));
     if (operator === undefined) continue;
+    if (operator === '*' && isSqlJsonMemberWildcard(source, position)) continue;
     if (skipUnary && (operator === '+' || operator === '-')) {
       const previous = source[position - 1] ?? '';
       const beforePrevious = source[position - 2] ?? '';
       if (/[eE]/.test(previous) && /[\d.]/.test(beforePrevious)) continue;
       let previousPosition = position - 1;
       while (previousPosition >= 0 && /\s/.test(source[previousPosition]!)) previousPosition--;
-      if (previousPosition < 0 || /[()+\-*/%<>=!&|,]/.test(source[previousPosition]!)) continue;
+      if (previousPosition < 0) continue;
+      if (/[()+\-*/%<>=!&|,]/.test(source[previousPosition]!) && !isSqlJsonMemberWildcard(source, previousPosition)) continue;
     }
     found = position;
     position += operator.length - 1;
