@@ -24,7 +24,10 @@ TRINO_HTTP_HOST and TRINO_HTTP_PORT select the listening address.
 
 Options:
   -h, --help  Show this help
-  --version   Print the version`);
+  --version   Print the version
+
+Example:
+  TRINO_ROLE=coordinator TRINO_HTTP_PORT=8080 ${cliName}`);
   process.exit(0);
 }
 if (process.argv.length > 2) {

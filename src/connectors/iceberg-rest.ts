@@ -533,18 +533,15 @@ export class IcebergRestConnector implements Connector {
         signal,
       }).rows();
     }
-    const fieldTypes = new Map(
-      fields.map((field) => [normalizeName(field.name), field.type]),
-    );
+    // The scan returns the same physical column names requested above. Resolve
+    // the types once per split, including the selected historical schema.
+    const fieldTypes = new Map(fields.map((field) => [field.name, field.type]));
+    const projection = columns.map(({ name }) => ({ name, type: fieldTypes.get(name) }));
     for await (const source of rows) {
       if (signal.aborted) return;
-      const row: Record<string, TrinoValue> = {};
-      const sourceNames = new Map(Object.keys(source).map((name) => [normalizeName(name), name]));
-      for (const column of columns) {
-        const sourceName = sourceNames.get(normalizeName(column.name));
-        row[column.name] = sourceName === undefined
-          ? null
-          : toTrinoValue(source[sourceName], fieldTypes.get(normalizeName(column.name)));
+      const row: Record<string, TrinoValue> = Object.create(null);
+      for (const { name, type } of projection) {
+        row[name] = Object.hasOwn(source, name) ? toTrinoValue(source[name], type) : null;
       }
       yield row;
     }
@@ -952,10 +949,13 @@ async function* icebergWriteRows(
 ): AsyncIterable<Readonly<Record<string, unknown>>> {
   for await (const row of rows) {
     signal?.throwIfAborted();
-    const names = new Map(Object.keys(row).map((name) => [normalizeName(name), name]));
-    const output: Record<string, unknown> = {};
+    let names: Map<string, string> | undefined;
+    const output: Record<string, unknown> = Object.create(null);
     for (const field of fields) {
-      const sourceName = names.get(normalizeName(field.name));
+      if (!Object.hasOwn(row, field.name)) {
+        names ??= new Map(Object.keys(row).map((name) => [normalizeName(name), name]));
+      }
+      const sourceName = names === undefined ? field.name : names.get(normalizeName(field.name));
       output[field.name] = sourceName === undefined
         ? null
         : toIcebergWriteValue(row[sourceName], field.type, field.name);

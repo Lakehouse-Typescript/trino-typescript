@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { RestCatalog } from 'iceberg-typescript';
+import { defineSchema, optional, required, RestCatalog } from 'iceberg-typescript';
 import { SQLiteCatalog } from 'iceberg-typescript/catalog-sql';
 import { createIcebergRestHandler } from 'iceberg-typescript/server';
 import { decodeVariant as decodeIcebergVariant, encodeVariant as encodeIcebergVariant, type Variant as IcebergVariant } from 'iceberg-typescript/variant';
@@ -57,6 +57,47 @@ test('Iceberg REST tables support SQL reads, writes, and schema evolution', asyn
       [1n, 'alpha', '1234567890123456.1234', '2024-02-29', 1n, 3n, 'x', 4n],
       [2n, 'beta', '-0.0001', '1969-12-31', 3n, null, 'y', 5n],
     ]);
+  });
+
+  await t.test('direct scans request only the physical columns used by each worker', async (t) => {
+    const table = await catalog.createTable({ namespace: ['sales'], name: 'receipts' }, defineSchema([
+      required('Id', 'long'), optional('amount', 'decimal(24,4)'), optional('Region', 'string'),
+      optional('payload', 'binary'), optional('clock', 'timestamp'), optional('__proto__', 'string'),
+    ]), { formatVersion: 2 });
+    t.after(async () => { await execute('DROP TABLE receipts'); });
+    const id = 9007199254740993n;
+    const amount = '12345678901234567890.1234';
+    await table.append([
+      { Id: id, amount, Region: 'north', payload: Uint8Array.of(0, 255), clock: 1n, ['__proto__']: 'written' },
+      { Id: id + 1n, amount: null, Region: 'north', payload: null, clock: -1n, ['__proto__']: null },
+      { Id: id + 2n, amount, Region: 'south', payload: null, clock: 0n, ['__proto__']: null },
+    ]);
+    const requested: string[][] = [];
+    class ObservedConnector extends IcebergRestConnector {
+      override readSplit(...args: Parameters<IcebergRestConnector['readSplit']>) {
+        requested.push(args[2].map(({ name }) => name));
+        return super.readSplit(...args);
+      }
+    }
+    const reader = new QueryEngine(new CatalogManager().register('iceberg', new ObservedConnector(catalog)));
+    const scan = async (sql: string, fields: string[]) => {
+      requested.length = 0;
+      const result = await execute(sql, reader);
+      assert.ok(requested.length > 0);
+      for (const columns of requested) assert.deepEqual(columns, fields);
+      return result.rows;
+    };
+    assert.deepEqual(await scan(`SELECT a.id, CAST(amount AS VARCHAR) FROM receipts a
+      WHERE a.region = 'north' ORDER BY clock`, ['Id', 'amount', 'Region', 'clock']),
+    [[id + 1n, null], [id, amount]]);
+    assert.deepEqual(await scan('SELECT count(*) FROM receipts', []), [[3n]]);
+    assert.deepEqual(await scan(`SELECT region, count(amount) FILTER (WHERE clock <= TIMESTAMP '1970-01-01 00:00:00.000000') FROM receipts
+      GROUP BY region ORDER BY region`, ['amount', 'Region', 'clock']), [['north', 0n], ['south', 1n]]);
+    assert.deepEqual(await scan('SELECT "__proto__" FROM receipts WHERE id = ' + id, ['Id', '__proto__']), [['written']]);
+    await execute(`INSERT INTO receipts (id, "__proto__") VALUES (42, 'inserted')`);
+    assert.deepEqual(await scan('SELECT "__proto__" FROM receipts WHERE id = 42', ['Id', '__proto__']), [['inserted']]);
+    await execute(`UPDATE receipts SET "__proto__" = 'changed' WHERE id = 42`);
+    assert.deepEqual(await scan('SELECT "__proto__" FROM receipts WHERE id = 42', ['Id', '__proto__']), [['changed']]);
   });
 
   await t.test('temporal values retain microseconds and instants', async () => {

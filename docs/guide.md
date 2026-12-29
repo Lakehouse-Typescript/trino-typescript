@@ -415,6 +415,12 @@ FROM iceberg.sales.orders
 GROUP BY customer_id
 ```
 
+Direct scans request the fields used by the query. The example above reads
+`customer_id` and `total`, so large attachments can stay in Parquet. Filters,
+sort keys and aggregate inputs count as required fields even when they stay
+out of the result. A plain `count(*)` requests an empty projection and counts
+the visible rows. Use `EXPLAIN` to inspect the columns on the table scan.
+
 Manage Iceberg branches with Trino SQL:
 
 ```sql

@@ -4735,7 +4735,7 @@ async function* mutationRows(
       affectedRows.value++;
       if (deleteMatchedRows) continue;
     }
-    const row: Record<string, TrinoValue> = {};
+    const row: Record<string, TrinoValue> = Object.create(null);
     columns.forEach((column, index) => {
       row[column.name] = values[index + 1] ?? null;
     });
@@ -4836,7 +4836,7 @@ function mergeProjectedRow(
   indexes: readonly number[],
 ): Row {
   if (indexes.length !== columns.length) throw new Error('MERGE row projection does not match target columns');
-  const row: Record<string, TrinoValue> = {};
+  const row: Record<string, TrinoValue> = Object.create(null);
   columns.forEach((column, index) => {
     row[column.name] = values[indexes[index]!] ?? null;
   });
@@ -4907,7 +4907,7 @@ async function* queryRowsAsRecords(
     if (values.length !== columns.length) {
       throw new Error(`Query source has ${values.length} values but target has ${columns.length} columns`);
     }
-    const record: Record<string, TrinoValue> = {};
+    const record: Record<string, TrinoValue> = Object.create(null);
     columns.forEach((column, index) => {
       record[column.name] = values[index] ?? null;
     });

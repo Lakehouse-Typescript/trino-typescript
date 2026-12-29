@@ -1,6 +1,6 @@
-# Trino TypeScript — Distributed SQL queries for Node.js
+# Trino TypeScript
 
-Run SQL against in-memory tables or distribute work across a Trino-compatible coordinator and HTTP workers. Add data sources through the connector API and fetch results one page at a time.
+Run SQL against in-memory tables in Node.js. To distribute a query, connect HTTP workers to a Trino-compatible coordinator. Both setups let you add data sources and read results one page at a time.
 
 Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trino-typescript) · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Query and coordinator guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
 
@@ -10,7 +10,7 @@ Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trin
 npm install trino-typescript
 ```
 
-Save this as `orders.mts` and run `node --experimental-strip-types orders.mts`. The connector, catalog and query manager run in one process.
+Save this as `orders.mts` and run `node --experimental-strip-types orders.mts`. The in-memory table holds two orders. The `1` in `new QueryManager(..., 1)` sets the page size.
 
 ```ts
 import { CatalogManager, MemoryConnector, QueryEngine, QueryManager } from 'trino-typescript';
@@ -36,7 +36,14 @@ try {
 }
 ```
 
-The page size is one, so the query prints `[[1]]` and `[[2]]` on separate lines. Follow `nextPage` while present, including on empty pages. Use `LIMIT 1` in SQL to return a single row across the entire query.
+The query prints one order ID per line, with the smaller ID first.
+
+```text
+[ [ 1 ] ]
+[ [ 2 ] ]
+```
+
+Keep following `nextPage` while it’s present, even on an empty page. To get just the first order, add `LIMIT 1` to the SQL. The page size controls delivery, while the SQL limit controls the total number of rows.
 
 ## Start the coordinator
 

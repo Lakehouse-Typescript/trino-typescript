@@ -1201,6 +1201,28 @@ export async function planSelect(
     sortItems.push({ ...item, rowIndex });
   }
 
+  if (source.kind === 'scan' && !needsBinding) {
+    // For a direct scan, workers use physical field names. Other plans bind
+    // positional relation keys on the coordinator and retain their full layout.
+    const names = new Set<string>();
+    const collect = (expression: Expression): void => {
+      if (expression.kind === 'column' && expression.outerDepth === undefined) {
+        names.add(normalizeName(expression.parts.at(-1)!));
+      }
+      for (const child of expressionChildren(expression)) collect(child);
+    };
+    if (filter !== undefined) collect(filter);
+    for (const projection of workerProjections) collect(projection.expression);
+    for (const expression of groupBy) collect(expression);
+    for (const aggregate of aggregateSpecs) collect(aggregate.expression);
+    const keep = source.columns.map((column) => names.has(normalizeName(column.name)));
+    source = {
+      ...source,
+      columns: source.columns.filter((_, index) => keep[index]),
+      keys: source.keys.filter((_, index) => keep[index]),
+    };
+  }
+
   return {
     kind: 'select',
     ...(session.transactionId === undefined ? {} : { transactionId: session.transactionId }),
