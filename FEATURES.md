@@ -6,6 +6,7 @@
 
 - Register typed rows as a table with `MemoryConnector`.
 - Add the connector to a catalog and submit SQL with a user, catalog and schema for the session.
+- Measure spread with `var_pop` and `stddev_pop` for a population, or `variance` and `stddev` for a sample. Groups, windows and worker splits use centered values to preserve small differences around a large baseline.
 
 ## Read results in pages
 

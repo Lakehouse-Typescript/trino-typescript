@@ -165,7 +165,7 @@ import { hashJoinKey, joinPartitionForKey } from './join-hash.js';
 import { decimalCanonicalString, decimalFromString, decimalRescale, decimalToString } from '../sql/decimal.js';
 import { numberCanonicalString, numberFromString, numberToDouble } from '../sql/number.js';
 import { binaryKey, checkedInteger, normalizeUuid } from '../sql/primitives.js';
-import { formatTemporalValue, isTemporalType, temporalComparisonKey, temporalValue } from '../sql/temporal.js';
+import { commonTemporalType, formatTemporalValue, isTemporalType, temporalComparisonKey, temporalValue } from '../sql/temporal.js';
 import { castInterval, intervalToMilliseconds, intervalToString, intervalTypeParameters, isIntervalType } from '../sql/interval.js';
 import { trimCharPadding } from '../sql/characters.js';
 import { INFORMATION_SCHEMA_SCHEMA } from '../connectors/information-schema.js';
@@ -6077,9 +6077,10 @@ function withUsingColumns(
   return result;
 }
 
-function hashKeyTypesCompatible(left: string, right: string): boolean {
+function hashKeyTypesCompatible(left: TrinoType, right: TrinoType): boolean {
   if (left === 'unknown' || right === 'unknown') return false;
   if (left === right) return true;
+  if (left === 'date' || right === 'date') return commonTemporalType([left, right]) !== undefined;
   const exactIntegers = ['tinyint', 'smallint', 'integer', 'bigint'];
   return exactIntegers.includes(left) && exactIntegers.includes(right);
 }

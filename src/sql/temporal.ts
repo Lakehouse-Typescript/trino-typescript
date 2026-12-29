@@ -83,7 +83,9 @@ export function temporalValue(value: string | TemporalValue, type: TemporalTrino
   let source = isTemporalValue(value) ? value.value.trim() : value.trim();
   if (isTemporalValue(value)) {
     const sourceParameters = temporalTypeParameters(value.type)!;
-    if (sourceParameters.kind !== parameters.kind) {
+    if (sourceParameters.kind === 'date' && parameters.kind === 'timestamp' && !parameters.withTimeZone) {
+      source += ' 00:00:00';
+    } else if (sourceParameters.kind !== parameters.kind) {
       throw new Error(`Cannot cast ${value.type} to ${type}`);
     }
     if (sourceParameters.withTimeZone && parameters.withTimeZone) {
@@ -124,10 +126,11 @@ export function temporalTypeForIceberg(type: string): TemporalTrinoType | undefi
 export function commonTemporalType(types: readonly TrinoType[]): TemporalTrinoType | undefined {
   const parameters = types.map(temporalTypeParameters);
   if (parameters.some((value) => value === undefined)) return undefined;
-  const first = parameters[0];
-  if (first === undefined) return undefined;
-  if (first.kind === 'date') return parameters.every((value) => value?.kind === 'date') ? 'date' : undefined;
-  if (parameters.some((value) => value?.kind !== first.kind || value.withTimeZone !== first.withTimeZone)) {
+  const first = parameters.find((value) => value?.kind !== 'date');
+  if (first === undefined) return parameters.length === 0 ? undefined : 'date';
+  const acceptsDate = first.kind === 'timestamp' && !first.withTimeZone;
+  if (parameters.some((value) => !(acceptsDate && value?.kind === 'date')
+    && (value?.kind !== first.kind || value.withTimeZone !== first.withTimeZone))) {
     return undefined;
   }
   return temporalType(
@@ -139,7 +142,8 @@ export function commonTemporalType(types: readonly TrinoType[]): TemporalTrinoTy
 
 export function temporalComparisonKey(value: TemporalValue): string {
   const parameters = temporalTypeParameters(value.type)!;
-  if (parameters.kind === 'date') return `date:${value.value}`;
+  // DATE compares and hashes as local midnight, including in joins and nested values.
+  if (parameters.kind === 'date') return `timestamp:${value.value} 00:00:00.${'0'.repeat(maximumPrecision)}`;
   const match = parameters.kind === 'time'
     ? /^(\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z)?$/.exec(value.value)
     : /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z)?$/.exec(value.value);

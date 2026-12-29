@@ -1250,9 +1250,7 @@ export function compareValues(left: TrinoValue, right: TrinoValue): number {
     if (!isTemporalValue(left) || !isTemporalValue(right)) {
       throw new Error('Cannot compare values with different types');
     }
-    const leftParameters = temporalTypeParameters(left.type)!;
-    const rightParameters = temporalTypeParameters(right.type)!;
-    if (leftParameters.kind !== rightParameters.kind || leftParameters.withTimeZone !== rightParameters.withTimeZone) {
+    if (left.type !== right.type && commonTemporalType([left.type, right.type]) === undefined) {
       throw new Error('Cannot compare values with different types');
     }
     const a = temporalComparisonKey(left);
@@ -2523,12 +2521,9 @@ function evaluateSequence(name: string, args: readonly TrinoValue[]): TrinoValue
   if (!isTemporalValue(startValue) || !isTemporalValue(stopValue)) {
     throw new Error('sequence requires integer or temporal start and stop values');
   }
-  const startParameters = temporalTypeParameters(startValue.type);
-  const stopParameters = temporalTypeParameters(stopValue.type);
   const resultType = commonTemporalType([startValue.type, stopValue.type]);
   const resultParameters = resultType === undefined ? undefined : temporalTypeParameters(resultType);
-  if (startParameters === undefined || stopParameters === undefined || resultType === undefined
-    || resultParameters === undefined || startParameters.kind !== stopParameters.kind) {
+  if (resultType === undefined || resultParameters === undefined || resultParameters.kind === 'time') {
     throw new Error('sequence start and stop values must have compatible DATE or TIMESTAMP types');
   }
   let step: TrinoValue;

@@ -1,9 +1,9 @@
 import type { ArrayTrinoType, ArrayValue, DecimalValue, NumberValue, QueryEvaluationContext, Row, RowValue, TrinoType, TrinoValue } from '../types.js';
-import { inferType, isArrayValue, isCharValue, isCharacterType, isDecimalValue, isIntegerType, isNumberValue, isRowValue, quantileDigestValueType } from '../types.js';
+import { decimalTypeParameters, inferType, isArrayValue, isCharValue, isCharacterType, isDecimalValue, isIntegerType, isNumberValue, isRowValue, quantileDigestValueType } from '../types.js';
 import { compareSortValues, compareValues, evaluate, evaluateSqlLambda } from '../sql/evaluator.js';
 import type { AggregateSpec } from './task.js';
 import type { ListaggOptions, SortItem } from '../sql/ast.js';
-import { decimalArithmetic, decimalAverage, decimalFromBigInt, decimalRescale, decimalToString } from '../sql/decimal.js';
+import { createDecimalValue, decimalAverage, decimalFromBigInt, decimalRescale, decimalToString, MAX_DECIMAL_PRECISION } from '../sql/decimal.js';
 import { numberArithmetic, numberFromString, numberToDouble } from '../sql/number.js';
 import { arrayType, coerceNestedValue, rowType, trinoGroupingValueKey } from '../sql/complex.js';
 import { bitwiseAggregateMode, combineBitwiseAggregate } from '../sql/bitwise.js';
@@ -25,6 +25,7 @@ import { SpatialAccumulator } from './spatial-aggregation.js';
 import { SpatialPartitioningAccumulator } from '../sql/kdb-tree.js';
 
 const checksumPrime = 0x9e3779b185ebca87n;
+const decimalLimit = 10n ** BigInt(MAX_DECIMAL_PRECISION);
 
 interface ArrayAggregateEntry {
   readonly value: TrinoValue;
@@ -40,6 +41,8 @@ export type AggregateAccumulator =
   | { readonly kind: 'count'; value: bigint }
   | { readonly kind: 'sum'; value: TrinoValue | null }
   | { readonly kind: 'avg'; sum: TrinoValue | null; count: bigint }
+  | { readonly kind: 'decimal'; readonly operation: 'sum' | 'avg'; readonly precision: number; readonly scale: number;
+      unscaled: bigint; count: bigint }
   | { readonly kind: 'geometric'; logSum: number; count: bigint; readonly real: boolean }
   | { readonly kind: 'reduce'; value: TrinoValue }
   | { readonly kind: 'value'; value: TrinoValue | null }
@@ -89,6 +92,10 @@ export function createAccumulator(spec: AggregateSpec): AggregateAccumulator {
       orderBy: spec.expression.aggregateOrderBy ?? [],
       values: new Map(),
     };
+  }
+  if (name === 'sum' || name === 'avg') {
+    const type = decimalTypeParameters(spec.resultType);
+    if (type !== undefined) return { kind: 'decimal', operation: name, ...type, unscaled: 0n, count: 0n };
   }
   if (name === 'tdigest_agg' || name === 'merge' && spec.resultType === 'tdigest') {
     return { kind: 'tdigest', mode: name === 'merge' ? 'merge' : 'add', sketch: undefined };
@@ -433,6 +440,14 @@ function addAggregateValue(
     return;
   }
   if (value === null) return;
+  if (accumulator.kind === 'decimal') {
+    const decimal = typeof value === 'bigint' ? decimalFromBigInt(value) : value;
+    if (!isDecimalValue(decimal)) throw new Error(`${name} requires decimal values`);
+    accumulator.unscaled += decimal.scale === accumulator.scale ? decimal.unscaled
+      : decimalRescale(decimal, accumulator.precision, accumulator.scale, 'exact').unscaled;
+    accumulator.count++;
+    return;
+  }
   if (name === 'sum' || name === 'avg') {
     if (!isNumeric(value)) throw new Error(`${name} requires numeric values`);
     if (name === 'sum') {
@@ -469,6 +484,15 @@ export function encodeAccumulator(accumulator: AggregateAccumulator): readonly T
       return [accumulator.value];
     case 'avg':
       return [accumulator.sum, accumulator.count];
+    case 'decimal': {
+      // A partial sum can exceed 38 digits before cancellation or averaging. Keep the scale on the wire.
+      const { unscaled, scale, count } = accumulator;
+      const total: TrinoValue = count === 0n ? null
+        : unscaled <= -decimalLimit || unscaled >= decimalLimit
+          ? { kind: 'number', unscaled, scale }
+          : createDecimalValue(unscaled, MAX_DECIMAL_PRECISION, scale);
+      return accumulator.operation === 'avg' ? [total, count] : [total];
+    }
     case 'geometric':
       return [accumulator.logSum, accumulator.count];
     case 'reduce':
@@ -569,6 +593,18 @@ export function mergeAccumulator(
       }
       accumulator.count += toBigInt(count);
       return 2;
+    }
+    case 'decimal': {
+      const total = values[offset] ?? null;
+      const average = accumulator.operation === 'avg';
+      if (total !== null) {
+        if (!(isDecimalValue(total) || (isNumberValue(total) && 'unscaled' in total)) || total.scale !== accumulator.scale) {
+          throw new Error('Worker returned an invalid decimal aggregate state');
+        }
+        accumulator.unscaled += total.unscaled;
+        accumulator.count += average ? toBigInt(values[offset + 1] ?? null) : 1n;
+      }
+      return average ? 2 : 1;
     }
     case 'geometric': {
       const sum = values[offset] ?? 0;
@@ -739,11 +775,13 @@ export function finalizeAccumulator(accumulator: AggregateAccumulator): TrinoVal
       return accumulator.value;
     case 'sum':
       return accumulator.value;
+    case 'decimal':
+      if (accumulator.count === 0n) return null;
+      return accumulator.operation === 'avg'
+        ? decimalAverage(accumulator, accumulator.count)
+        : createDecimalValue(accumulator.unscaled, accumulator.precision, accumulator.scale);
     case 'avg':
       if (accumulator.count === 0n || accumulator.sum === null) return null;
-      if (isDecimalValue(accumulator.sum)) {
-        return decimalAverage(accumulator.sum, accumulator.count);
-      }
       if (isNumberValue(accumulator.sum)) {
         return numberArithmetic('/', accumulator.sum, numberFromString(accumulator.count.toString()));
       }
@@ -874,18 +912,7 @@ function addNumber(current: TrinoValue | null, value: TrinoValue): TrinoValue {
     if (current === null) return asNumberValue(value);
     return numberArithmetic('+', asNumberValue(current), asNumberValue(value));
   }
-  if (isDecimalValue(value)) {
-    if (current === null) return decimalRescale(value, 38, value.scale, 'exact');
-    const decimalCurrent = isDecimalValue(current) ? current : typeof current === 'bigint' ? decimalFromBigInt(current) : undefined;
-    if (decimalCurrent === undefined) return Number(current) + Number(value.unscaled) / 10 ** value.scale;
-    return decimalRescale(decimalArithmetic('+', decimalCurrent, value), 38, value.scale, 'exact');
-  }
-  if (isDecimalValue(current)) {
-    if (typeof value === 'bigint') {
-      return decimalRescale(decimalArithmetic('+', current, decimalFromBigInt(value)), 38, current.scale, 'exact');
-    }
-    return Number(current.unscaled) / 10 ** current.scale + Number(value);
-  }
+  if (isDecimalValue(value)) value = Number(decimalToString(value));
   if (current === null) return value;
   if (typeof current !== 'number' && typeof current !== 'bigint') throw new Error('Aggregate received a non-numeric value');
   if (typeof value !== 'number' && typeof value !== 'bigint') throw new Error('Aggregate received a non-numeric value');

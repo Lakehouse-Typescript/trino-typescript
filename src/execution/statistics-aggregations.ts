@@ -17,6 +17,72 @@ export function statisticNumber(value: TrinoValue, real: boolean): number {
   return real ? Math.fround(number) : number;
 }
 
+function varianceScale(magnitude: number): number {
+  if (!Number.isFinite(magnitude)) return 1;
+  return magnitude === 0 ? 0 : 2 ** Math.min(1023, Math.floor(Math.log2(magnitude)));
+}
+
+// Keep the mean relative to the first sample. Power-of-two units keep the
+// squared differences in range and preserve the spacing of nearby doubles.
+class Variance {
+  private origin = 0;
+  private scale = 0;
+  private mean = 0;
+  private m2 = 0;
+
+  private rescale(scale: number): void {
+    if (scale <= this.scale) return;
+    const ratio = this.scale / scale;
+    this.mean *= ratio;
+    this.m2 = this.m2 * ratio * ratio;
+    this.scale = scale;
+  }
+
+  add(x: number, count: number): void {
+    if (!Number.isFinite(x)) {
+      this.m2 = NaN;
+      return;
+    }
+    if (count === 1) this.origin = x;
+    if (Math.abs(x) > 2 * this.scale) this.rescale(varianceScale(Math.abs(x)));
+    const scale = this.scale || 1;
+    const centered = x / scale - this.origin / scale;
+    const delta = centered - this.mean;
+    this.mean += delta / count;
+    this.m2 += delta * (centered - this.mean);
+  }
+
+  serialize(count: bigint): RowValue {
+    // Older coordinators use count, meanX and m2X. The remaining slots in
+    // the same eight-field row carry the centered moments and format version.
+    const mean = Number.isNaN(this.m2) ? NaN : (this.origin / (this.scale || 1) + this.mean) * this.scale;
+    const m2 = this.m2 * this.scale * this.scale;
+    return { kind: 'row', type: stateType, values: [
+      count, mean, this.origin, m2, this.mean, this.m2, this.scale, 1,
+    ] };
+  }
+
+  merge(a: number, b: number, origin: number, mean: number, m2: number, scale: number): void {
+    if (a === 0) this.origin = origin;
+    this.rescale(scale);
+    const unit = this.scale || 1;
+    const ratio = scale / unit;
+    const delta = (origin / unit - this.origin / unit) + (mean * ratio - this.mean);
+    this.mean += delta * (b / (a + b));
+    this.m2 += m2 * ratio * ratio + delta * delta * (a * b / (a + b));
+  }
+
+  result(name: string, count: number): number {
+    const population = name.endsWith('_pop');
+    const variance = this.m2 / (population ? count : count - 1);
+    if (!name.startsWith('stddev')) return variance * this.scale * this.scale;
+    const deviation = Math.sqrt(variance) * this.scale;
+    // A population deviation is bounded by the largest absolute input.
+    // Rounding a normalized moment up by one bit can cross the finite limit.
+    return population && Number.isFinite(variance) ? Math.min(deviation, Number.MAX_VALUE) : deviation;
+  }
+}
+
 export class StatisticsAccumulator {
   private count = 0n;
   private meanX = 0;
@@ -28,33 +94,34 @@ export class StatisticsAccumulator {
   private m4 = 0;
   private readonly paired: boolean;
   private readonly central: boolean;
+  private readonly variance?: Variance;
 
   constructor(private readonly name: string, private readonly resultType: TrinoType) {
     this.paired = isPairedStatistic(name);
     this.central = name === 'skewness' || name === 'kurtosis';
+    if (!this.paired && !this.central) this.variance = new Variance();
   }
 
   add(value: TrinoValue, second: TrinoValue = null): void {
     if (value === null || this.paired && second === null) return;
     this.count++;
     const count = Number(this.count);
-    if (!this.paired) {
+    if (this.variance) {
+      this.variance.add(statisticNumber(value, false), count);
+      return;
+    }
+    if (this.central) {
       const x = statisticNumber(value, false);
       const delta = x - this.meanX;
-      if (this.central) {
-        const deltaN = delta / count;
-        const deltaN2 = deltaN * deltaN;
-        const dm2 = delta * deltaN * (count - 1);
-        const m2 = this.m2X;
-        const m3 = this.m3;
-        this.meanX += deltaN;
-        this.m2X += dm2;
-        this.m3 = m3 + dm2 * deltaN * (count - 2) - 3 * deltaN * m2;
-        this.m4 += dm2 * deltaN2 * (count * count - 3 * count + 3) + 6 * deltaN2 * m2 - 4 * deltaN * m3;
-        return;
-      }
-      this.meanX += delta / count;
-      this.m2X += delta * (x - this.meanX);
+      const deltaN = delta / count;
+      const deltaN2 = deltaN * deltaN;
+      const dm2 = delta * deltaN * (count - 1);
+      const m2 = this.m2X;
+      const m3 = this.m3;
+      this.meanX += deltaN;
+      this.m2X += dm2;
+      this.m3 = m3 + dm2 * deltaN * (count - 2) - 3 * deltaN * m2;
+      this.m4 += dm2 * deltaN2 * (count * count - 3 * count + 3) + 6 * deltaN2 * m2 - 4 * deltaN * m3;
       return;
     }
     const real = this.resultType === 'real';
@@ -70,6 +137,7 @@ export class StatisticsAccumulator {
   }
 
   serialize(): RowValue {
+    if (this.variance) return this.variance.serialize(this.count);
     return {
       kind: 'row', type: stateType,
       values: [this.count, this.meanX, this.meanY, this.m2X, this.m2Y, this.c2, this.m3, this.m4],
@@ -86,6 +154,17 @@ export class StatisticsAccumulator {
       throw new Error('Invalid statistics state');
     }
     if (count === 0n) return;
+    if (this.variance) {
+      if (m4 === 1 && m3 >= 0 && Number.isFinite(m3)) {
+        this.variance.merge(Number(this.count), Number(count), y, m2Y, c2, m3);
+      } else if (m4 === 0) {
+        // Legacy workers send a rounded mean and an unscaled sum of squares.
+        const scale = varianceScale(Math.max(Math.abs(x), Math.sqrt(m2X)));
+        this.variance.merge(Number(this.count), Number(count), x, 0, m2X / (scale || 1) / (scale || 1), scale);
+      } else throw new Error('Invalid statistics state');
+      this.count += count;
+      return;
+    }
     if (this.count === 0n) {
       this.count = count;
       this.meanX = x;
@@ -112,9 +191,6 @@ export class StatisticsAccumulator {
       this.m3 = m3a + m3 + dx3 * a * b * (a - b) / (n * n) + 3 * dx * (a * m2X - b * m2a) / n;
       this.m4 += m4 + dx4 * a * b * (a * a - a * b + b * b) / (n * n * n)
         + 6 * dx2 * (a * a * m2X + b * b * m2a) / (n * n) + 4 * dx * (a * m3 - b * m3a) / n;
-    } else if (!this.paired) {
-      this.m2X = this.m2X + m2X + dx * dx * b * a / n;
-      this.meanX = (b * x + a * this.meanX) / n;
     } else {
       const dy = y - this.meanY;
       this.m2X = this.m2X + m2X + a * b * dx ** 2 / n;
@@ -134,13 +210,10 @@ export class StatisticsAccumulator {
       case 'var_samp':
       case 'stddev':
       case 'stddev_samp':
-        if (this.count < 2n) return null;
-        result = this.m2X / (count - 1);
-        break;
       case 'var_pop':
       case 'stddev_pop':
-        if (this.count === 0n) return null;
-        result = this.m2X / count;
+        if (this.count < (this.name.endsWith('_pop') ? 1n : 2n)) return null;
+        result = this.variance!.result(this.name, count);
         break;
       case 'skewness':
         if (this.count < 3n) return null;
@@ -171,7 +244,6 @@ export class StatisticsAccumulator {
       default:
         throw new Error(`Unknown statistics aggregate ${this.name}`);
     }
-    if (this.name.startsWith('stddev')) result = Math.sqrt(result);
     if (['corr', 'regr_slope', 'regr_intercept'].includes(this.name) && !Number.isFinite(result)) return null;
     return this.resultType === 'real' ? Math.fround(result) : result;
   }

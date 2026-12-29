@@ -5,6 +5,7 @@ import { decimalToString } from './decimal.js';
 import { numberToDouble } from './number.js';
 import { TrinoSqlError } from './errors.js';
 import {
+  commonTemporalType,
   temporalAtTimeZone,
   temporalComparisonKey,
   temporalLocalValue,
@@ -96,12 +97,13 @@ export function dateDiff(unit: string, firstValue: TrinoValue, secondValue: Trin
   if (!isTemporalValue(firstValue) || !isTemporalValue(secondValue)) {
     throw new Error('date_diff requires matching DATE, TIME, or TIMESTAMP values');
   }
-  const firstParameters = temporalTypeParameters(firstValue.type)!;
-  const secondParameters = temporalTypeParameters(secondValue.type)!;
-  if (firstParameters.kind !== secondParameters.kind
-    || firstParameters.withTimeZone !== secondParameters.withTimeZone) {
+  const common = commonTemporalType([firstValue.type, secondValue.type]);
+  if (common === undefined) {
     throw new Error('date_diff requires values of the same temporal kind and time zone type');
   }
+  if (firstValue.type === 'date' && common !== 'date') firstValue = temporalValue(firstValue, common);
+  if (secondValue.type === 'date' && common !== 'date') secondValue = temporalValue(secondValue, common);
+  const firstParameters = temporalTypeParameters(common)!;
   const normalizedUnit = requireDateTimeUnit('date_diff', unit, firstParameters.kind);
 
   if (firstParameters.kind === 'time') {
@@ -113,7 +115,7 @@ export function dateDiff(unit: string, firstValue: TrinoValue, secondValue: Trin
   }
 
   const first = firstParameters.kind === 'timestamp' ? truncateTimestampToMilliseconds(firstValue) : firstValue;
-  let second = secondParameters.kind === 'timestamp' ? truncateTimestampToMilliseconds(secondValue) : secondValue;
+  let second = firstParameters.kind === 'timestamp' ? truncateTimestampToMilliseconds(secondValue) : secondValue;
   if (firstParameters.kind === 'timestamp' && firstParameters.withTimeZone) {
     second = temporalAtTimeZone(second, first.timeZone ?? 'UTC');
   }

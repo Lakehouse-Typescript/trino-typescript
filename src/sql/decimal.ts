@@ -203,7 +203,7 @@ export function decimalArithmetic(
   return createDecimalValue(quotient, precision, scale);
 }
 
-export function decimalAverage(value: DecimalValue, count: bigint): DecimalValue {
+export function decimalAverage(value: Pick<DecimalValue, 'unscaled' | 'precision' | 'scale'>, count: bigint): DecimalValue {
   if (count <= 0n) throw new Error('Average count must be positive');
   return createDecimalValue(divideRoundHalfUp(value.unscaled, count), value.precision, value.scale);
 }
