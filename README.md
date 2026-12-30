@@ -2,7 +2,7 @@
 
 Run SQL against in-memory tables in Node.js. To distribute a query, connect HTTP workers to a Trino-compatible coordinator. Both setups let you add data sources and read results one page at a time.
 
-Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trino-typescript) · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Query and coordinator guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
+Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trino-typescript) · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Query and coordinator guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
 
 ## Quick start
 
@@ -41,3 +41,9 @@ Use `LIMIT 1` to return just the first order. See the guide to [query Arrow tabl
 ## Start the coordinator
 
 Run `npx trino-server` and [submit a SQL statement](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md#start-the-coordinator) to `http://127.0.0.1:8080`. The [deployment guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/docs/guide.md) covers catalog configuration and HTTP workers.
+
+## Command line
+
+Use `npx trino-server --help` for options and `npx trino-server --version` to check the installed version.
+
+Use `TRINO_HTTP_PORT` to move the coordinator to a free port. Update the URL you send statements to and follow each returned page until the query completes.
