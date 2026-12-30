@@ -202,3 +202,74 @@ test('exact integer pages accept safe numeric connector values and flag lost pre
   assert.deepEqual(pages[0]!.data, [[7n, 7]]);
   assert.equal(pages[1]!.error?.errorName, 'NUMERIC_VALUE_OUT_OF_RANGE');
 });
+
+test('stream preserves an empty schema and emits bytes, decimals and integers by position', async () => {
+  const queries = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())), 1);
+  const result = await queries.stream(
+    "SELECT BIGINT '9223372036854775807' AS id, DECIMAL '20.40' AS amount, X'00ff' AS raw, null AS missing", session);
+  assert.deepEqual(result.columns.map((c) => c.name), ['id', 'amount', 'raw', 'missing']);
+  assert.deepEqual(await Array.fromAsync(result.rows), [[9223372036854775807n, '20.40', Buffer.from([0, 255]), null]]);
+  assert.equal(queries.getState(result.queryId), 'FINISHED');
+  const empty = await queries.stream('SELECT CAST(NULL AS BIGINT) AS id WHERE false', session);
+  assert.deepEqual(empty.columns, [{ name: 'id', type: 'bigint' }]);
+  assert.deepEqual(await Array.fromAsync(empty.rows), []);
+});
+
+test('stream releases a result before the first read, on early exit and on abort', async () => {
+  const queries = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())), 1);
+  for (const mode of ['close', 'return', 'break', 'abort']) {
+    const controller = new AbortController();
+    const stream = await queries.stream('VALUES 1, 2, 3', session, { integers: 'bigint', signal: controller.signal });
+    assert.equal(queries.getState(stream.queryId), 'RUNNING');
+    if (mode === 'close') { stream.close(); }
+    if (mode === 'return') { await stream.rows.return!(); }
+    if (mode === 'break') {
+      for await (const row of stream.rows) {
+        assert.deepEqual(row, [1n]);
+        break;
+      }
+    }
+    if (mode === 'abort') {
+      controller.abort(new Error('reader disconnected'));
+      await assert.rejects(stream.rows.next(), /reader disconnected/);
+    }
+    assert.equal(queries.getState(stream.queryId), 'CANCELED');
+    stream.close();
+    assert.equal((await stream.rows.next()).done, true);
+  }
+});
+
+test('stream reports errors before and during iteration', async () => {
+  async function* failingRows(): AsyncGenerator<readonly TrinoValue[]> {
+    yield [1n];
+    throw new Error('scan failed');
+  }
+  const queries = new QueryManager(withRows(failingRows()), 1);
+  await assert.rejects(queries.stream('SELECT * FROM missing', session), /missing/);
+  const result = await queries.stream('SELECT 1', session);
+  assert.deepEqual((await result.rows.next()).value, [1]);
+  await assert.rejects(result.rows.next(), /scan failed/);
+  assert.equal(queries.getState(result.queryId), 'FAILED');
+});
+
+test('aborting a pending stream reaches the engine and frees capacity', async () => {
+  const engine = new QueryEngine(new CatalogManager());
+  const prepare = engine.prepare.bind(engine);
+  const started = Promise.withResolvers<void>();
+  engine.prepare = async (sql, context, signal, id) => {
+    if (sql !== 'slow') { return prepare(sql, context, signal, id); }
+    started.resolve();
+    return new Promise((_, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    });
+  };
+  const queries = new QueryManager(engine, 1, 1000, 1);
+  const controller = new AbortController();
+  const pending = queries.stream('slow', session, { signal: controller.signal });
+  await started.promise;
+  controller.abort(new Error('client left'));
+  await assert.rejects(pending, /client left/);
+  await assert.rejects(queries.stream('slow', session, { signal: controller.signal }), /client left/);
+  const next = await queries.stream('VALUES 1', session);
+  assert.deepEqual(await Array.fromAsync(next.rows), [[1]]);
+});

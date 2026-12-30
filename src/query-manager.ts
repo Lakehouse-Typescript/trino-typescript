@@ -31,6 +31,16 @@ export interface QueryResultObject {
 export interface QueryOptions {
   /** Keep SQL integers as bigint, including values inside arrays, rows and maps. */
   readonly integers?: 'auto' | 'bigint';
+  /** Cancel preparation and active page reads when the consumer disconnects. */
+  readonly signal?: AbortSignal;
+}
+
+export interface QueryStream {
+  readonly queryId: string;
+  readonly columns: readonly QueryColumn[];
+  readonly rows: AsyncIterableIterator<readonly (QueryResultValue | Uint8Array)[]>;
+  /** Release a result even when the caller only needed its columns. */
+  readonly close: () => void;
 }
 
 export interface QueryPage {
@@ -126,6 +136,7 @@ interface QueryExecution {
   startedTransactionId?: string;
   clearTransactionId?: boolean;
   leaseOpen: boolean;
+  detachSignal?: () => void;
   clientTimeout?: ReturnType<typeof setTimeout>;
 }
 
@@ -165,7 +176,50 @@ export class QueryManager {
     }
   }
 
+  /** Read one result as positional rows, keeping the schema even for an empty result. */
+  async stream(sql: string, session: SessionContext, options: QueryOptions = {}): Promise<QueryStream> {
+    const first = await this.submit(sql, session, options);
+    checkStreamPage(first, options.signal);
+    const { queryId, columns } = first;
+    const binary = columns.flatMap(({ type }, i) => type === 'varbinary' ? [i] : []);
+    let closed = false;
+    const close = () => {
+      if (closed) { return; }
+      closed = true;
+      this.cancel(queryId);
+    };
+    const read = async function* (manager: QueryManager, page: QueryPage) {
+      try {
+        while (!closed) {
+          for (const row of page.data) {
+            if (closed) { return; }
+            options.signal?.throwIfAborted();
+            yield streamRow(row, binary);
+          }
+          if (closed || page.nextPage === undefined) { return; }
+          page = await manager.fetchPage(queryId, page.nextPage);
+          if (!closed) { checkStreamPage(page, options.signal); }
+        }
+      } finally {
+        close();
+      }
+    }(this, first);
+    return {
+      queryId, columns, close,
+      rows: {
+        [Symbol.asyncIterator]() { return this; },
+        next: () => read.next(),
+        // A generator's finally block only runs after the first next().
+        return: () => {
+          close();
+          return read.return(undefined);
+        },
+      },
+    };
+  }
+
   async submit(sql: string, session: SessionContext, options: QueryOptions = {}): Promise<QueryPage> {
+    options.signal?.throwIfAborted();
     this.pruneQueries(Date.now());
     if (this.#queries.size >= this.maxRetainedQueries) throw new QueryCapacityError(this.maxRetainedQueries);
     const id = randomUUID();
@@ -187,16 +241,18 @@ export class QueryManager {
     };
     this.engine.queryStarted();
     this.#queries.set(id, query);
+    this.watchSignal(query, options.signal);
     try {
       const prepared = await this.engine.prepare(sql, session, query.controller.signal, id, query.createdAt);
+      query.iterator = prepared.rows[Symbol.asyncIterator]();
       if (query.controller.signal.aborted) {
         query.state = 'CANCELED';
         query.finishedAt = Date.now();
         this.releaseQueryLease(query);
+        void this.closeRows(query);
         return this.createPage(query, 0);
       }
       query.columns = prepared.columns;
-      query.iterator = prepared.rows[Symbol.asyncIterator]();
       query.progress = prepared.progress;
       if (prepared.updateType !== undefined) query.updateType = prepared.updateType;
       if (prepared.updateCount !== undefined) query.updateCount = prepared.updateCount;
@@ -377,10 +433,19 @@ export class QueryManager {
     };
   }
 
+  private watchSignal(query: QueryExecution, signal?: AbortSignal): void {
+    if (signal === undefined) { return; }
+    const abort = () => this.cancel(query.id);
+    signal.addEventListener('abort', abort, { once: true });
+    query.detachSignal = () => signal.removeEventListener('abort', abort);
+  }
+
   private releaseQueryLease(query: QueryExecution): void {
     this.clearClientTimeout(query);
     if (!query.leaseOpen) return;
     query.leaseOpen = false;
+    query.detachSignal?.();
+    delete query.detachSignal;
     this.engine.queryFinished();
   }
 
@@ -415,6 +480,22 @@ export class QueryManager {
     clearTimeout(query.clientTimeout);
     delete query.clientTimeout;
   }
+}
+
+function streamRow(row: readonly QueryResultValue[], binary: readonly number[]): readonly (QueryResultValue | Uint8Array)[] {
+  if (binary.length === 0) { return row; }
+  const values: (QueryResultValue | Uint8Array)[] = [...row];
+  for (const index of binary) {
+    const value = row[index];
+    if (typeof value === 'string') { values[index] = Buffer.from(value, 'base64'); }
+  }
+  return values;
+}
+
+function checkStreamPage(page: QueryPage, signal?: AbortSignal): void {
+  signal?.throwIfAborted();
+  if (page.error) { throw new Error(page.error.message, { cause: page.error }); }
+  if (page.state === 'CANCELED') { throw new Error('Query canceled'); }
 }
 
 function protocolValue(

@@ -42,7 +42,7 @@ export { QueryEngine, type PreparedQuery } from './execution/engine.js';
 export { SplitScheduler } from './execution/scheduler.js';
 export { LocalWorker, RemoteWorker, type Worker } from './execution/worker.js';
 export { createTrinoWorkerServer, type TrinoWorkerServer, type TrinoWorkerServerOptions } from './worker-server.js';
-export { QueryManager, type QueryOptions, type QueryPage, type QueryStats, type QueryError } from './query-manager.js';
+export { QueryManager, type QueryOptions, type QueryStream, type QueryResultValue, type QueryPage, type QueryStats, type QueryError } from './query-manager.js';
 export { createTrinoServer, type TrinoServer, type TrinoServerOptions } from './server.js';
 export type {
   Column,

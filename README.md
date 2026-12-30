@@ -38,6 +38,24 @@ The query prints one order ID per line, with the smaller ID first.
 The iterator fetches pages on demand and cancels unfinished work on early exit.
 Use `LIMIT 1` to return just the first order. See the guide to [query Arrow tables and keep exact integer types](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md#query-an-arrow-table).
 
+## Stream rows into an application
+
+Use the same `queries` and `session` to get column names and SQL types even when the result is empty.
+Each row is an array in column order. The stream reads one page at a time and raises query failures as errors.
+
+```ts
+const result = await queries.stream('SELECT id FROM orders ORDER BY id', session, { integers: 'bigint' });
+console.log(result.columns);
+for await (const [id] of result.rows) console.log(id);
+```
+
+A `break` releases unfinished work. Call `result.close()` when reading only the schema.
+Pass `{ signal }` to cancel preparation or a pending page read. Top-level `VARBINARY` columns
+carry bytes, and `DECIMAL` columns keep their exact digits as strings.
+
+For SQL clients, pass the result directly to [`toPostgresResult`](https://github.com/Lakehouse-Typescript/postgres-protocol/blob/main/docs/server.md#serve-a-trino-or-duckdb-result)
+or [`toMySqlResult`](https://github.com/Lakehouse-Typescript/mysql-protocol/blob/main/docs/server.md#serve-a-trino-or-duckdb-result).
+
 ## Start the coordinator
 
 Run `npx trino-server` and [submit a SQL statement](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md#start-the-coordinator) to `http://127.0.0.1:8080`. The [deployment guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/docs/guide.md) covers catalog configuration and HTTP workers.
