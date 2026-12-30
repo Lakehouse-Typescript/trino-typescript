@@ -55,13 +55,17 @@ export class SplitScheduler {
     if (workers.length === 0) throw new Error('At least one worker is required');
     const source = tasks[Symbol.iterator]();
     const scope = new AbortController();
-    const taskSignal = AbortSignal.any([signal, scope.signal]);
+    const taskSignal = scope.signal;
     const active = new Set<Cursor>();
     const ready: Completion[] = [];
     let workerIndex = 0;
     let exhausted = false;
     let wake: (() => void) | undefined;
     const notify = () => wake?.();
+    const abort = () => {
+      scope.abort(signal.reason);
+      notify();
+    };
 
     // One outstanding read per cursor. Observe failures even while the consumer
     // is paused at yield, and cancel sibling requests before closing iterators.
@@ -76,7 +80,7 @@ export class SplitScheduler {
       }
       notify();
     };
-    signal.addEventListener('abort', notify, { once: true });
+    signal.addEventListener('abort', abort, { once: true });
     try {
       while (!signal.aborted) {
         while (!exhausted && !taskSignal.aborted && active.size < this.maxConcurrentTasks) {
@@ -113,7 +117,7 @@ export class SplitScheduler {
         }
       }
     } finally {
-      signal.removeEventListener('abort', notify);
+      signal.removeEventListener('abort', abort);
       if (active.size) scope.abort();
       if (countSplits) progress.runningSplits -= active.size;
       for (const cursor of active) {

@@ -157,3 +157,48 @@ test('a page retry keeps the last four consecutive pages available', async () =>
     manager.cancel(id);
   }
 });
+
+test('page iteration keeps exact integers per query and leaves the protocol default intact', async () => {
+  const manager = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())), 1);
+  const sql = `SELECT n, CAST(n AS DOUBLE), ARRAY[n, NULL], ROW(n), MAP(ARRAY['count'], ARRAY[n])
+    FROM (VALUES BIGINT '1', BIGINT '9007199254740993') t(n) ORDER BY n`;
+  const pages = await Array.fromAsync(manager.pages(sql, session, { integers: 'bigint' }));
+  assert.equal(pages.at(-1)?.error, undefined);
+  assert.deepEqual(pages.map((page) => page.pageNumber), [0, 1, 2]);
+  assert.deepEqual(pages.map((page) => page.state), ['RUNNING', 'RUNNING', 'FINISHED']);
+  const rows = pages.flatMap((page) => page.data);
+  assert.deepEqual(rows[0]!.slice(0, 4), [1n, 1, [1n, null], [1n]]);
+  assert.equal((rows[0]![4] as { count: bigint }).count, 1n);
+  assert.equal(rows[1]![0], 9007199254740993n);
+  assert.equal(await manager.fetchPage(pages[0]!.queryId, 0), pages[0]);
+  const defaults = await Array.fromAsync(manager.pages(sql, session));
+  assert.equal(defaults[0]!.data[0]![0], 1);
+  assert.equal(defaults[1]!.data[0]![0], 9007199254740993n);
+});
+
+test('stopping page iteration cancels an unfinished query and a failed query yields its error page', async () => {
+  const manager = new QueryManager(new QueryEngine(new CatalogManager().register('memory', new MemoryConnector())), 1);
+  let id: string | undefined;
+  for await (const page of manager.pages('VALUES 1, 2, 3', session)) {
+    id = page.queryId;
+    assert.equal(page.state, 'RUNNING');
+    break;
+  }
+  assert.ok(id);
+  assert.equal(manager.getState(id), 'CANCELED');
+  const failed = await Array.fromAsync(manager.pages('SELECT * FROM missing', session));
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0]!.state, 'FAILED');
+  assert.match(failed[0]!.error!.message, /missing/);
+});
+
+test('exact integer pages accept safe numeric connector values and flag lost precision', async () => {
+  async function* rows(): AsyncGenerator<readonly TrinoValue[]> {
+    yield [7, 7];
+    yield [2 ** 53, 1.2];
+  }
+  const manager = new QueryManager(withRows(rows()), 1);
+  const pages = await Array.fromAsync(manager.pages('SELECT CAST(1 AS BIGINT), CAST(1 AS DOUBLE)', session, { integers: 'bigint' }));
+  assert.deepEqual(pages[0]!.data, [[7n, 7]]);
+  assert.equal(pages[1]!.error?.errorName, 'NUMERIC_VALUE_OUT_OF_RANGE');
+});

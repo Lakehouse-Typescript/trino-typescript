@@ -38,6 +38,7 @@ import { commonTemporalType, isTemporalType, temporalValue } from '../sql/tempor
 import { coerceNestedValue, parseComplexType } from '../sql/complex.js';
 import { castInterval, commonIntervalType, isIntervalType } from '../sql/interval.js';
 import { tokenize } from '../sql/lexer.js';
+import { readArrowTable, type ArrowTable } from './memory-arrow.js';
 
 const memoryTextEncoder = new TextEncoder();
 
@@ -420,32 +421,60 @@ export class MemoryConnector implements Connector {
     rows: readonly Row[],
     columns?: readonly Column[],
   ): TableHandle {
+    return this.register(schema, name, () => {
+      const fields = (columns ?? inferColumns(rows)).map((column) => ({ ...column }));
+      const names = fields.map((column) => normalizeName(column.name));
+      let previousKeys: string[] | undefined;
+      let sources: (string | undefined)[] = [];
+      const normalizedRows = rows.map((row) => {
+        // Adjacent records usually have the same keys in the same order.
+        // Rebind on any change, preserving the first case-insensitive match.
+        const keys = Object.keys(row);
+        if (keys.length !== previousKeys?.length || keys.some((key, i) => key !== previousKeys![i])) {
+          const first = new Map<string, string>();
+          for (const key of keys) {
+            const name = normalizeName(key);
+            if (!first.has(name)) { first.set(name, key); }
+          }
+          sources = names.map((name) => first.get(name));
+          previousKeys = keys;
+        }
+        const normalized: Record<string, TrinoValue> = Object.create(null);
+        for (let i = 0; i < fields.length; i++) {
+          const column = fields[i]!;
+          const sourceName = sources[i];
+          normalized[column.name] = sourceName === undefined
+            ? null
+            : coerceMemoryValue(row[sourceName] ?? null, column.type);
+        }
+        return normalized;
+      });
+      return { columns: fields, rows: normalizedRows };
+    });
+  }
+
+  /** Snapshot an Arrow table or record batch, preserving field order and nullability. */
+  registerArrow(schema: string, name: string, table: ArrowTable): TableHandle {
+    return this.register(schema, name, () => readArrowTable(table));
+  }
+
+  private register(
+    schema: string,
+    name: string,
+    prepare: () => { columns: readonly Column[]; rows: readonly Row[] },
+  ): TableHandle {
     this.ensureWritable();
     const schemaKey = normalizeName(schema);
     const tableKey = normalizeName(name);
-    this.createSchema(schemaKey);
     const key = `${schemaKey}.${tableKey}`;
     if (this.#tables.has(key)) throw new Error(`Table ${schema}.${name} is already registered`);
     if (this.#views.has(key)) throw new Error(`View ${schema}.${name} already exists`);
     if (this.#materializedViews.has(key)) throw new Error(`Materialized view ${schema}.${name} already exists`);
 
-    const inferredColumns = columns ?? inferColumns(rows);
-    const handle: TableHandle = {
-      schema: schemaKey,
-      name: tableKey,
-      columns: inferredColumns.map((column) => ({ ...column })),
-    };
-    const normalizedRows = rows.map((row) => {
-      const normalized: Record<string, TrinoValue> = {};
-      for (const column of inferredColumns) {
-        const sourceName = Object.keys(row).find((candidate) => normalizeName(candidate) === normalizeName(column.name));
-        normalized[column.name] = sourceName === undefined
-          ? null
-          : coerceMemoryValue(row[sourceName] ?? null, column.type);
-      }
-      return normalized;
-    });
-    this.#tables.set(key, { handle, rows: normalizedRows });
+    const { columns, rows } = prepare();
+    const handle: TableHandle = { schema: schemaKey, name: tableKey, columns };
+    this.createSchema(schemaKey);
+    this.#tables.set(key, { handle, rows });
     return handle;
   }
 
@@ -605,24 +634,14 @@ export class MemoryConnector implements Connector {
     const existing = this.#tables.get(`${normalizeName(table.schema)}.${normalizeName(table.name)}`);
     if (existing === undefined) return undefined;
     const rowCount = existing.rows.length;
-    const columnStatistics = Object.fromEntries(table.columns.map((column) => {
-      const values = existing.rows.map((row) => row[column.name] ?? null);
-      const nonNullValues = values.filter((value): value is TrinoValue => value !== null);
-      const distinctValuesCount = new Set(nonNullValues.map(memoryStatisticKey)).size;
-      const textValues = column.type.startsWith('varchar')
-        ? nonNullValues.map(memoryStatisticText).filter((value): value is string => value !== undefined)
-        : undefined;
-      const bounds = memoryColumnBounds(nonNullValues, column.type);
-      return [column.name, {
-        distinctValuesCount,
-        ...(rowCount === 0 ? {} : { nullsFraction: (rowCount - nonNullValues.length) / rowCount }),
-        ...(textValues === undefined ? {} : {
-          dataSizeBytes: textValues.reduce((total, value) => total + memoryTextEncoder.encode(value).length, 0),
-        }),
-        ...(bounds === undefined ? {} : bounds),
-      }];
-    }));
-    return { rowCount, columnStatistics };
+    // Planning needs the row count. Defer column scans to statistics consumers.
+    let columns: TableStatistics['columnStatistics'];
+    return {
+      rowCount,
+      get columnStatistics() {
+        return columns ??= memoryColumnStatistics(table, existing.rows);
+      },
+    };
   }
 
   async analyzeTable(table: TableHandle, properties: Readonly<Record<string, TrinoValue>>): Promise<void> {
@@ -633,7 +652,9 @@ export class MemoryConnector implements Connector {
     if (existing === undefined || existing.handle !== table) {
       throw new Error(`Table ${table.schema}.${table.name} changed while ANALYZE was running`);
     }
-    await this.getTableStatistics(table);
+    // ANALYZE explicitly requests a full scan.
+    const statistics = await this.getTableStatistics(table);
+    void statistics?.columnStatistics;
   }
 
   async listViews(schema: string): Promise<readonly string[]> {
@@ -1059,7 +1080,14 @@ export class MemoryConnector implements Connector {
       const source = entry.rows[index];
       if (source === undefined) continue;
       const row: Record<string, TrinoValue> = {};
-      for (const column of columns) row[column.name] = source[column.name] ?? null;
+      for (const { name } of columns) {
+        const value = source[name] ?? null;
+        if (name === '__proto__') {
+          Object.defineProperty(row, name, { value, enumerable: true, writable: true, configurable: true });
+        } else {
+          row[name] = value;
+        }
+      }
       yield row;
     }
   }
@@ -1234,6 +1262,27 @@ function rawIdentifierEnd(sql: string, start: number): number {
     end++;
   }
   return end;
+}
+
+function memoryColumnStatistics(table: TableHandle, rows: readonly Row[]): NonNullable<TableStatistics['columnStatistics']> {
+  const rowCount = rows.length;
+  return Object.fromEntries(table.columns.map((column) => {
+    const values = rows.map((row) => row[column.name] ?? null);
+    const nonNullValues = values.filter((value): value is TrinoValue => value !== null);
+    const distinctValuesCount = new Set(nonNullValues.map(memoryStatisticKey)).size;
+    const textValues = column.type.startsWith('varchar')
+      ? nonNullValues.map(memoryStatisticText).filter((value): value is string => value !== undefined)
+      : undefined;
+    const bounds = memoryColumnBounds(nonNullValues, column.type);
+    return [column.name, {
+      distinctValuesCount,
+      ...(rowCount === 0 ? {} : { nullsFraction: (rowCount - nonNullValues.length) / rowCount }),
+      ...(textValues === undefined ? {} : {
+        dataSizeBytes: textValues.reduce((total, value) => total + memoryTextEncoder.encode(value).length, 0),
+      }),
+      ...(bounds === undefined ? {} : bounds),
+    }];
+  }));
 }
 
 function memoryStatisticKey(value: TrinoValue): string {

@@ -13,7 +13,7 @@ import type {
   PartitionedJoinTask,
   WorkerTask,
 } from './task.js';
-import { trinoGroupingValueKey } from '../sql/complex.js';
+import { trinoGroupingKey } from '../sql/complex.js';
 import { hashJoinKey, joinPartitionForKey } from './join-hash.js';
 import { shouldYieldForEvents, yieldForEvents } from './checkpoint.js';
 
@@ -83,7 +83,7 @@ export class LocalWorker implements Worker {
       return;
     }
     let rowsProcessed = 0;
-    for await (const row of rowsForTask(task, this.catalogs, signal)) {
+    for await (const row of await rowsForTask(task, this.catalogs, signal)) {
       if (signal.aborted) return;
       if (shouldYieldForEvents(++rowsProcessed) && !(await yieldForEvents(signal))) return;
       if (task.filter !== undefined && evaluate(task.filter, row, task.evaluationContext) !== true) continue;
@@ -91,12 +91,12 @@ export class LocalWorker implements Worker {
     }
   }
 
-  async *executePartitionedJoin(
+  executePartitionedJoin(
     task: PartitionedJoinTask,
     signal: AbortSignal,
     exchangeInput?: PartitionedJoinExchangeInput,
   ): AsyncIterable<readonly TrinoValue[]> {
-    yield* executePartitionedJoin(task, signal, exchangeInput);
+    return executePartitionedJoin(task, signal, exchangeInput);
   }
 }
 
@@ -109,12 +109,12 @@ async function* partialAggregate(
   if (aggregation === undefined) return;
   const groups = new Map<string, { readonly keys: readonly TrinoValue[]; readonly accumulators: ReturnType<typeof createAccumulator>[] }>();
   let rowsProcessed = 0;
-  for await (const row of rowsForTask(task, catalogs, signal)) {
+  for await (const row of await rowsForTask(task, catalogs, signal)) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++rowsProcessed) && !(await yieldForEvents(signal))) return;
     if (task.filter !== undefined && evaluate(task.filter, row, task.evaluationContext) !== true) continue;
     const keys = aggregation.groupBy.map((expression) => evaluate(expression, row, task.evaluationContext));
-    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, rowsProcessed)));
+    const key = trinoGroupingKey(keys, rowsProcessed);
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: aggregation.aggregates.map(createAccumulator) };
@@ -362,7 +362,7 @@ async function* routeScanToExchange(
   };
 
   let rowIndex = 0;
-  for await (const row of rowsForTask(task, catalogs, signal)) {
+  for await (const row of await rowsForTask(task, catalogs, signal)) {
     if (signal.aborted) return;
     if (task.filter !== undefined && evaluate(task.filter, row, task.evaluationContext) !== true) continue;
     const values = task.projections.map((projection) => evaluate(projection.expression, row, task.evaluationContext));
@@ -473,7 +473,8 @@ async function* executePartitionedJoin(
     rightIndex.set(key, bucket);
   }
 
-  const matchedRight = new Set<number>();
+  const matchedRight = task.joinType === 'RIGHT' || task.joinType === 'FULL' ? new Set<number>() : undefined;
+  const emptyRight = nullRow(task.rightKeys);
   for (const left of task.leftRows) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
@@ -488,21 +489,22 @@ async function* executePartitionedJoin(
       const combined = { ...left, ...right };
       if (task.condition !== undefined && evaluate(task.condition, combined, task.evaluationContext) !== true) continue;
       matched = true;
-      matchedRight.add(index);
+      matchedRight?.add(index);
       yield joinRowValues(left, right, task.leftKeys, task.rightKeys);
     }
     if (!matched && (task.joinType === 'LEFT' || task.joinType === 'FULL')) {
-      yield joinRowValues(left, nullRow(task.rightKeys), task.leftKeys, task.rightKeys);
+      yield joinRowValues(left, emptyRight, task.leftKeys, task.rightKeys);
     }
   }
 
-  if (task.joinType === 'RIGHT' || task.joinType === 'FULL') {
+  if (matchedRight !== undefined) {
+    const emptyLeft = nullRow(task.leftKeys);
     for (let index = 0; index < task.rightRows.length; index++) {
       if (signal.aborted) return;
       if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
       if (!matchedRight.has(index)) {
         const right = task.rightRows[index]!;
-        yield joinRowValues(nullRow(task.leftKeys), right, task.leftKeys, task.rightKeys);
+        yield joinRowValues(emptyLeft, right, task.leftKeys, task.rightKeys);
       }
     }
   }
@@ -608,14 +610,13 @@ function nullRow(keys: readonly string[]): Row {
   return Object.fromEntries(keys.map((key) => [key, null]));
 }
 
-async function* rowsForTask(
+async function rowsForTask(
   task: WorkerTask,
   catalogs: CatalogManager,
   signal: AbortSignal,
-): AsyncIterable<Row> {
+): Promise<AsyncIterable<Row> | readonly Row[]> {
   if (task.source.kind === 'single') {
-    yield {};
-    return;
+    return [{}];
   }
   const connector = catalogs.getForSchema(task.source.catalog, task.source.schema, task.transactionId);
   const table = await connector.getTable(
@@ -626,7 +627,7 @@ async function* rowsForTask(
   if (table === undefined) {
     throw new Error(`Table ${task.source.catalog}.${task.source.schema}.${task.source.table} does not exist on worker`);
   }
-  yield* connector.readSplit(
+  return connector.readSplit(
     table,
     task.source.split,
     task.source.columns,

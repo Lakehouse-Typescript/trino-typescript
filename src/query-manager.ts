@@ -8,7 +8,7 @@ import type { QueryColumn } from './types.js';
 import type { ExecutionProgress } from './execution/task.js';
 import { decimalToString } from './sql/decimal.js';
 import { numberToString } from './sql/number.js';
-import { isArrayValue, isMapValue, isRowValue } from './types.js';
+import { isArrayValue, isIntegerType, isMapValue, isRowValue } from './types.js';
 import { intervalToString } from './sql/interval.js';
 import { jsonFormat } from './sql/json.js';
 import { variantJson } from './sql/variant-casts.js';
@@ -26,6 +26,11 @@ export type QueryResultValue = string | number | bigint | boolean | null | reado
 
 export interface QueryResultObject {
   readonly [key: string]: QueryResultValue;
+}
+
+export interface QueryOptions {
+  /** Keep SQL integers as bigint, including values inside arrays, rows and maps. */
+  readonly integers?: 'auto' | 'bigint';
 }
 
 export interface QueryPage {
@@ -94,6 +99,7 @@ interface QueryExecution {
   readonly controller: AbortController;
   readonly createdAt: number;
   readonly variantMode: 'json' | 'variant' | 'binary';
+  readonly preserveIntegers: boolean;
   readonly pages: Map<number, QueryPage>;
   readonly inFlight: Map<number, Promise<QueryPage>>;
   state: QueryState;
@@ -145,7 +151,21 @@ export class QueryManager {
     }
   }
 
-  async submit(sql: string, session: SessionContext): Promise<QueryPage> {
+  /** Fetch pages on demand and cancel unfinished work when the caller stops reading. */
+  async *pages(sql: string, session: SessionContext, options: QueryOptions = {}): AsyncGenerator<QueryPage> {
+    let page = await this.submit(sql, session, options);
+    try {
+      while (true) {
+        yield page;
+        if (page.nextPage === undefined) { return; }
+        page = await this.fetchPage(page.queryId, page.nextPage);
+      }
+    } finally {
+      if (page.nextPage !== undefined) { this.cancel(page.queryId); }
+    }
+  }
+
+  async submit(sql: string, session: SessionContext, options: QueryOptions = {}): Promise<QueryPage> {
     this.pruneQueries(Date.now());
     if (this.#queries.size >= this.maxRetainedQueries) throw new QueryCapacityError(this.maxRetainedQueries);
     const id = randomUUID();
@@ -153,6 +173,7 @@ export class QueryManager {
       id,
       controller: new AbortController(),
       createdAt: Date.now(),
+      preserveIntegers: options.integers === 'bigint',
       variantMode: session.clientCapabilities?.includes('VARIANT_BINARY') ? 'binary'
         : session.clientCapabilities?.includes('VARIANT') ? 'variant' : 'json',
       pages: new Map(),
@@ -265,7 +286,8 @@ export class QueryManager {
             delete query.iterator;
             break;
           }
-          rows.push(result.value.map((value, index) => protocolValue(value, query.columns[index]?.type, query.variantMode)));
+          rows.push(result.value.map((value, index) =>
+            protocolValue(value, query.columns[index]?.type, query.variantMode, query.preserveIntegers)));
           query.processedRows++;
           query.processedBytes += Buffer.byteLength(JSON.stringify(result.value, bigintJsonReplacer));
         }
@@ -395,14 +417,19 @@ export class QueryManager {
   }
 }
 
-function protocolValue(value: TrinoValue, type?: TrinoType, variantMode: 'json' | 'variant' | 'binary' = 'json'): QueryResultValue {
+function protocolValue(
+  value: TrinoValue,
+  type?: TrinoType,
+  variantMode: 'json' | 'variant' | 'binary' = 'json',
+  preserveIntegers = false,
+): QueryResultValue {
   if (isArrayValue(value)) {
     const descriptor = parseComplexType(value.type);
-    return value.values.map((item) => protocolValue(item, descriptor?.kind === 'array' ? descriptor.elementType : undefined, variantMode));
+    return value.values.map((item) => protocolValue(item, descriptor?.kind === 'array' ? descriptor.elementType : undefined, variantMode, preserveIntegers));
   }
   if (isRowValue(value)) {
     const descriptor = parseComplexType(value.type);
-    return value.values.map((item, index) => protocolValue(item, descriptor?.kind === 'row' ? descriptor.fields[index]?.type : undefined, variantMode));
+    return value.values.map((item, index) => protocolValue(item, descriptor?.kind === 'row' ? descriptor.fields[index]?.type : undefined, variantMode, preserveIntegers));
   }
   if (isMapValue(value)) {
     const descriptor = parseComplexType(value.type);
@@ -411,7 +438,7 @@ function protocolValue(value: TrinoValue, type?: TrinoType, variantMode: 'json' 
       const keyType = descriptor?.kind === 'map' ? descriptor.keyType : undefined;
       const keyText = protocolMapKey(key, keyType);
       if (Object.hasOwn(entries, keyText)) throw new Error(`MAP keys have the same client protocol representation: ${keyText}`);
-      entries[keyText] = protocolValue(item, descriptor?.kind === 'map' ? descriptor.valueType : undefined, variantMode);
+      entries[keyText] = protocolValue(item, descriptor?.kind === 'map' ? descriptor.valueType : undefined, variantMode, preserveIntegers);
     }
     return entries;
   }
@@ -434,11 +461,18 @@ function protocolValue(value: TrinoValue, type?: TrinoType, variantMode: 'json' 
   if (isJsonValue(value)) return jsonFormat(value);
   if (isTemporalValue(value)) return formatTemporalValue(value);
   if (value instanceof Uint8Array) return Buffer.from(value).toString('base64');
+  if (preserveIntegers && typeof value === 'number' && type !== undefined && isIntegerType(type)) {
+    if (!Number.isSafeInteger(value)) {
+      throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Expected a safe integer for ' + type);
+    }
+    return BigInt(value);
+  }
   if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
   if (typeof value === 'number' && type === 'real') {
     return Number(formatFloatingPoint(value, true));
   }
   if (typeof value === 'bigint') {
+    if (preserveIntegers) { return value; }
     const number = Number(value);
     return Number.isSafeInteger(number) ? number : value;
   }

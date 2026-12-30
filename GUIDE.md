@@ -1,14 +1,60 @@
-# Trino TypeScript — Query and coordinator guide
+# Trino TypeScript query and coordinator guide
 
 [Project and setup](README.md)
 
+## Query an Arrow table
+
+Install `arrow-typescript` or `apache-arrow` alongside `trino-typescript`. Both
+packages expose `tableFromIPC` for Arrow files and streams. This example takes
+IPC bytes for a table with a UTF-8 `city` column and a nullable int64 `cents` column.
+
+```ts
+import { tableFromIPC } from 'arrow-typescript';
+import { CatalogManager, MemoryConnector, QueryEngine, QueryManager } from 'trino-typescript';
+
+export async function totals(bytes: Uint8Array) {
+  const memory = new MemoryConnector();
+  memory.registerArrow('default', 'sales', tableFromIPC(bytes));
+  const catalogs = new CatalogManager().register('memory', memory);
+  const queries = new QueryManager(new QueryEngine(catalogs));
+  const session = { user: 'analyst', catalog: 'memory', schema: 'default', properties: {} };
+  const sql = 'SELECT city, sum(cents) AS gross FROM sales GROUP BY city ORDER BY city';
+  for await (const page of queries.pages(sql, session, { integers: 'bigint' })) {
+    if (page.error) throw new Error(page.error.message);
+    for (const [city, gross] of page.data) console.log(city, gross);
+  }
+}
+```
+
+`registerArrow` accepts a table or a single record batch. It binds each vector
+once and snapshots the rows directly into the memory connector. The snapshot
+keeps field order, nullability and duplicate rows. Choose unique field names
+under case-insensitive matching. The connector validates the entire input
+before publishing the table.
+
+| Arrow values | SQL type |
+| --- | --- |
+| int8, int16, int32, int64 | tinyint, smallint, integer, bigint |
+| uint8, uint16, uint32, uint64 | smallint, integer, bigint, decimal(20,0) |
+| float16, float32, float64 | real, real, double |
+| UTF-8, large UTF-8, UTF-8 view | varchar |
+| Binary, large binary, binary view | varbinary |
+| Boolean, null | boolean, unknown |
+
+Dictionary vectors use their decoded value type. For temporal, decimal or
+nested fields, use `registerTable` with explicit SQL columns and Trino values.
+
 ## Read a result page
 
-Use the `page` from the [orders query](README.md#quick-start).
+`QueryManager.pages` fetches each page as you iterate. A terminal page carries
+the final state and any query error. Leaving the loop early cancels a running query.
+The default returns safe integers as JavaScript numbers and larger integers
+as `bigint`. Pass `{ integers: 'bigint' }` to `pages` or `submit` to keep SQL integers
+as `bigint` throughout a result, including array elements, row fields and map values.
 
-Safe integer IDs arrive as JavaScript numbers. Follow `nextPage` while it is present,
-including on empty pages. If you stop early, call
-`cancel` with the query ID as shown in the `finally` block.
+For manual paging, start with `submit` and call `fetchPage(page.queryId, page.nextPage)`
+while `nextPage` is present, including on empty pages. Call `cancel(page.queryId)`
+if you stop early.
 
 For a consumer such as `namedRows` in `spark-sql` or `iceberg-sql`, pass
 `{ columns: page.columns, rows: page.data }` for each successful page. Use a

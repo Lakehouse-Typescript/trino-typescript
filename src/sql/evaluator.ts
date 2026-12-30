@@ -225,7 +225,9 @@ export function evaluate(
     case 'column': {
       const name = expression.parts.at(-1);
       if (name === undefined) throw new Error('Column reference is empty');
-      const key = Object.keys(row).find((candidate) => normalizeName(candidate) === normalizeName(name));
+      if (Object.hasOwn(row, name)) { return row[name] ?? null; }
+      const normalized = normalizeName(name);
+      const key = Object.keys(row).find((candidate) => normalizeName(candidate) === normalized);
       if (key === undefined) throw new Error(`Column ${expression.parts.join('.')} cannot be resolved`);
       return row[key] ?? null;
     }
@@ -631,6 +633,10 @@ export function containsAggregate(expression: Expression): boolean {
   }
 }
 
+// Grouped expressions are fully bound before evaluation. Reuse their
+// structural keys across groups without retaining completed query plans.
+const groupedExpressionKeys = new WeakMap<Expression, string>();
+
 export function evaluateGrouped(
   expression: Expression,
   rows: readonly Row[],
@@ -638,7 +644,11 @@ export function evaluateGrouped(
   groupedValues: ReadonlyMap<string, TrinoValue> = new Map(),
   context: QueryEvaluationContext = { queryStartTime: Date.now(), timeZone: 'UTC' },
 ): TrinoValue {
-  const key = expressionKey(expression);
+  let key = groupedExpressionKeys.get(expression);
+  if (key === undefined) {
+    key = expressionKey(expression);
+    groupedExpressionKeys.set(expression, key);
+  }
   if (groupedValues.has(key)) return groupedValues.get(key) ?? null;
   switch (expression.kind) {
     case 'literal':

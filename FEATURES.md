@@ -4,12 +4,13 @@
 
 ## Run SQL in a process
 
-- Register typed rows as a table with `MemoryConnector`.
+- Register rows with `MemoryConnector.registerTable` or [load an Arrow table or record batch](GUIDE.md#query-an-arrow-table) with `registerArrow`.
 - Add the connector to a catalog and submit SQL with a user, catalog and schema for the session.
 - Measure spread with `var_pop` and `stddev_pop` for a population, or `variance` and `stddev` for a sample. Groups, windows and worker splits use centered values to preserve small differences around a large baseline.
 
 ## Read results in pages
 
+- Iterate with `QueryManager.pages` and choose `{ integers: 'bigint' }` for consistent integer types across pages.
 - Follow the next page through `QueryManager.fetchPage` as the application consumes rows.
 - Cancel a query by ID when the application has enough data.
 

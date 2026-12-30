@@ -677,6 +677,7 @@ export function trinoValueKey(value: TrinoValue): string {
 }
 
 export function containsVariantNaN(value: TrinoValue): boolean {
+  if (typeof value !== 'object' || value === null) { return false; }
   if (isVariantValue(value)) return variantContainsNaN(value);
   if (isArrayValue(value) || isRowValue(value)) return value.values.some(containsVariantNaN);
   if (isMapValue(value)) return value.entries.some(([key, item]) => containsVariantNaN(key) || containsVariantNaN(item));
@@ -688,8 +689,17 @@ export function trinoGroupingValueKey(value: TrinoValue, occurrence: number): st
   return containsVariantNaN(value) ? JSON.stringify(['nonreflexive', occurrence, key]) : key;
 }
 
+/** Encode a whole group once, with a fresh identity for any nonreflexive value. */
+export function trinoGroupingKey(values: readonly TrinoValue[], occurrence: number): string {
+  const key = JSON.stringify(values.map(valueKeyParts));
+  return values.some(containsVariantNaN) ? JSON.stringify(['nonreflexive', occurrence, key]) : key;
+}
+
 function valueKeyParts(value: TrinoValue): unknown {
   if (value === null) return ['null'];
+  if (typeof value === 'bigint' || typeof value === 'number') return ['numeric', String(value)];
+  if (typeof value === 'boolean') return ['boolean', value];
+  if (typeof value === 'string') return ['varchar', value];
   if (isBingTileValue(value)) return ['bingtile', value.x, value.y, value.zoom];
   if (isColorValue(value)) return ['color', value.value];
   if (isVariantValue(value)) return ['variant', variantKey(value)];
@@ -701,9 +711,6 @@ function valueKeyParts(value: TrinoValue): unknown {
   if (isCharValue(value)) return ['char', trimCharPadding(value.value)];
   if (isJsonValue(value)) return ['json', jsonNodeKey(value.value)];
   if (value instanceof Uint8Array) return ['varbinary', binaryKey(value)];
-  if (typeof value === 'bigint' || typeof value === 'number') return ['numeric', String(value)];
-  if (typeof value === 'boolean') return ['boolean', value];
-  if (typeof value === 'string') return ['varchar', value];
   if (isArrayValue(value)) return ['array', value.values.map(valueKeyParts)];
   if (isRowValue(value)) return ['row', value.values.map(valueKeyParts)];
   if (isMapValue(value)) {

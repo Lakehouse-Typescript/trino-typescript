@@ -169,7 +169,7 @@ import { commonTemporalType, formatTemporalValue, isTemporalType, temporalCompar
 import { castInterval, intervalToMilliseconds, intervalToString, intervalTypeParameters, isIntervalType } from '../sql/interval.js';
 import { trimCharPadding } from '../sql/characters.js';
 import { INFORMATION_SCHEMA_SCHEMA } from '../connectors/information-schema.js';
-import { coerceNestedValue, parseComplexType, trinoGroupingValueKey, trinoValueKey } from '../sql/complex.js';
+import { coerceNestedValue, parseComplexType, trinoGroupingKey, trinoGroupingValueKey, trinoValueKey } from '../sql/complex.js';
 
 export interface PreparedQuery {
   readonly columns: readonly QueryColumn[];
@@ -2862,7 +2862,9 @@ export class QueryEngine {
   ): AsyncIterable<readonly TrinoValue[]> {
     if (!plan.aggregate && plan.groupingSets === undefined && plan.windowExpressions.length === 0) {
       const rows = this.readRelationStream(plan.source, plan, queryId, signal, progress, correlationRows);
-      const preparedRows = this.rowsWithSubqueryResults(plan, rows, queryId, signal, progress, correlationRows);
+      const preparedRows = plan.expressionSubqueries.length === 0
+        ? rows
+        : this.rowsWithSubqueryResults(plan, rows, queryId, signal, progress, correlationRows);
       for await (const row of preparedRows) {
         if (signal.aborted) return;
         if (plan.filter !== undefined && evaluate(plan.filter, row, progress.evaluationContext) !== true) continue;
@@ -2900,7 +2902,7 @@ export class QueryEngine {
       return;
     }
     if (plan.aggregate) {
-      yield* aggregateJoinedRows(plan, preparedRows, signal, progress.evaluationContext);
+      yield* aggregateJoinedRows(plan, rows, signal, progress.evaluationContext);
       return;
     }
     for await (const row of preparedRows) {
@@ -3094,6 +3096,15 @@ export class QueryEngine {
           this.readRelation(source.left, plan, queryId, signal, progress, correlationRows),
           this.readRelation(source.right, plan, queryId, signal, progress, correlationRows),
         ]);
+        const worker = joinWorkers.length === 1 ? joinWorkers[0] : undefined;
+        if (worker instanceof LocalWorker && worker.executePartitionedJoin === LocalWorker.prototype.executePartitionedJoin) {
+          // Both inputs already live in this process. Keep rows in their bound
+          // form instead of flattening and reconstructing every joined record.
+          progress.workerIds.add(worker.id);
+          const output: Row[] = [];
+          await appendJoinRows(output, source, left, right, plan, signal, undefined, progress.evaluationContext, hashKeys);
+          return output;
+        }
         return this.executePartitionedJoin(source, hashKeys, left, right, queryId, signal, progress, joinWorkers);
       }
       const [left, right] = await Promise.all([
@@ -3393,21 +3404,19 @@ export class QueryEngine {
     if (partitionCount === 0) throw new Error('Partitioned joins require at least one capable worker');
     const leftKeys = [...relationKeys(source.left)];
     const rightKeys = [...relationKeys(source.right)];
-    const leftPartitions: Row[][] = Array.from({ length: partitionCount }, () => []);
-    const rightPartitions: Row[][] = Array.from({ length: partitionCount }, () => []);
-    const partitionRows = (
-      rows: readonly Row[],
-      partitions: Row[][],
-      expressions: readonly Expression[],
-    ): void => {
+    const partitionRows = (rows: readonly Row[], expressions: readonly Expression[]): (readonly Row[])[] => {
+      // A single worker already owns every row and builds its own hash index.
+      if (partitionCount === 1) { return [rows]; }
+      const partitions: Row[][] = Array.from({ length: partitionCount }, () => []);
       rows.forEach((row, index) => {
         const key = hashJoinKey(expressions.map((expression) => evaluate(expression, row, progress.evaluationContext)));
         const partition = key === undefined ? index % partitionCount : joinPartitionForKey(key, partitionCount);
         partitions[partition]!.push(row);
       });
+      return partitions;
     };
-    partitionRows(leftRows, leftPartitions, hashKeys.map((pair) => pair.left));
-    partitionRows(rightRows, rightPartitions, hashKeys.map((pair) => pair.right));
+    const leftPartitions = partitionRows(leftRows, hashKeys.map((pair) => pair.left));
+    const rightPartitions = partitionRows(rightRows, hashKeys.map((pair) => pair.right));
 
     const tasks: PartitionedJoinTask[] = Array.from({ length: partitionCount }, (_, partition) => ({
       taskId: `${queryId}.join.${partition}`,
@@ -3451,16 +3460,17 @@ export class QueryEngine {
     leftKeys: readonly string[],
     rightKeys: readonly string[],
   ): AsyncIterable<Row> {
+    const keys = [...leftKeys, ...rightKeys];
+    const expectedWidth = keys.length;
     for await (const values of this.scheduler.executePartitionedJoin(tasks, signal, progress, workers)) {
-      const expectedWidth = leftKeys.length + rightKeys.length;
       if (values.length !== expectedWidth) {
         throw new Error(`Partitioned join worker returned ${values.length} values; expected ${expectedWidth}`);
       }
-      const left: Record<string, TrinoValue> = {};
-      const right: Record<string, TrinoValue> = {};
-      leftKeys.forEach((key, index) => { left[key] = values[index] ?? null; });
-      rightKeys.forEach((key, index) => { right[key] = values[leftKeys.length + index] ?? null; });
-      yield withUsingColumns({ ...left, ...right }, left, right, source);
+      const row: Record<string, TrinoValue> = {};
+      for (let index = 0; index < keys.length; index++) {
+        row[keys[index]!] = values[index] ?? null;
+      }
+      yield withUsingColumns(row, source);
     }
   }
 
@@ -3618,19 +3628,21 @@ export class QueryEngine {
     return row;
   }
 
-  private async *finishRows(
+  private finishRows(
     plan: SelectPlan,
     workerRows: AsyncIterable<readonly TrinoValue[]>,
     signal: AbortSignal,
     evaluationContext?: QueryEvaluationContext,
   ): AsyncIterable<readonly TrinoValue[]> {
-    if (plan.limit === 0) return;
+    const plain = plan.sortItems.length === 0 && !plan.distinct && plan.offset === undefined
+      && plan.fetch === undefined && plan.limit === undefined;
     const projectedRows = normalizeProjectionRows(
       plan,
       plan.aggregate ? aggregateRows(plan, workerRows, signal, evaluationContext) : workerRows,
       signal,
+      plain,
     );
-    yield* postProcessRows(plan, projectedRows, signal);
+    return plain ? projectedRows : postProcessRows(plan, projectedRows, signal);
   }
 }
 
@@ -4182,6 +4194,8 @@ function coerceSetRow(
 
 function coerceSetValue(value: TrinoValue, type: QueryColumn['type'], context = 'Set operation'): TrinoValue {
   if (value === null || type === 'unknown') return value;
+  if (typeof value === 'bigint' && isIntegerType(type)) { return checkedInteger(value, type); }
+  if (typeof value === 'string' && type === 'varchar') { return value; }
   if (isCharacterType(type) || parseComplexType(type) !== undefined) {
     try {
       return coerceNestedValue(value, type);
@@ -4218,7 +4232,6 @@ function coerceSetValue(value: TrinoValue, type: QueryColumn['type'], context = 
       const result = value.unscaled / (10n ** BigInt(value.scale));
       return checkedInteger(result, type);
     }
-    if (typeof value === 'bigint') return checkedInteger(value, type);
     if (typeof value === 'number' && Number.isSafeInteger(value)) return checkedInteger(BigInt(value), type);
     throw new Error(`${context} cannot coerce ${String(value)} to ${type}`);
   }
@@ -5991,15 +6004,16 @@ async function appendJoinRows(
   rightRows: readonly Row[],
   plan: SelectPlan,
   signal: AbortSignal,
-  testCondition: (row: Row) => Promise<{ readonly row: Row; readonly matches: boolean }>,
+  testCondition: ((row: Row) => Promise<{ readonly row: Row; readonly matches: boolean }>) | undefined,
   evaluationContext?: QueryEvaluationContext,
+  boundKeys?: readonly JoinKeyPair[],
 ): Promise<void> {
   const leftKeys = relationKeys(source.left);
   const rightKeys = relationKeys(source.right);
-  const hashKeys = source.condition === undefined
+  const hashKeys = boundKeys ?? (source.condition === undefined
     ? []
     : extractJoinKeys(source.condition, leftKeys, rightKeys)
-      .filter((pair) => hashKeyTypesCompatible(expressionType(pair.left, plan.inputColumns), expressionType(pair.right, plan.inputColumns)));
+      .filter((pair) => hashKeyTypesCompatible(expressionType(pair.left, plan.inputColumns), expressionType(pair.right, plan.inputColumns))));
   const rightIndex = new Map<string, number[]>();
   if (hashKeys.length > 0) {
     for (let index = 0; index < rightRows.length; index++) {
@@ -6015,6 +6029,7 @@ async function appendJoinRows(
   }
 
   const matchedRight = source.joinType === 'RIGHT' || source.joinType === 'FULL' ? new Set<number>() : undefined;
+  const emptyRight = source.joinType === 'LEFT' || source.joinType === 'FULL' ? nullRow(rightKeys) : undefined;
   let work = 0;
   for (const left of leftRows) {
     if (signal.aborted) break;
@@ -6032,41 +6047,42 @@ async function appendJoinRows(
       if (right === undefined) continue;
       let combined: Row = { ...left, ...right };
       if (source.condition !== undefined) {
-        const conditionResult = await testCondition(combined);
-        if (!conditionResult.matches) continue;
-        combined = conditionResult.row;
+        if (testCondition === undefined) {
+          if (evaluate(source.condition, combined, evaluationContext) !== true) { continue; }
+        } else {
+          const result = await testCondition(combined);
+          if (!result.matches) { continue; }
+          combined = result.row;
+        }
       }
       matched = true;
       matchedRight?.add(index);
-      output.push(withUsingColumns(combined, left, right, source));
+      output.push(withUsingColumns(combined, source));
     }
-    if (!matched && (source.joinType === 'LEFT' || source.joinType === 'FULL')) {
-      output.push(withUsingColumns({ ...left, ...nullRow(rightKeys) }, left, {}, source));
+    if (!matched && emptyRight !== undefined) {
+      output.push(withUsingColumns({ ...left, ...emptyRight }, source));
     }
   }
   if (matchedRight !== undefined) {
+    const emptyLeft = nullRow(leftKeys);
     for (let index = 0; index < rightRows.length; index++) {
       if (signal.aborted) break;
       if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) break;
       if (!matchedRight.has(index)) {
         const right = rightRows[index]!;
-        output.push(withUsingColumns({ ...nullRow(leftKeys), ...right }, {}, right, source));
+        output.push(withUsingColumns({ ...emptyLeft, ...right }, source));
       }
     }
   }
 }
 
-function withUsingColumns(
-  row: Row,
-  left: Row,
-  right: Row,
-  source: JoinSource,
-): Row {
+function withUsingColumns(row: Row, source: JoinSource): Row {
   if (source.usingColumns === undefined || source.usingColumns.length === 0) return row;
   const result: Record<string, TrinoValue> = { ...row };
   for (const column of source.usingColumns) {
-    const leftValue = left[column.leftKey] ?? null;
-    const rightValue = right[column.rightKey] ?? null;
+    // Even when SQL names coincide, bound relation keys are unique across the join.
+    const leftValue = row[column.leftKey] ?? null;
+    const rightValue = row[column.rightKey] ?? null;
     const value = source.joinType === 'RIGHT'
       ? rightValue
       : source.joinType === 'FULL'
@@ -6303,18 +6319,18 @@ function nullRow(keys: ReadonlySet<string>): Row {
 
 async function* aggregateJoinedRows(
   plan: SelectPlan,
-  rows: AsyncIterable<Row>,
+  rows: readonly Row[],
   signal: AbortSignal,
   evaluationContext?: QueryEvaluationContext,
 ): AsyncIterable<readonly TrinoValue[]> {
   const groups = new Map<string, { readonly keys: readonly TrinoValue[]; readonly accumulators: ReturnType<typeof createAccumulator>[] }>();
   let work = 0;
-  for await (const row of rows) {
+  for (const row of rows) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     if (plan.filter !== undefined && evaluate(plan.filter, row, evaluationContext) !== true) continue;
     const keys = plan.groupBy.map((expression) => evaluate(expression, row, evaluationContext));
-    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, work)));
+    const key = trinoGroupingKey(keys, work);
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: plan.aggregateSpecs.map(createAccumulator) };
@@ -6496,7 +6512,7 @@ async function* aggregateRows(
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
     const keys = partial.slice(0, plan.groupBy.length);
-    const key = JSON.stringify(keys.map((value) => trinoGroupingValueKey(value, work)));
+    const key = trinoGroupingKey(keys, work);
     let group = groups.get(key);
     if (group === undefined) {
       group = { keys, accumulators: plan.aggregateSpecs.map(createAccumulator) };
@@ -6510,15 +6526,17 @@ async function* aggregateRows(
     });
   }
 
+  const groupKeys = plan.groupBy.map(expressionKey);
+  const aggregateKeys = plan.aggregateSpecs.map((spec) => expressionKey(spec.expression));
   if (plan.groupBy.length === 0 && groups.size === 0) {
     groups.set('[]', { keys: [], accumulators: plan.aggregateSpecs.map(createAccumulator) });
   }
   for (const group of groups.values()) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
-    const groupedValues = new Map(group.keys.map((value, index) => [expressionKey(plan.groupBy[index]!), value]));
-    const aggregateValues = new Map(plan.aggregateSpecs.map((spec, index) => [
-      expressionKey(spec.expression),
+    const groupedValues = new Map(group.keys.map((value, index) => [groupKeys[index]!, value]));
+    const aggregateValues = new Map(aggregateKeys.map((key, index) => [
+      key,
       finalizeAccumulator(group.accumulators[index]!),
     ]));
     const representative: Record<string, TrinoValue> = {};
@@ -6617,6 +6635,7 @@ async function* normalizeProjectionRows(
   plan: SelectPlan,
   input: AsyncIterable<readonly TrinoValue[]>,
   signal: AbortSignal,
+  finalOutput: boolean,
 ): AsyncIterable<readonly TrinoValue[]> {
   const normalizedProjections = plan.projections
     .map((projection, index) => ({ index, type: projection.type }))
@@ -6627,11 +6646,11 @@ async function* normalizeProjectionRows(
   for await (const row of input) {
     if (signal.aborted) return;
     if (shouldYieldForEvents(++work) && !(await yieldForEvents(signal))) return;
-    if (normalizedProjections.length === 0) {
+    if (normalizedProjections.length === 0 && !finalOutput) {
       yield row;
       continue;
     }
-    const normalized = [...row];
+    const normalized = row.slice(0, finalOutput ? plan.outputColumns.length : row.length);
     for (const projection of normalizedProjections) {
       normalized[projection.index] = coerceSetValue(
         normalized[projection.index] ?? null,

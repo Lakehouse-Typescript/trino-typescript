@@ -21,18 +21,10 @@ memory.registerTable('default', 'orders', [{ id: 1n }, { id: 2n }], [
 ]);
 const catalogs = new CatalogManager().register('memory', memory);
 const queries = new QueryManager(new QueryEngine(catalogs), 1);
-let page = await queries.submit('SELECT id FROM orders ORDER BY id', {
-  user: 'analyst', catalog: 'memory', schema: 'default', properties: {},
-});
-try {
-  for (;;) {
-    if (page.error) throw new Error(page.error.message);
-    if (page.data.length) console.log(page.data);
-    if (page.nextPage === undefined) break;
-    page = await queries.fetchPage(page.queryId, page.nextPage);
-  }
-} finally {
-  if (page.nextPage !== undefined) queries.cancel(page.queryId);
+const session = { user: 'analyst', catalog: 'memory', schema: 'default', properties: {} };
+for await (const page of queries.pages('SELECT id FROM orders ORDER BY id', session)) {
+  if (page.error) throw new Error(page.error.message);
+  if (page.data.length) console.log(page.data);
 }
 ```
 
@@ -43,7 +35,8 @@ The query prints one order ID per line, with the smaller ID first.
 [ [ 2 ] ]
 ```
 
-Keep following `nextPage` while it’s present, even on an empty page. To get just the first order, add `LIMIT 1` to the SQL. The page size controls delivery, while the SQL limit controls the total number of rows.
+The iterator fetches pages on demand and cancels unfinished work on early exit.
+Use `LIMIT 1` to return just the first order. See the guide to [query Arrow tables and keep exact integer types](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md#query-an-arrow-table).
 
 ## Start the coordinator
 

@@ -1,10 +1,15 @@
 import { TrinoSqlError } from './errors.js';
 import type { IntegerTrinoType } from '../types.js';
 
+const integerLimits: Record<IntegerTrinoType, readonly [bigint, bigint]> = {
+  tinyint: [-128n, 127n],
+  smallint: [-32768n, 32767n],
+  integer: [-2147483648n, 2147483647n],
+  bigint: [-(1n << 63n), (1n << 63n) - 1n],
+};
+
 export function checkedInteger(value: bigint, type: IntegerTrinoType): bigint {
-  const bits = type === 'tinyint' ? 8n : type === 'smallint' ? 16n : type === 'integer' ? 32n : 64n;
-  const minimum = -(1n << (bits - 1n));
-  const maximum = (1n << (bits - 1n)) - 1n;
+  const [minimum, maximum] = integerLimits[type];
   if (value < minimum || value > maximum) {
     throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Value is out of range for ' + type);
   }
