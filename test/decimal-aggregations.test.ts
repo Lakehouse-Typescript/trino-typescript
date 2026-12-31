@@ -53,6 +53,26 @@ test('running, bounded and whole-partition windows use exact decimal totals', as
   assert.deepEqual(rows, [[max, max, max], [max, max, max], [decimalFromString(third), decimalFromString('0', 38, 2), max]]);
 });
 
+test('decimal frame exclusions subtract wide prefixes before rounding or checking overflow', async () => {
+  const source = `FROM (VALUES (1, DECIMAL '${maximum}'), (2, DECIMAL '${previous}'),
+                               (3, DECIMAL '-${previous}'), (4, NULL)) t(id, x)`;
+  const { rows } = await query(`
+    SELECT sum(x) OVER w, avg(x) OVER w, avg(-x) OVER w
+    ${source}
+    WINDOW w AS (ORDER BY id GROUPS BETWEEN 1 PRECEDING AND 1 FOLLOWING EXCLUDE CURRENT ROW)
+    ORDER BY id
+  `);
+  const decimal = (x: string) => decimalFromString(x, 38, 2);
+  assert.deepEqual(rows, [
+    [decimal(previous), decimal(previous), decimal('-' + previous)],
+    [decimal('0.01'), decimal('0.01'), decimal('-0.01')],
+    [decimal(previous), decimal(previous), decimal('-' + previous)],
+    [decimal('-' + previous), decimal('-' + previous), decimal(previous)],
+  ]);
+  await assert.rejects(query(`SELECT sum(x) OVER (ORDER BY id GROUPS 1 PRECEDING) ${source}`),
+    (error) => error instanceof TrinoSqlError && error.errorName === 'NUMERIC_VALUE_OUT_OF_RANGE');
+});
+
 test('remote decimal partials carry wide totals and non-null counts across uneven splits', async () => {
   const memory = new MemoryConnector(2);
   Object.assign(memory, { supportsRemoteExecution: true });

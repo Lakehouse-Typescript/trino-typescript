@@ -678,6 +678,10 @@ when serializing API results in your application.
   including decimal and temporal ordering, frame exclusions,
   ranking functions, `lead`/`lag`, value functions, and aggregate windows.
   Window results are computed after `HAVING` and before final ordering.
+  In a grouped query, `count(*) OVER ()` counts the groups that pass `HAVING`.
+  Rolling `count`, `count_if`, and integer or decimal `sum` and `avg` reuse
+  totals within each partition, including frames with exclusions. Aggregates
+  with `DISTINCT` or their own `ORDER BY` use the individual frame rows.
   Value functions respect nulls by default. With `IGNORE NULLS`,
   `lead(x, 2)` looks for the second non-null value after the current row,
   and `lag(x, 2)` looks backward. Offset zero returns the current value,

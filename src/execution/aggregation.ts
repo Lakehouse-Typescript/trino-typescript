@@ -1,4 +1,4 @@
-import type { ArrayTrinoType, ArrayValue, DecimalValue, NumberValue, QueryEvaluationContext, Row, RowValue, TrinoType, TrinoValue } from '../types.js';
+import type { ArrayTrinoType, ArrayValue, DecimalTypeParameters, DecimalValue, NumberValue, QueryEvaluationContext, Row, RowValue, TrinoType, TrinoValue } from '../types.js';
 import { decimalTypeParameters, inferType, isArrayValue, isCharValue, isCharacterType, isDecimalValue, isIntegerType, isNumberValue, isRowValue, quantileDigestValueType } from '../types.js';
 import { compareSortValues, compareValues, evaluate, evaluateSqlLambda } from '../sql/evaluator.js';
 import type { AggregateSpec } from './task.js';
@@ -441,10 +441,7 @@ function addAggregateValue(
   }
   if (value === null) return;
   if (accumulator.kind === 'decimal') {
-    const decimal = typeof value === 'bigint' ? decimalFromBigInt(value) : value;
-    if (!isDecimalValue(decimal)) throw new Error(`${name} requires decimal values`);
-    accumulator.unscaled += decimal.scale === accumulator.scale ? decimal.unscaled
-      : decimalRescale(decimal, accumulator.precision, accumulator.scale, 'exact').unscaled;
+    accumulator.unscaled += decimalAggregateInput(value, accumulator, name);
     accumulator.count++;
     return;
   }
@@ -466,6 +463,15 @@ function addAggregateValue(
     return;
   }
   accumulator.value = extremum(name, accumulator.value, value);
+}
+
+export function decimalAggregateInput(value: TrinoValue, type: DecimalTypeParameters, name: string): bigint {
+  const decimal = typeof value === 'bigint' ? decimalFromBigInt(value) : value;
+  if (!isDecimalValue(decimal)) {
+    throw new Error(`${name} requires decimal values`);
+  }
+  return decimal.scale === type.scale ? decimal.unscaled
+    : decimalRescale(decimal, type.precision, type.scale, 'exact').unscaled;
 }
 
 function extremum(name: string, current: TrinoValue | null, value: TrinoValue): TrinoValue {

@@ -80,7 +80,8 @@ test('value functions and aggregates agree with a direct frame scan across exclu
       const { rows } = await execute(`
         SELECT first_value(x) OVER w, last_value(x) OVER w, nth_value(x, n) OVER w,
                first_value(x) IGNORE NULLS OVER w, last_value(x) IGNORE NULLS OVER w,
-               nth_value(x, n) IGNORE NULLS OVER w, count(x) OVER w, sum(x) OVER w
+               nth_value(x, n) IGNORE NULLS OVER w, count(x) OVER w, sum(x) OVER w,
+               count(*) OVER w, count_if(x > 10) OVER w, avg(x) OVER w
         FROM (VALUES ${tuples}) t(id, k, x, n)
         WINDOW w AS (ORDER BY k ${frame}) ORDER BY id
       `);
@@ -95,15 +96,84 @@ test('value functions and aggregates agree with a direct frame scan across exclu
           return true;
         }).map(({ x }) => x);
         const nonNull = values.filter((x) => x !== null);
+        const sum = nonNull.length ? nonNull.reduce((a, b) => a + b) : null;
         return [
           values[0] ?? null, values.at(-1) ?? null, values[current.n - 1] ?? null,
           nonNull[0] ?? null, nonNull.at(-1) ?? null, nonNull[current.n - 1] ?? null,
-          BigInt(nonNull.length), nonNull.length ? nonNull.reduce((a, b) => a + b) : null,
+          BigInt(nonNull.length), sum, BigInt(values.length), BigInt(nonNull.filter(x => x > 10n).length),
+          sum === null ? null : Number(sum) / nonNull.length,
         ];
       });
       assert.deepEqual(rows, expected, frame);
     }
   }
+});
+
+test('overlapping frames reuse each input to count_if exactly once', async (t) => {
+  const samples = [0.1, 0.2, 0.8, 0.9];
+  let next = 0;
+  const random = t.mock.method(Math, 'random', () => samples[next++] ?? 0.9);
+  const { rows } = await execute(`
+    SELECT count_if(random() < 0.5e0) OVER (ORDER BY k RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)
+    FROM (VALUES 1, 1, 2, 3) t(k) ORDER BY k
+  `);
+  assert.deepEqual(rows, [[2n], [2n], [2n], [0n]]);
+  assert.equal(random.mock.callCount(), samples.length);
+});
+
+test('count(*) counts groups after HAVING and still validates window columns', async () => {
+  const { rows } = await execute(`
+    SELECT k, count(*) OVER (), count(*) OVER w, sum(sum(x)) OVER w, avg(sum(x)) OVER w
+    FROM (VALUES (1, 10), (1, 20), (2, 40), (3, 50), (4, NULL)) t(k, x)
+    GROUP BY k HAVING k <> 2
+    WINDOW w AS (ORDER BY k ROWS BETWEEN k PRECEDING AND CURRENT ROW EXCLUDE CURRENT ROW) ORDER BY k
+  `);
+  assert.deepEqual(rows, [[1n, 3n, 0n, null, null], [3n, 3n, 1n, 30n, 30], [4n, 3n, 2n, 80n, 40]]);
+  for (const call of ['count(x) OVER ()', 'count(*) OVER (ORDER BY x)', 'count(*) OVER (PARTITION BY x)']) {
+    await assert.rejects(execute(`SELECT ${call} FROM (VALUES (1, 10)) t(k, x) GROUP BY k`),
+      (error) => error instanceof TrinoSqlError && error.errorName === 'EXPRESSION_NOT_AGGREGATE', call);
+  }
+});
+
+test('variable descending RANGE offsets keep exact integers across disjoint ranges and partitions', async () => {
+  const { rows } = await execute(`
+    SELECT id, sum(x) OVER w, avg(x) OVER w, count(x) OVER w, count(*) OVER w
+    FROM (VALUES (1, 1, 2, 9007199254740993, 1), (2, 1, 1, -9007199254740992, 1),
+                 (3, 1, 1, NULL, 0), (4, 1, 0, 10, 2), (5, 2, 1, 7, 3)) t(id, p, k, x, n)
+    WINDOW w AS (PARTITION BY p ORDER BY k DESC RANGE BETWEEN n PRECEDING AND n FOLLOWING EXCLUDE TIES)
+    ORDER BY id
+  `);
+  assert.deepEqual(rows, [
+    [1n, 1n, 0.5, 2n, 3n], [2n, 11n, 11 / 3, 3n, 3n], [3n, null, null, 0n, 1n],
+    [4n, 11n, 11 / 3, 3n, 4n], [5n, 7n, 7, 1n, 1n],
+  ]);
+});
+
+test('only rows used by a frame evaluate aggregate arguments, including dynamic offsets and exclusions', async () => {
+  const source = 'FROM (VALUES (1, 0, 0), (2, 5, 1), (3, 5, 1)) t(i, x, n)';
+  for (const unit of ['ROWS', 'GROUPS', 'RANGE']) {
+    const { rows } = await execute(`
+      SELECT sum(10 / x) OVER w, count(10 / x) OVER w, count_if(10 / x > 1) OVER w
+      ${source}
+      WINDOW w AS (ORDER BY i ${unit} BETWEEN n FOLLOWING AND 2 FOLLOWING EXCLUDE CURRENT ROW)
+      ORDER BY i
+    `);
+    assert.deepEqual(rows, [[4n, 2n, 2n], [2n, 1n, 1n], [null, 0n, 0n]], unit);
+    await assert.rejects(execute(`SELECT sum(10 / x) OVER (ORDER BY i ${unit} BETWEEN n FOLLOWING AND 2 FOLLOWING) ${source}`),
+      (error) => error instanceof TrinoSqlError && error.errorName === 'DIVISION_BY_ZERO', unit);
+  }
+});
+
+test('distinct aggregates and floating-point totals retain frame-local evaluation', async () => {
+  const { rows } = await execute(`
+    SELECT sum(DISTINCT x) OVER w, avg(DISTINCT x) OVER w, count(DISTINCT x) OVER w, sum(d) OVER w, avg(d) OVER w
+    FROM (VALUES (1, 1, 1e30), (2, 2, 1e0), (3, 2, 2e0), (4, 3, 3e0)) t(k, x, d)
+    WINDOW w AS (ORDER BY k RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) ORDER BY k
+  `);
+  assert.deepEqual(rows, [
+    [1n, 1, 1n, 1e30, 1e30], [3n, 1.5, 2n, 1e30, 5e29],
+    [2n, 2, 1n, 3, 1.5], [5n, 2.5, 2n, 5, 2.5],
+  ]);
 });
 
 test('frames outside the partition stay empty and EXCLUDE TIES never adds an out-of-frame row', async () => {

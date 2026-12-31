@@ -3862,6 +3862,11 @@ function validateExpressionGrouping(
       }
       if (expression.over === undefined && containsAggregate(expression)) return;
       for (const argument of aggregateCallChildren(expression)) {
+        // COUNT(*) OVER counts grouped rows. Its window keys still need validation below.
+        if (argument.kind === 'star' && argument.qualifier === undefined && argument === expression.arguments[0]
+          && expression.over !== undefined && expression.name.toLowerCase() === 'count') {
+          continue;
+        }
         validateExpressionGrouping(argument, exactGroups, simpleGroupedColumns, lambdaParameterNames);
       }
       if (expression.over?.kind === 'specification') {
@@ -4069,10 +4074,12 @@ function validateAggregateCallModifiers(
   const argument = expression.arguments[0];
   if (argument === undefined) return;
   const argumentType = expressionType(argument, columns, subqueryTypes);
-  if (name === 'count_if' && argumentType !== 'boolean' && argumentType !== 'unknown') {
-    throw new Error('count_if requires a BOOLEAN argument');
+  if (expression.over !== undefined && ['sum', 'avg'].includes(name)) {
+    // Keep the bound types for frame evaluation, including windows used only in ORDER BY.
+    expression.resolvedInputType = argumentType;
+    expression.resolvedResultType ??= expressionType(expression, columns, subqueryTypes);
   }
-  if (['bool_and', 'bool_or', 'every'].includes(name)
+  if (['count_if', 'bool_and', 'bool_or', 'every'].includes(name)
     && argumentType !== 'boolean' && argumentType !== 'unknown') {
     throw new Error(`${name} requires a BOOLEAN argument`);
   }

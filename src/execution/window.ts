@@ -1,4 +1,4 @@
-import type { Expression, SortItem, WindowFrameBound, WindowFunctionExpression, WindowSpecification } from '../sql/ast.js';
+import type { Expression, SortItem, WindowFrame, WindowFrameBound, WindowFunctionExpression, WindowSpecification } from '../sql/ast.js';
 import { mapAggregateCallChildren } from '../sql/ast.js';
 import {
   compareSortValues,
@@ -8,19 +8,19 @@ import {
   expressionKey,
   expressionType,
 } from '../sql/evaluator.js';
-import type { Column, QueryEvaluationContext, Row, TrinoType, TrinoValue } from '../types.js';
-import { addInput, createAccumulator, finalizeAccumulator } from './aggregation.js';
+import type { DecimalTypeParameters, QueryEvaluationContext, Row, TrinoValue } from '../types.js';
+import { addInput, createAccumulator, decimalAggregateInput, finalizeAccumulator } from './aggregation.js';
 import type { SelectPlan } from './plan.js';
 import type { AggregateSpec } from './task.js';
 import { trinoGroupingValueKey } from '../sql/complex.js';
 import { isAggregateFunction } from '../sql/aggregates.js';
-import { EXECUTION_CHECKPOINT_INTERVAL, yieldForEvents } from './checkpoint.js';
-import { commonIntegerType, isDecimalValue, isIntegerType, isIntervalValue } from '../types.js';
+import { shouldYieldForEvents, yieldForEvents } from './checkpoint.js';
+import { commonIntegerType, decimalTypeParameters, isDecimalValue, isIntegerType, isIntervalValue } from '../types.js';
 import { TrinoSqlError } from '../sql/errors.js';
 
 async function checkpoint(index: number, signal: AbortSignal): Promise<boolean> {
   if (signal.aborted) return false;
-  if (index > 0 && index % EXECUTION_CHECKPOINT_INTERVAL === 0) return yieldForEvents(signal);
+  if (shouldYieldForEvents(index)) { return yieldForEvents(signal); }
   return true;
 }
 
@@ -81,15 +81,18 @@ async function ordinaryWindowInput(
   evaluationContext?: QueryEvaluationContext,
 ): Promise<WindowInputRow[]> {
   const rows: WindowInputRow[] = [];
+  // Ordinary rows have no grouping state. Only the window results vary per row.
+  const emptyValues: ReadonlyMap<string, TrinoValue> = new Map();
+  const groupingSet: readonly Expression[] = [];
   let index = 0;
   for await (const row of sourceRows) {
     if (!(await checkpoint(index++, signal))) return rows;
     if (plan.filter !== undefined && evaluate(plan.filter, row, evaluationContext) !== true) continue;
     rows.push({
       rows: [row],
-      aggregateValues: new Map(),
-      groupedValues: new Map(),
-      groupingSet: [],
+      aggregateValues: emptyValues,
+      groupedValues: emptyValues,
+      groupingSet,
       windowValues: new Map(),
       ...(evaluationContext === undefined ? {} : { evaluationContext }),
     });
@@ -174,11 +177,11 @@ async function evaluateWindowFunction(
   if (expression.over.kind !== 'specification') throw new Error('Window specification was not resolved');
   const specification = expression.over.specification;
   const partitions = new Map<string, WindowEntry[]>();
-  let work = 0;
   for (const [sourceIndex, input] of inputs.entries()) {
-    if (!(await checkpoint(work++, signal))) return;
-    const partitionValues = specification.partitionBy.map((part) => evaluateAtStage(plan, part, input));
-    const key = JSON.stringify(partitionValues.map((value) => trinoGroupingValueKey(value, sourceIndex)));
+    if (!(await checkpoint(sourceIndex, signal))) { return; }
+    const key = specification.partitionBy.length === 0 ? '' : JSON.stringify(specification.partitionBy.map(
+      (part) => trinoGroupingValueKey(evaluateAtStage(plan, part, input), sourceIndex),
+    ));
     const entries = partitions.get(key) ?? [];
     entries.push({
       input,
@@ -191,6 +194,7 @@ async function evaluateWindowFunction(
   const name = expression.name.toLowerCase();
   const valueKey = expressionKey(expression);
   const navigation = ['first_value', 'last_value', 'nth_value'].includes(name);
+  const aggregate = indexedAggregateSpec(expression, specification.frame);
   for (const entries of partitions.values()) {
     if (signal.aborted) return;
     entries.sort((left, right) => {
@@ -203,11 +207,12 @@ async function evaluateWindowFunction(
       await evaluateLeadLag(plan, expression, entries, index, name, valueKey, signal);
       continue;
     }
-    const peers = await peerGroups(entries, specification.orderBy, signal);
+    const peers = await peerGroups(entries, specification, signal);
     if (signal.aborted) return;
-    const peerAtPosition: PeerGroup[] = new Array(entries.length);
-    const peerIndexAtPosition: number[] = new Array(entries.length);
-    work = 0;
+    const peerRows = peers.length === 0 ? 0 : entries.length;
+    const peerAtPosition: PeerGroup[] = new Array(peerRows);
+    const peerIndexAtPosition: number[] = new Array(peerRows);
+    let work = 0;
     for (const [peerIndex, peer] of peers.entries()) {
       for (let index = peer.start; index <= peer.end; index++) {
         if (!(await checkpoint(work++, signal))) return;
@@ -219,27 +224,18 @@ async function evaluateWindowFunction(
       if (signal.aborted) return;
       continue;
     }
-    if (await evaluateSlidingRowsAggregate(
-      plan,
-      expression,
-      specification,
-      entries,
-      peers,
-      peerAtPosition,
-      peerIndexAtPosition,
-      signal,
-    )) {
-      if (signal.aborted) return;
-      continue;
-    }
-    const navigationIndex = navigation ? await indexNavigationValues(plan, expression, entries, signal) : undefined;
-    if (signal.aborted) return;
     const rangeFrame = createRangeFrameCursor(plan, specification, entries, peerAtPosition);
+    const rangesAt: FrameLookup = (position) => frameRanges(
+      plan, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, rangeFrame?.(position),
+    );
+    const aggregateAt = aggregate === undefined ? undefined : await indexWindowAggregate(plan, aggregate, entries, rangesAt, signal);
+    const navigationIndex = navigation ? await indexNavigationValues(plan, expression, entries, signal) : undefined;
     for (let position = 0; position < entries.length; position++) {
-      if (!(await checkpoint(position, signal))) return;
-      const bounds = rangeFrame?.(position);
-      const value = await evaluateWindowAtPosition(
-        plan, expression, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, signal, navigationIndex, bounds,
+      if (signal.aborted || (shouldYieldForEvents(position) && !(await yieldForEvents(signal)))) {
+        return;
+      }
+      const value = aggregateAt !== undefined ? aggregateAt(position) : await evaluateWindowAtPosition(
+        plan, expression, entries, peerAtPosition, peerIndexAtPosition, position, signal, navigationIndex, rangesAt,
       );
       entries[position]!.input.windowValues.set(valueKey, value);
     }
@@ -386,133 +382,146 @@ async function evaluateCumulativeWindow(
   return true;
 }
 
-async function evaluateSlidingRowsAggregate(
-  plan: SelectPlan,
-  expression: WindowFunctionExpression,
-  specification: WindowSpecification,
-  entries: readonly WindowEntry[],
-  peers: readonly PeerGroup[],
-  peerAtPosition: readonly PeerGroup[],
-  peerIndexAtPosition: readonly number[],
-  signal: AbortSignal,
-): Promise<boolean> {
-  const frame = specification.frame;
+type FrameLookup = (position: number) => readonly RangeBounds[];
+
+interface IndexedAggregateSpec {
+  readonly name: 'count' | 'count_if' | 'sum' | 'avg';
+  readonly argument: Expression | undefined;
+  readonly decimal: DecimalTypeParameters | undefined;
+  readonly frame: WindowFrame;
+}
+
+function indexedAggregateSpec(expression: WindowFunctionExpression, frame: WindowFrame | undefined): IndexedAggregateSpec | undefined {
+  if (frame === undefined || expression.distinct || expression.aggregateOrderBy !== undefined || expression.aggregateFilter !== undefined) {
+    return undefined;
+  }
   const name = expression.name.toLowerCase();
-  if (frame?.unit !== 'ROWS'
-    || (frame.exclude !== undefined && frame.exclude !== 'NO OTHERS')
-    || !['count', 'count_if', 'sum', 'avg'].includes(name)
-    || expression.distinct === true
-    || expression.aggregateOrderBy !== undefined
-    || !isLiteralFrameBound(frame.start)
-    || !isLiteralFrameBound(frame.end)) {
-    return false;
-  }
-
   const argument = expression.arguments[0];
-  const argumentType = argument === undefined || argument.kind === 'star'
-    ? 'unknown'
-    : windowExpressionType(plan, argument);
-  if ((name === 'sum' || name === 'avg')
-    && (argument === undefined || argument.kind === 'star' || !isIntegerType(argumentType))) {
-    return false;
+  if (name !== 'count' && (argument === undefined || argument.kind === 'star')) {
+    return undefined;
   }
-  if (name === 'count_if' && (argument === undefined || argument.kind === 'star')) {
-    throw new Error('count_if requires one argument');
+  if (name === 'count' || name === 'count_if') {
+    return { name, argument, frame, decimal: undefined };
+  }
+  if (name !== 'sum' && name !== 'avg') {
+    return undefined;
+  }
+  // Subtract only exact totals. Floating-point prefixes could lose a small frame entirely.
+  const decimal = decimalTypeParameters(expression.resolvedResultType ?? 'unknown');
+  if (decimal === undefined && !isIntegerType(expression.resolvedInputType ?? 'unknown')) {
+    return undefined;
+  }
+  return { name, argument, frame, decimal };
+}
+
+function maySkipInputs(argument: Expression, frame: WindowFrame): boolean {
+  // Plain values need no expression evaluation. Otherwise each row contributes
+  // to at least its own frame unless the bounds or an exclusion can remove it.
+  return argument.kind !== 'column' && argument.kind !== 'literal'
+    && (frame.start.kind === 'FOLLOWING' || frame.end.kind === 'PRECEDING'
+      || frame.exclude === 'CURRENT ROW' || frame.exclude === 'GROUP');
+}
+
+async function frameCoverage(size: number, rangesAt: FrameLookup, signal: AbortSignal) {
+  // Compute the union without scanning frame contents. Save the ranges so that
+  // per-row offsets are evaluated once, even when they are non-deterministic.
+  const ranges = new Array<readonly RangeBounds[]>(size);
+  const changes = new Int32Array(size + 1);
+  for (let i = 0; i < size; i++) {
+    if (!(await checkpoint(i, signal))) {
+      return undefined;
+    }
+    const frame = rangesAt(i);
+    ranges[i] = frame;
+    for (const { start, end } of frame) {
+      changes[start]!++;
+      changes[end + 1]!--;
+    }
+  }
+  return { ranges, changes };
+}
+
+function integerWindowInput(value: TrinoValue): bigint {
+  if (typeof value === 'bigint') {
+    return value;
+  }
+  if (typeof value === 'number' && Number.isSafeInteger(value)) {
+    return BigInt(value);
+  }
+  throw new TrinoSqlError('NUMERIC_VALUE_OUT_OF_RANGE', 'Expected a safe integer for window aggregation');
+}
+
+async function indexWindowAggregate(
+  plan: SelectPlan,
+  { name, argument, decimal, frame }: IndexedAggregateSpec,
+  entries: readonly WindowEntry[],
+  rangesAt: FrameLookup,
+  signal: AbortSignal,
+): Promise<((position: number) => TrinoValue) | undefined> {
+  if (argument === undefined || argument.kind === 'star') {
+    return position => BigInt(rangesAt(position).reduce((count, { start, end }) => count + end - start + 1, 0));
+  }
+  const needsSum = name === 'sum' || name === 'avg';
+  const coverage = maySkipInputs(argument, frame) ? await frameCoverage(entries.length, rangesAt, signal) : undefined;
+  // Slot i covers [0, i). Even with exclusions a frame needs at most three differences.
+  const counts = new Uint32Array(entries.length + 1);
+  const sums = needsSum ? new Array<bigint>(entries.length + 1) : undefined;
+  let active = 0;
+  let sum = 0n;
+  if (sums !== undefined) {
+    sums[0] = sum;
+  }
+  for (let i = 0; i < entries.length; i++) {
+    if (signal.aborted || (shouldYieldForEvents(i) && !(await yieldForEvents(signal)))) {
+      return undefined;
+    }
+    active += coverage?.changes[i] ?? 0;
+    const value = coverage !== undefined && active === 0 ? null : evaluateAtStage(plan, argument, entries[i]!.input);
+    if (name === 'count_if' && value !== null && typeof value !== 'boolean') {
+      throw new Error('count_if requires BOOLEAN values');
+    }
+    const included = name === 'count_if' ? value === true : value !== null;
+    counts[i + 1] = counts[i]! + Number(included);
+    if (sums !== undefined) {
+      if (value !== null) {
+        sum += decimal === undefined ? integerWindowInput(value) : decimalAggregateInput(value, decimal, name);
+      }
+      sums[i + 1] = sum;
+    }
   }
 
-  const valueKey = expressionKey(expression);
-  const countPrefix = new Array<number>(entries.length + 1);
-  const sumPrefix = name === 'sum' || name === 'avg' ? new Array<bigint>(entries.length + 1) : undefined;
-  countPrefix[0] = 0;
-  if (sumPrefix !== undefined) sumPrefix[0] = 0n;
-  for (let index = 0; index < entries.length; index++) {
-    if (!(await checkpoint(index, signal))) return true;
-    const input = entries[index]!.input;
-    const included = expression.aggregateFilter === undefined
-      || evaluateAtStage(plan, expression.aggregateFilter, input) === true;
-    let count = countPrefix[index]!;
-    let sum = sumPrefix?.[index] ?? 0n;
-    if (included) {
-      if (name === 'count') {
-        if (argument === undefined || argument.kind === 'star' || evaluateAtStage(plan, argument, input) !== null) count++;
-      } else if (name === 'count_if') {
-        const value = evaluateAtStage(plan, argument!, input);
-        if (value !== null && typeof value !== 'boolean') throw new Error('count_if requires BOOLEAN values');
-        if (value === true) count++;
-      } else {
-        const value = evaluateAtStage(plan, argument!, input);
-        if (value !== null) {
-          if (typeof value !== 'bigint') throw new Error(`${name} requires integer values for the sliding window fast path`);
-          sum += value;
-          count++;
-        }
+  return (position) => {
+    let count = 0;
+    let unscaled = 0n;
+    for (const { start, end } of coverage?.ranges[position] ?? rangesAt(position)) {
+      count += counts[end + 1]! - counts[start]!;
+      if (sums !== undefined) {
+        unscaled += sums[end + 1]! - sums[start]!;
       }
     }
-    countPrefix[index + 1] = count;
-    if (sumPrefix !== undefined) sumPrefix[index + 1] = sum;
-  }
-
-  for (let position = 0; position < entries.length; position++) {
-    if (!(await checkpoint(position, signal))) return true;
-    const start = frameBoundIndex(
-      plan, frame.start, true, 'ROWS', specification, entries, peers, peerAtPosition, peerIndexAtPosition, position,
-    );
-    const end = frameBoundIndex(
-      plan, frame.end, false, 'ROWS', specification, entries, peers, peerAtPosition, peerIndexAtPosition, position,
-    );
-    const first = Math.max(0, start);
-    const last = Math.min(entries.length - 1, end);
-    const count = first > last ? 0 : countPrefix[last + 1]! - countPrefix[first]!;
-    let value: TrinoValue;
-    if (name === 'count' || name === 'count_if') value = BigInt(count);
-    else if (count === 0) value = null;
-    else {
-      const total = sumPrefix![last + 1]! - sumPrefix![first]!;
-      value = name === 'avg' ? Number(total) / count : total;
+    if (name !== 'sum' && name !== 'avg') {
+      return BigInt(count);
     }
-    entries[position]!.input.windowValues.set(valueKey, value);
-  }
-  return true;
-}
-
-function isLiteralFrameBound(bound: WindowFrameBound): boolean {
-  return bound.kind !== 'PRECEDING' && bound.kind !== 'FOLLOWING' || bound.offset.kind === 'literal';
-}
-
-function windowExpressionType(plan: SelectPlan, expression: Expression): TrinoType {
-  return expressionType(expression, [...plan.inputColumns, ...boundWindowInputColumns(plan.source)]);
-}
-
-function boundWindowInputColumns(source: SelectPlan['source']): Column[] {
-  if (source.kind === 'scan' || source.kind === 'subquery'
-    || source.kind === 'tableFunction' || source.kind === 'matchRecognize') {
-    return source.keys.flatMap((name, index) => {
-      const column = source.columns[index];
-      return column === undefined ? [] : [{ ...column, name }];
-    });
-  }
-  if (source.kind === 'join') {
-    return [
-      ...boundWindowInputColumns(source.left),
-      ...boundWindowInputColumns(source.right),
-      ...(source.usingColumns ?? []).map((column) => ({ name: column.key, type: column.type, nullable: true })),
-    ];
-  }
-  return [];
+    if (count === 0) {
+      return null;
+    }
+    if (decimal !== undefined) {
+      return finalizeAccumulator({ kind: 'decimal', operation: name, ...decimal, unscaled, count: BigInt(count) });
+    }
+    return name === 'avg' ? Number(unscaled) / count : unscaled;
+  };
 }
 
 async function evaluateWindowAtPosition(
   plan: SelectPlan,
   expression: WindowFunctionExpression,
-  specification: WindowSpecification,
   entries: readonly WindowEntry[],
-  peers: readonly PeerGroup[],
   peerAtPosition: readonly PeerGroup[],
   peerIndexAtPosition: readonly number[],
   position: number,
   signal: AbortSignal,
   navigation: NavigationIndex | undefined,
-  rangeBounds?: RangeBounds,
+  rangesAt: FrameLookup,
 ): Promise<TrinoValue> {
   const name = expression.name.toLowerCase();
   const peer = peerAtPosition[position]!;
@@ -535,10 +544,10 @@ async function evaluateWindowAtPosition(
     return BigInt(remainder + Math.floor((position - largerBucketWidth * remainder) / quotient) + 1);
   }
 
-  const ranges = frameRanges(
-    plan, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position, rangeBounds,
-  );
-  if (navigation === undefined) return evaluateAggregateWindow(plan, expression, ranges, entries, signal);
+  const ranges = rangesAt(position);
+  if (navigation === undefined) {
+    return evaluateAggregateWindow(plan, expression, ranges, entries, signal);
+  }
   if (ranges.length === 0) return null;
   let nth = 1;
   if (name === 'nth_value') {
@@ -608,8 +617,8 @@ function frameRanges(
       ? entries.length - 1
       : peerAtPosition[position]!.end;
   } else {
-    start = frameBoundIndex(plan, frame.start, true, frame.unit, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position);
-    end = frameBoundIndex(plan, frame.end, false, frame.unit, specification, entries, peers, peerAtPosition, peerIndexAtPosition, position);
+    start = frameBoundIndex(plan, frame.start, true, frame.unit, entries, peers, peerAtPosition, peerIndexAtPosition, position);
+    end = frameBoundIndex(plan, frame.end, false, frame.unit, entries, peers, peerAtPosition, peerIndexAtPosition, position);
   }
   start = Math.max(0, start);
   end = Math.min(entries.length - 1, end);
@@ -618,9 +627,8 @@ function frameRanges(
   // Exclusion splits a frame into at most three contiguous ranges.
   const exclude = frame?.exclude;
   if (exclude === undefined || exclude === 'NO OTHERS') return [{ start, end }];
-  const peer = peerAtPosition[position]!;
-  const first = exclude === 'CURRENT ROW' ? position : peer.start;
-  const last = exclude === 'CURRENT ROW' ? position : peer.end;
+  const first = exclude === 'CURRENT ROW' ? position : peerAtPosition[position]!.start;
+  const last = exclude === 'CURRENT ROW' ? position : peerAtPosition[position]!.end;
   if (last < start || first > end) return [{ start, end }];
   const ranges: RangeBounds[] = [];
   if (start < first) ranges.push({ start, end: first - 1 });
@@ -634,7 +642,6 @@ function frameBoundIndex(
   bound: WindowFrameBound,
   isStart: boolean,
   unit: 'ROWS' | 'RANGE' | 'GROUPS',
-  specification: WindowSpecification,
   entries: readonly WindowEntry[],
   peers: readonly PeerGroup[],
   peerAtPosition: readonly PeerGroup[],
@@ -794,10 +801,13 @@ function rangeTarget(bound: OffsetBound, current: TrinoValue, offsetValue: Trino
 
 async function peerGroups(
   entries: readonly WindowEntry[],
-  orderBy: readonly SortItem[],
+  { frame, orderBy }: WindowSpecification,
   signal: AbortSignal,
 ): Promise<PeerGroup[]> {
-  if (entries.length === 0) return [];
+  // ROWS uses physical positions unless an exclusion refers to the current peer group.
+  if (frame?.unit === 'ROWS' && frame.exclude !== 'GROUP' && frame.exclude !== 'TIES') {
+    return [];
+  }
   const groups: PeerGroup[] = [];
   let start = 0;
   for (let index = 1; index <= entries.length; index++) {
