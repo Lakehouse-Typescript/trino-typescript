@@ -415,11 +415,12 @@ function indexedAggregateSpec(expression: WindowFunctionExpression, frame: Windo
 }
 
 function maySkipInputs(argument: Expression, frame: WindowFrame): boolean {
-  // Plain values need no expression evaluation. Otherwise each row contributes
-  // to at least its own frame unless the bounds or an exclusion can remove it.
+  // An expression can fail even on rows excluded by every frame. TIME
+  // arithmetic can also wrap past the current row and leave an empty frame.
   return argument.kind !== 'column' && argument.kind !== 'literal'
     && (frame.start.kind === 'FOLLOWING' || frame.end.kind === 'PRECEDING'
-      || frame.exclude === 'CURRENT ROW' || frame.exclude === 'GROUP');
+      || frame.exclude === 'CURRENT ROW' || frame.exclude === 'GROUP'
+      || wrapsAtMidnight(frame.start) || wrapsAtMidnight(frame.end));
 }
 
 async function frameCoverage(size: number, rangesAt: FrameLookup, signal: AbortSignal) {
@@ -677,6 +678,31 @@ interface RangeBounds {
 
 type OffsetBound = Extract<WindowFrameBound, { readonly kind: 'PRECEDING' | 'FOLLOWING' }>;
 
+function wrapsAtMidnight(bound: WindowFrameBound): boolean {
+  return (bound.kind === 'PRECEDING' || bound.kind === 'FOLLOWING')
+    && bound.resolvedRangeOperandTypes?.[0].startsWith('time(') === true;
+}
+
+// For a start bound, seek the first key >= the target in sort order.
+// For an end bound, compare is reversed and we need the last matching key.
+function bisectRangeBound(
+  low: number,
+  high: number,
+  step: -1 | 1,
+  compare: (index: number) => number,
+): number {
+  while (low < high) {
+    const mid = low + Math.floor((high - low) / 2);
+    const matches = compare(mid) >= 0;
+    if (step === 1 ? matches : !matches) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  return step === 1 ? low - 1 : low;
+}
+
 function createRangeFrameCursor(
   plan: SelectPlan,
   specification: WindowSpecification,
@@ -697,14 +723,22 @@ function createRangeFrameCursor(
     if (entry === undefined) throw new TrinoSqlError('GENERIC_INTERNAL_ERROR', 'Range frame position is outside the partition');
     return entry.orderValues[0] ?? null;
   };
+  const firstKey = keyAt(0) === null ? peerAtPosition[0]!.end + 1 : 0;
+  const afterLastKey = keyAt(last) === null ? peerAtPosition[last]!.start : entries.length;
+  // NaN ordering depends on NULLS FIRST/LAST and can differ from compareValues.
+  const ordered = firstKey < afterLastKey && !Number.isNaN(keyAt(firstKey)) && !Number.isNaN(keyAt(afterLastKey - 1));
+  // A TIME offset can wrap to the other side of midnight. In that case even
+  // a PRECEDING start or a FOLLOWING end can lie beyond every non-null key.
+  const startCanLeave = frame.start.kind === 'FOLLOWING' || wrapsAtMidnight(frame.start);
+  const endCanLeave = frame.end.kind === 'PRECEDING' || wrapsAtMidnight(frame.end);
   const seek = (
-    position: number,
+    hint: number,
     target: TrinoValue,
     step: -1 | 1,
-    reverse: boolean,
-    limit: number,
-    stop: (position: number) => boolean,
+    canLeave: boolean,
   ): number => {
+    const reverse = step === -1 ? descending : !descending;
+    const limit = step === -1 ? firstKey : afterLastKey - 1;
     const compare = (index: number): number => {
       const key = keyAt(index);
       if (key === null || target === null) {
@@ -713,17 +747,28 @@ function createRangeFrameCursor(
       const result = compareValues(key, target);
       return reverse ? -result : result;
     };
+    // Consecutive frames usually move by one key. Variable offsets can jump
+    // across the partition on every row, so bound the walk before bisecting.
+    const canBisect = ordered && !Number.isNaN(target);
+    let position = Math.max(firstKey, Math.min(hint, afterLastKey - 1));
     let comparison = compare(position);
-    while (comparison < 0) {
-      position -= step;
-      if (stop(position)) return position;
-      comparison = compare(position);
+    for (let moves = 0; ; moves++) {
+      if (canBisect && moves === 4) {
+        return bisectRangeBound(firstKey, afterLastKey, step, compare);
+      }
+      if (comparison < 0) {
+        position -= step;
+        if (canLeave && (position < firstKey || position >= afterLastKey)) {
+          return position;
+        }
+        comparison = compare(position);
+      } else {
+        if (position === limit || compare(position + step) < 0) {
+          return position;
+        }
+        position += step;
+      }
     }
-    while (position !== limit && keyAt(position + step) !== null) {
-      if (compare(position + step) < 0) break;
-      position += step;
-    }
-    return position;
   };
 
   return (position) => {
@@ -737,48 +782,17 @@ function createRangeFrameCursor(
     };
     const startTarget = target(frame.start);
     const endTarget = target(frame.end);
-    let start: number;
-    let end: number;
-    if (current === null) {
-      start = frame.start.kind === 'UNBOUNDED PRECEDING' ? 0 : peer.start;
-      end = frame.end.kind === 'UNBOUNDED FOLLOWING' ? last : peer.end;
-    } else {
-      switch (frame.start.kind) {
-        case 'UNBOUNDED PRECEDING': start = 0; break;
-        case 'CURRENT ROW': start = peer.start; break;
-        case 'PRECEDING':
-          start = keyAt(recent.start) === null ? position
-            : seek(recent.start, startTarget, -1, descending, 0, () => false);
-          break;
-        case 'FOLLOWING': {
-          let index = recent.start;
-          if (index === 0 && keyAt(0) === null) index = position;
-          while (keyAt(index) === null) index--;
-          start = seek(index, startTarget, -1, descending, 0, (next) => next > last || keyAt(next) === null);
-          break;
-        }
-        default: throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'Invalid RANGE frame start');
-      }
-      switch (frame.end.kind) {
-        case 'UNBOUNDED FOLLOWING': end = last; break;
-        case 'CURRENT ROW': end = peer.end; break;
-        case 'PRECEDING': {
-          let index = recent.end;
-          while (keyAt(index) === null) index++;
-          end = seek(index, endTarget, 1, !descending, last, (next) => next < 0 || keyAt(next) === null);
-          break;
-        }
-        case 'FOLLOWING': {
-          const index = keyAt(recent.end) === null ? position : recent.end;
-          end = seek(index, endTarget, 1, !descending, last, () => false);
-          break;
-        }
-        default: throw new TrinoSqlError('INVALID_WINDOW_FRAME', 'Invalid RANGE frame end');
-      }
+    let start = peer.start;
+    let end = peer.end;
+    if (frame.start.kind === 'UNBOUNDED PRECEDING') {
+      start = 0;
+    } else if (startTarget !== null) {
+      start = seek(recent.start, startTarget, -1, startCanLeave);
     }
-    if (start > end || start > last || end < 0) {
-      recent = { start: Math.min(last, start), end: Math.max(0, end) };
-      return { start: 0, end: -1 };
+    if (frame.end.kind === 'UNBOUNDED FOLLOWING') {
+      end = last;
+    } else if (endTarget !== null) {
+      end = seek(recent.end, endTarget, 1, endCanLeave);
     }
     recent = { start, end };
     return recent;

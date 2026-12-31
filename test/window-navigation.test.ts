@@ -176,6 +176,66 @@ test('distinct aggregates and floating-point totals retain frame-local evaluatio
   ]);
 });
 
+test('RANGE time offsets can wrap beyond every key without including nulls', async () => {
+  for (const direction of ['ASC NULLS LAST', 'DESC NULLS FIRST']) {
+    const { rows } = await execute(`
+      SELECT count(*) OVER (ORDER BY x ${direction} RANGE BETWEEN INTERVAL '1' SECOND PRECEDING AND CURRENT ROW),
+             sum(id) OVER (ORDER BY x ${direction} RANGE BETWEEN CURRENT ROW AND INTERVAL '1' SECOND FOLLOWING)
+      FROM (VALUES (1, TIME '00:00:00'), (2, TIME '00:01:00'), (3, NULL)) t(id, x)
+      ORDER BY id
+    `);
+    assert.deepEqual(rows, direction.startsWith('ASC')
+      ? [[0n, 1n], [1n, 2n], [1n, 3n]]
+      : [[1n, null], [1n, 2n], [1n, 3n]]);
+  }
+  const { rows } = await execute(`
+    SELECT count(*) OVER w, sum(10 / n) OVER w, first_value(n) OVER w
+    FROM (VALUES (1, TIME '12:00:00'), (0, TIME '23:59:59')) t(n, x)
+    WINDOW w AS (ORDER BY x RANGE BETWEEN CURRENT ROW AND INTERVAL '1' SECOND FOLLOWING)
+    ORDER BY x
+  `);
+  assert.deepEqual(rows, [[1n, 10n, 1n], [0n, null, null]]);
+});
+
+test('RANGE boundaries can jump across peers, leave the partition and return', async () => {
+  const input = Array.from({ length: 67 }, (_, id) => ({
+    id, key: id % 23 === 0 ? null : 3 * Math.floor(id / 2),
+    a: [0, 1000, 3, 27, 4][id % 5]!, b: [9, 0, 1000, 17][id % 4]!,
+  }));
+  const tuples = input.map(({ id, key, a, b }) => `(${id}, ${key ?? 'NULL'}, ${a}, ${b})`).join(', ');
+  for (const order of ['ASC NULLS FIRST', 'DESC NULLS LAST']) {
+    const sign = order.startsWith('ASC') ? 1 : -1;
+    for (const [start, end] of [['PRECEDING', 'FOLLOWING'], ['PRECEDING', 'PRECEDING'], ['FOLLOWING', 'FOLLOWING']]) {
+      const frame = `ORDER BY k ${order} RANGE BETWEEN a ${start} AND b ${end}`;
+      const { rows } = await execute(`
+        SELECT count(*) OVER w, sum(id) OVER w, first_value(k) OVER w, last_value(k) OVER w
+        FROM (VALUES ${tuples}) t(id, k, a, b) WINDOW w AS (${frame}) ORDER BY id
+      `);
+      const expected = input.map(({ key, a, b }) => {
+        const lo = start === 'PRECEDING' ? -a : a;
+        const hi = end === 'PRECEDING' ? -b : b;
+        const selected = input.filter((row) => {
+          if (key === null || row.key === null) {
+            return key === row.key;
+          }
+          const distance = sign * (row.key - key);
+          return lo <= distance && distance <= hi;
+        });
+        if (sign < 0) {
+          selected.reverse();
+        }
+        const total = selected.length ? selected.reduce((sum, row) => sum + BigInt(row.id), 0n) : null;
+        const keyAt = (index: number) => {
+          const value = selected.at(index)?.key;
+          return value == null ? null : BigInt(value);
+        };
+        return [BigInt(selected.length), total, keyAt(0), keyAt(-1)];
+      });
+      assert.deepEqual(rows, expected, frame);
+    }
+  }
+});
+
 test('frames outside the partition stay empty and EXCLUDE TIES never adds an out-of-frame row', async () => {
   const { rows } = await execute(`
     SELECT nth_value(x, 1) IGNORE NULLS OVER w, last_value(x) OVER w, count(*) OVER w,
