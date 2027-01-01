@@ -3,6 +3,9 @@ export {
   type CatalogFactory,
   type Connector,
   type ConnectorBranch,
+  type ConnectorCommentTarget,
+  type ConnectorProcedure,
+  type TableManagementAccessControl,
   type ConnectorBranchCreateOptions,
   type ConnectorBranchRetention,
   retentionMilliseconds,
@@ -39,10 +42,14 @@ export type { ArrowTable } from './connectors/memory-arrow.js';
 export { MemoryConnector, type MemoryConnectorOptions } from './connectors/memory.js';
 export { IcebergRestConnector } from './connectors/iceberg-rest.js';
 export { QueryEngine, type PreparedQuery } from './execution/engine.js';
+export type {
+  ExchangeSink, ExchangeTarget, ExecutionProgress, PartitionedJoinBuildRows,
+  PartitionedJoinExchangeInput, PartitionedJoinTask, WorkerTask, WorkerTaskSource,
+} from './execution/task.js';
 export { SplitScheduler } from './execution/scheduler.js';
 export { LocalWorker, RemoteWorker, type Worker } from './execution/worker.js';
 export { createTrinoWorkerServer, type TrinoWorkerServer, type TrinoWorkerServerOptions } from './worker-server.js';
-export { QueryManager, type QueryOptions, type QueryStream, type QueryResultValue, type QueryPage, type QueryStats, type QueryError } from './query-manager.js';
+export { QueryManager, type QueryOptions, type QueryStream, type QueryResultObject, type QueryResultValue, type QueryPage, type QueryStats, type QueryError } from './query-manager.js';
 export { createTrinoServer, type TrinoServer, type TrinoServerOptions } from './server.js';
 export type {
   Column,
@@ -60,6 +67,7 @@ export type {
   JsonNode,
   JsonValue,
   QueryColumn,
+  QueryEvaluationContext,
   QueryState,
   Row,
   SessionContext,

@@ -2,7 +2,7 @@
 
 Run SQL against in-memory tables in Node.js. To distribute a query, connect HTTP workers to a Trino-compatible coordinator. Both setups let you add data sources and read results one page at a time.
 
-Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trino-typescript) · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Query and coordinator guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
+Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trino-typescript) · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/FEATURES.md) · [Query and coordinator guide](https://github.com/Lakehouse-Typescript/trino-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notices](NOTICE)
 
 ## Quick start
 
@@ -65,3 +65,15 @@ Run `npx trino-server` and [submit a SQL statement](https://github.com/Lakehouse
 Use `npx trino-server --help` for options and `npx trino-server --version` to check the installed version.
 
 Use `TRINO_HTTP_PORT` to move the coordinator to a free port. Update the URL you send statements to and follow each returned page until the query completes.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `trino-server` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/trino-server" --version
+```
