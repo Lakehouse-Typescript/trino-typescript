@@ -43,6 +43,7 @@
     "trino-typescript": "./dist/main.js"
   },
   "files": [
+    "docs/*.md",
     "dist/",
     "!dist/**/*.map",
     "README.md",
@@ -55,6 +56,8 @@
     "node": ">=22.15"
   },
   "scripts": {
+    "demo": "npm run build && node --experimental-strip-types examples/quickstart.mts",
+    "cli": "node dist/main.js",
     "lint": "node scripts/lint.mjs && npm run lint:errors",
     "lint:folders": "node scripts/lint.mjs --folders",
     "lint:code": "oxlint . --disable-nested-config --format unix",

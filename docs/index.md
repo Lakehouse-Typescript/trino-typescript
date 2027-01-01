@@ -1,5 +1,7 @@
 # Trino TypeScript documentation
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [CLI](../README.md#command-line) · [Features](../FEATURES.md) · [Guide](../GUIDE.md)
+
 The [guide](guide.md) includes SQL, server, and API examples.
 
 ## Server and connections

@@ -6,11 +6,13 @@ Node.js 22.15+ · [`trino-typescript` on npm](https://www.npmjs.com/package/trin
 
 ## Quick start
 
+Read two orders from an in-memory table, one row per page.
+
 ```sh
 npm install trino-typescript
 ```
 
-Save this as `orders.mts` and run `node --experimental-strip-types orders.mts`. The in-memory table holds two orders. The `1` in `new QueryManager(..., 1)` sets the page size.
+Save this as `orders.mts` and run `node --experimental-strip-types orders.mts`. The `1` in `new QueryManager(..., 1)` sets the page size.
 
 ```ts
 import { CatalogManager, MemoryConnector, QueryEngine, QueryManager } from 'trino-typescript';
@@ -62,13 +64,28 @@ Run `npx trino-server` and [submit a SQL statement](https://github.com/Lakehouse
 
 ## Command line
 
-Use `npx trino-server --help` for options and `npx trino-server --version` to check the installed version.
+Run `npx trino-server --help` to see available options. Run `npx trino-server --version` to check the installed version.
 
 Use `TRINO_HTTP_PORT` to move the coordinator to a free port. Update the URL you send statements to and follow each returned page until the query completes.
 
+## Run the example locally
+
+From the repository root, run `npm run demo` after installing dependencies to try the [local example](examples/quickstart.mts). The query returns order IDs 1 and 2 on separate pages.
+
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `trino-server` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `trino-server`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `trino-server` from that project.
 
 ```sh
 npm install

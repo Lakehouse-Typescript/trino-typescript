@@ -1,6 +1,8 @@
 # Trino TypeScript query and coordinator guide
 
-[Project and setup](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Query an Arrow table](#query-an-arrow-table) · [Read a result page](#read-a-result-page) · [Start the coordinator](#start-the-coordinator) · [Set branch retention in whole units](#set-branch-retention-in-whole-units) · [Scope a local cluster](#scope-a-local-cluster) · [Check error types](#check-error-types) · [Development](#development)
 
 ## Query an Arrow table
 

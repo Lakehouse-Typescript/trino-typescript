@@ -1,5 +1,7 @@
 # trino-typescript
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [CLI](../README.md#command-line) · [Features](../FEATURES.md) · [Guide](../GUIDE.md)
+
 A TypeScript implementation of Trino's distributed SQL query engine. The
 project includes a coordinator, HTTP worker processes, a connector interface,
 and the Trino direct client protocol.
