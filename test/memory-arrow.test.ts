@@ -110,6 +110,11 @@ test('invalid Arrow input leaves the catalog unchanged and never overwrites regi
     [arrow(['id', 'uint8', [-1]]), /id at row 0/],
     [arrow(['id', 'uint16', [65536]]), /id at row 0/],
     [arrow(['city', 'utf8', [true]]), /city at row 0/],
+    [arrow(['amt', { kind: 'decimal', precision: 38, scale: -1 }, []]), /Unsupported Arrow type/],
+    [arrow(['amt', { kind: 'decimal', precision: 4, scale: 39 }, []]), /Unsupported Arrow type/],
+    [arrow(['amt', { kind: 'decimal', precision: 2, scale: 1 }, [100n]]), /amt at row 0/],
+    [arrow(['amt', { kind: 'decimal', precision: 2, scale: 1 }, [-100n]]), /amt at row 0/],
+    [arrow(['amt', { typeId: 7, bitWidth: 128, precision: 9, scale: 1 }, [Uint32Array.of(1)]]), /amt at row 0/],
   ];
   for (const [table, error] of failures) {
     assert.throws(() => memory.registerArrow('new_schema', 'bad', table), error);
@@ -253,4 +258,39 @@ test('coordinator groups and worker partials agree on ordered, distinct and empt
     const empty = await queries.submit(`SELECT count(*), sum(price) FROM ${from} WHERE id = 0`, session);
     assert.deepEqual(empty.data, [[0, null]]);
   }
+});
+
+test('logical run values retain wide integers and nulls across Trino pages', async () => {
+  const memory = new MemoryConnector(2);
+  const runs = { kind: 'runEndEncoded', fields: [{ type: 'int32', nullable: false }, { type: 'int64' }] };
+  memory.registerArrow('default', 'events', arrow(['id', runs, [max, max, null, min], true]));
+  const pages = await Array.fromAsync(manager(memory, 1).pages(
+    'SELECT id FROM events ORDER BY id NULLS LAST', session, { integers: 'bigint' },
+  ));
+  assert.equal(pages.at(-1)?.error, undefined);
+  assert.deepEqual(pages.flatMap(page => page.data), [[min], [max], [max], [null]]);
+});
+
+test('Arrow decimals preserve 38 digits, sign, scale and nulls through SQL', async () => {
+  const memory = new MemoryConnector();
+  const amount = { kind: 'decimal', precision: 38, scale: 9 };
+  const cents = { typeId: 7, precision: 20, scale: 2, bitWidth: 128 };
+  const runs = { kind: 'runEndEncoded', fields: [{ type: 'int32', nullable: false }, { type: amount }] };
+  const handle = memory.registerArrow('default', 'amounts', arrow(
+    ['amount', runs, [-12345678901234567890123456789123456789n, 1n, null], true],
+    ['cents', { typeId: -1, dictionary: cents }, [
+      Uint32Array.of(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff), Uint32Array.of(1, 1, 0, 0), null,
+    ], true],
+    ['hundreds', { kind: 'decimal', precision: 3, scale: -2 }, [12n, -999n, 0n]],
+    ['fraction', { kind: 'decimal', precision: 2, scale: 4 }, [1n, 99n, 0n]],
+  ));
+  assert.deepEqual(handle.columns.map(column => column.type),
+    ['decimal(38,9)', 'decimal(20,2)', 'decimal(5,0)', 'decimal(4,4)']);
+  const page = await manager(memory).submit('SELECT * FROM amounts ORDER BY amount NULLS LAST', session);
+  assert.equal(page.error, undefined);
+  assert.deepEqual(page.data, [
+    ['-12345678901234567890123456789.123456789', '-0.01', '1200', '0.0001'],
+    ['0.000000001', '42949672.97', '-99900', '0.0099'],
+    [null, null, '0', '0.0000'],
+  ]);
 });

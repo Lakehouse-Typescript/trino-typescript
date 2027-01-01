@@ -32,7 +32,8 @@ export async function totals(bytes: Uint8Array) {
 once and snapshots the rows directly into the memory connector. The snapshot
 keeps field order, nullability and duplicate rows. Choose unique field names
 under case-insensitive matching. The connector validates the entire input
-before publishing the table.
+before publishing the table. For run-end encoded columns from `arrow-typescript`,
+each run contributes its full logical row count, including repeated nulls.
 
 | Arrow values | SQL type |
 | --- | --- |
@@ -42,9 +43,14 @@ before publishing the table.
 | UTF-8, large UTF-8, UTF-8 view | varchar |
 | Binary, large binary, binary view | varbinary |
 | Boolean, null | boolean, unknown |
+| Decimal | decimal(p,s), up to 38 digits |
 
-Dictionary vectors use their decoded value type. For temporal, decimal or
-nested fields, use `registerTable` with explicit SQL columns and Trino values.
+Dictionary vectors use their decoded value type. Decimal columns preserve the
+unscaled integer and its scale. Negative scales expand to whole numbers, so
+Arrow decimal(3,-2) becomes decimal(5,0). A scale larger than the precision
+widens the SQL precision to match. The resulting precision must fit 38 digits.
+For temporal or nested fields, use `registerTable` with explicit SQL columns
+and Trino values.
 
 ## Read a result page
 

@@ -1,4 +1,6 @@
 import type { Column, Row, TrinoType, TrinoValue } from '../types.js';
+import { decimalType } from '../types.js';
+import { MAX_DECIMAL_PRECISION } from '../sql/decimal.js';
 import { normalizeName } from './connector.js';
 
 /** The shared column access API of Arrow JS and arrow-typescript tables and record batches. */
@@ -15,18 +17,25 @@ interface ArrowColumn {
   readonly read: (value: unknown) => TrinoValue | undefined;
 }
 
-// Arrow JS exposes the IPC type IDs and a dictionary wrapper. Its vectors
-// already resolve dictionary indices, so the reader needs the value type.
-function primitiveName(type: unknown, allowDictionary = true): string | undefined {
-  if (typeof type === 'string') {
-    return type;
-  }
-  if (typeof type !== 'object' || type === null) {
-    return undefined;
-  }
+// Both vector implementations resolve runs and dictionary indices for get().
+function valueType(type: unknown, seen = new Set<object>()): unknown {
+  if (!type || typeof type !== 'object') { return type; }
+  const descriptor = type as Record<string, unknown>;
+  if (descriptor.typeId !== -1 && descriptor.kind !== 'runEndEncoded') { return type; }
+  if (seen.has(type)) { return undefined; }
+  seen.add(type);
+  if (descriptor.typeId === -1) { return valueType(descriptor.dictionary, seen); }
+  const fields = descriptor.fields;
+  if (!Array.isArray(fields) || fields.length !== 2 || fields[0]?.nullable !== false ||
+      !['int16', 'int32', 'int64'].includes(fields[0].type)) { return undefined; }
+  return valueType(fields[1]?.type, seen);
+}
+
+function primitiveName(type: unknown): string | undefined {
+  if (typeof type === 'string') { return type; }
+  if (!type || typeof type !== 'object') { return undefined; }
   const descriptor = type as Record<string, unknown>;
   switch (descriptor.typeId) {
-    case -1: return allowDictionary ? primitiveName(descriptor.dictionary, false) : undefined;
     case 1: return 'null';
     case 2: {
       if (typeof descriptor.isSigned !== 'boolean' || typeof descriptor.bitWidth !== 'number') {
@@ -43,7 +52,45 @@ function primitiveName(type: unknown, allowDictionary = true): string | undefine
   return undefined;
 }
 
-function arrowColumn(name: string, descriptor: unknown): ArrowColumn {
+function decimalColumn(descriptor: Record<string, unknown>): ArrowColumn | undefined {
+  const { precision, scale, bitWidth, typeId } = descriptor;
+  if (typeof precision !== 'number' || typeof scale !== 'number' ||
+      !Number.isInteger(precision) || !Number.isInteger(scale) || precision < 1) { return undefined; }
+  const digits = Math.max(precision - Math.min(0, scale), scale);
+  if (digits > MAX_DECIMAL_PRECISION) { return undefined; }
+  const words = typeId === 7 && typeof bitWidth === 'number' ? bitWidth / 32 : 0;
+  if (typeId === 7 && ![1, 2, 4, 8].includes(words)) { return undefined; }
+  const limit = 10n ** BigInt(precision);
+  const factor = 10n ** BigInt(Math.max(-scale, 0));
+  const places = Math.max(0, scale);
+  return {
+    type: decimalType(digits, places),
+    read(value) {
+      let n: bigint;
+      if (words) {
+        if (!(value instanceof Uint32Array) || value.length !== words) { return undefined; }
+        // Apache Arrow JS exposes little-endian words in two's complement.
+        n = BigInt(value[words - 1]! | 0);
+        for (let i = words - 2; i >= 0; i--) { n = (n << 32n) | BigInt(value[i]!); }
+      } else {
+        if (typeof value !== 'bigint') { return undefined; }
+        n = value;
+      }
+      if (n <= -limit || n >= limit) { return undefined; }
+      return { kind: 'decimal', unscaled: n * factor, precision: digits, scale: places };
+    },
+  };
+}
+
+function arrowColumn(name: string, type: unknown): ArrowColumn {
+  const descriptor = valueType(type);
+  if (descriptor && typeof descriptor === 'object') {
+    const data = descriptor as Record<string, unknown>;
+    if (data.kind === 'decimal' || data.typeId === 7) {
+      const column = decimalColumn(data);
+      if (column) { return column; }
+    }
+  }
   switch (primitiveName(descriptor)) {
     case 'int8': return integerColumn('tinyint', 8);
     case 'int16': return integerColumn('smallint', 16);
