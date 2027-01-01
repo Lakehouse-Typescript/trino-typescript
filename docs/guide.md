@@ -139,8 +139,8 @@ for supported direct scan joins. RIGHT and FULL joins keep hash partitioning to
 preserve unmatched rows. CROSS joins use broadcast exchange when selected, and
 use coordinator nested-loop execution with `PARTITIONED`.
 `join_reordering_strategy` defaults to `AUTOMATIC`, using table statistics to
-order eligible inner joins and eliminating avoidable CROSS joins when estimates
-are unavailable. `ELIMINATE_CROSS_JOINS` and `NONE` select structural reordering
+order eligible inner joins and eliminating avoidable CROSS joins as a fallback when estimates
+are absent. `ELIMINATE_CROSS_JOINS` and `NONE` select structural reordering
 and authored join order, respectively. `max_reordered_joins` defaults to `8` and
 limits automatic cost-based enumeration.
 
